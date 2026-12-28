@@ -2,7 +2,7 @@
   --cv-bg: #ececef;
   --cv-grid: rgb(0 0 0 / 0.11);
   --cv-surface: #fff;
-  --cv-glass: rgb(255 255 255 / 0.72);
+  --cv-glass: rgb(255 255 255 / 0.8);
   --cv-text: #1d1d1f;
   --cv-dim: #6e6e73;
   --cv-line: rgb(0 0 0 / 0.09);
@@ -19,7 +19,7 @@
     --cv-bg: #161618;
     --cv-grid: rgb(255 255 255 / 0.11);
     --cv-surface: #252528;
-    --cv-glass: rgb(44 44 48 / 0.72);
+    --cv-glass: rgb(44 44 48 / 0.86);
     --cv-text: #f5f5f7;
     --cv-dim: #98989d;
     --cv-line: rgb(255 255 255 / 0.1);

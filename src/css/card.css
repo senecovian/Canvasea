@@ -55,6 +55,8 @@
   width: calc(14px * var(--inv));
   height: calc(14px * var(--inv));
   border-radius: 3px;
+  -moz-context-properties: fill;
+  fill: var(--cv-dim);
 }
 
 .cv-title {
@@ -124,6 +126,8 @@
 }
 
 .cv-ph-icon {
+  -moz-context-properties: fill;
+  fill: var(--cv-dim);
   width: 40px;
   height: 40px;
   border-radius: 10px;

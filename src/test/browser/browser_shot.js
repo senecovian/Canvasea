@@ -16,6 +16,7 @@ add_task(async function screenshots() {
     return;
   }
   const app = await setup();
+  await SpecialPowers.pushPrefEnv({ set: [["ui.systemUsesDarkTheme", 0]] });
   const pages = [];
   for (const [title, color] of [["Design", "#ffe9e3"], ["Docs", "#e6f0ff"], ["Mail", "#e9f8ec"], ["News", "#fff6db"], ["Music", "#f3e8ff"]]) {
     pages.push(await addPage(title, color));
@@ -36,4 +37,5 @@ add_task(async function screenshots() {
   await shot(dir, "dark");
   await app.transition.close(app.tabs.idOf(pages[3]));
   await shot(dir, "focused");
+  ok(true, `screenshots written to ${dir}`);
 });

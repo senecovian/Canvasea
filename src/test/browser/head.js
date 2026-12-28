@@ -17,10 +17,8 @@ async function setup() {
 }
 
 async function addPage(title, color) {
-  const tab = BrowserTestUtils.addTab(
-    gBrowser,
-    `data:text/html,<title>${title}</title><body style="margin:0;background:${color}"><h1 style="font:48px sans-serif;padding:40px">${title}</h1>`
-  );
+  const html = `<title>${title}</title><body style="margin:0;background:${color}"><h1 style="font:48px sans-serif;padding:40px">${title}</h1>`;
+  const tab = BrowserTestUtils.addTab(gBrowser, `data:text/html,${encodeURIComponent(html)}`);
   await BrowserTestUtils.browserLoaded(tab.linkedBrowser);
   return tab;
 }

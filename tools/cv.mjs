@@ -55,6 +55,11 @@ function fetch() {
   execFileSync("git", [...options, ...clone], { stdio: "inherit" });
 }
 
+const refresh = () => {
+  sync();
+  mach("build", "faster");
+};
+
 function sync() {
   writeFileSync(join(src, "jar.mn"), jar());
   const link = join(engine, "browser", "components", "canvasea");
@@ -87,13 +92,16 @@ const commands = {
     sync();
     mach("build", ...args);
   },
-  run: args => mach("run", ...args),
+  run(args) {
+    refresh();
+    mach("run", ...args);
+  },
   test(args) {
-    sync();
+    refresh();
     mach("test", "browser/components/canvasea", "--headless", ...args);
   },
   shot() {
-    sync();
+    refresh();
     const dir = join(root, "shots");
     mkdirSync(dir, { recursive: true });
     process.env.CANVASEA_SHOTS = dir;
