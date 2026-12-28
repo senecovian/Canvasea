@@ -115,7 +115,7 @@
 .cv-shield {
   cursor: pointer;
 
-  .cv-far &,
+  .cv-far:not(.cv-through) &,
   .cv-dragging & {
     pointer-events: auto;
   }

@@ -11,7 +11,7 @@ export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k,
 
 export const focusCamera = (r, vw, vh, k = FOCUS_K) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, k));
 
-export const atRest = k => [FOCUS_K, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
+export const atRest = (k, zoom = FOCUS_K) => [zoom, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
 
 export function comfortable(cam, r, vw, vh) {
   const s = project(cam, r);
@@ -19,14 +19,14 @@ export function comfortable(cam, r, vw, vh) {
   return cam.k >= INTERACT_K && seen >= 0.6 * Math.min(s.w * s.h, vw * vh);
 }
 
-export function liveSet(cam, cards, vw, vh, selected) {
+export function liveSet(cam, cards, vw, vh, selected, limit = LIVE_LIMIT) {
   const screen = { ...toWorld(cam, -100, -100), w: (vw + 200) / cam.k, h: (vh + 200) / cam.k };
   const center = toWorld(cam, vw / 2, vh / 2);
   const distance = c => Math.hypot(c.x + c.w / 2 - center.x, c.y + c.h / 2 - center.y);
   const near = [...cards]
     .filter(([id, c]) => id !== selected && c.w * cam.k >= LIVE_MIN_PX && intersects(screen, c))
     .sort((a, b) => distance(a[1]) - distance(b[1]))
-    .slice(0, LIVE_LIMIT - 1)
+    .slice(0, limit - 1)
     .map(([id]) => id);
   return new Set(cards.has(selected) ? [selected, ...near] : near);
 }

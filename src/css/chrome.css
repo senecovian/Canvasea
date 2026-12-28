@@ -35,7 +35,7 @@
     }
   }
 
-  #tabbrowser-tabbox:is(.cv-far, .cv-held) .browserSidebarContainer {
+  #tabbrowser-tabbox:is(.cv-far:not(.cv-through), .cv-held) .browserSidebarContainer {
     pointer-events: none;
   }
 }

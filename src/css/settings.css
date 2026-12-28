@@ -1,0 +1,63 @@
+.cv-panel {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--cv-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  white-space: nowrap;
+  pointer-events: auto;
+  z-index: 2147483647;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-weight: 500;
+}
+
+.cv-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--cv-line);
+
+  button {
+    appearance: none;
+    min-width: 48px;
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+
+    &[aria-pressed="true"] {
+      background: var(--cv-surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cv-accent);
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .cv-seg button[aria-pressed="true"] {
+    background: rgb(255 255 255 / 0.2);
+  }
+}

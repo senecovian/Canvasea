@@ -88,3 +88,37 @@ add_task(async function branding() {
   is(brand.GetStringFromName("brandShortName"), "Canvasea", "product name");
   is(document.documentElement.getAttribute("icon"), "main-window", "window asks for our icon");
 });
+
+add_task(async function wheel_scrolls_pages_at_any_zoom() {
+  const app = await setup();
+  const tab = await addPage("Scroll", "#eef");
+  app.render();
+  const id = app.tabs.idOf(tab);
+  const scroll = () => SpecialPowers.spawn(tab.linkedBrowser, [], () => content.scrollY);
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  for (const k of [0.8, 0.3]) {
+    await app.camera.focus(id, k);
+    await SpecialPowers.spawn(tab.linkedBrowser, [], () => content.scrollTo(0, 0));
+    await frame();
+    const camera = { ...app.model.camera };
+    const target = k < 0.45 ? app.cards.get(id).shield : tab.linkedBrowser;
+    const box = target.getBoundingClientRect();
+    EventUtils.synthesizeWheel(target, box.width / 2, box.height / 2, { deltaY: 200, deltaMode: WheelEvent.DOM_DELTA_PIXEL });
+    await TestUtils.waitForCondition(async () => (await scroll()) > 0, `page scrolls at ${k}`);
+    Assert.deepEqual(app.model.camera, camera, `canvas stays put at ${k}`);
+  }
+});
+
+add_task(async function settings_apply_live() {
+  const app = await setup();
+  await SpecialPowers.pushPrefEnv({ set: [["canvasea.zoom", 90], ["canvasea.toolbar", "auto"]] });
+  await TestUtils.waitForCondition(() => app.model.camera.k === 0.9, "page zoom applied");
+  app.commands.settings();
+  ok(!app.stage.panel.el.hidden, "panel opens");
+  app.stage.panel.el.querySelector(`[data-set="toolbar"][data-value='"hide"']`).click();
+  is(Services.prefs.getStringPref("canvasea.toolbar"), "hide", "saved");
+  ok(gBrowser.tabbox.classList.contains("cv-tuck"), "toolbar tucked");
+  EventUtils.synthesizeKey("KEY_Escape");
+  ok(app.stage.panel.el.hidden, "escape closes");
+  Services.prefs.clearUserPref("canvasea.toolbar");
+});

@@ -1,7 +1,7 @@
 import { toWorld } from "./core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "./core/layout.mjs";
 import { select } from "./core/model.mjs";
-import { atRest, FOCUS_K } from "./core/view.mjs";
+import { FOCUS_K } from "./core/view.mjs";
 
 export function createCommands(app) {
   const { model, tabs, stage } = app;
@@ -67,7 +67,12 @@ export function createCommands(app) {
       app.camera.overview();
     },
     overview: () => app.camera.overview(),
-    actual: () => app.camera.focus(tabs.selectedId(), atRest(model.camera.k) === FOCUS_K ? 1 : FOCUS_K),
+    actual() {
+      const zoom = app.settings.zoom / 100;
+      const resting = Math.abs(model.camera.k - zoom) < 0.001;
+      app.camera.focus(tabs.selectedId(), resting ? (zoom === 1 ? FOCUS_K : 1) : zoom);
+    },
+    settings: () => stage.panel.toggle(),
     zoomIn: () => app.camera.zoom(1.25),
     zoomOut: () => app.camera.zoom(0.8),
     selectAll() {

@@ -80,7 +80,7 @@
   pointer-events: none;
 }
 
-.cv-full .cv-hud:not(:hover, :focus-within) {
+.cv-tuck .cv-panel[hidden] + .cv-hud:not(:hover, :focus-within) {
   translate: -50% calc(100% - 4px);
   box-shadow: 0 0 0 1px var(--cv-dim), var(--cv-shadow);
 

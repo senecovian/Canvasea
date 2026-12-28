@@ -12,6 +12,9 @@ Upstream touches: `patches/0001-register-canvasea.patch`; `patches/0002-canvas-l
 | `app.mjs` | per-window `app`, render/reconcile, layout (live vs parked) |
 | `camera.mjs` | focus (80% / 100%), overview, toggle, zoom |
 | `sync.mjs` | tab events, page focus/click to selection, window-resize refit |
+| `core/settings.mjs` | setting keys, options, defaults |
+| `bridge/settings.mjs` | `canvasea.*` prefs: load, save, watch |
+| `view/settings.mjs` `input/settings.mjs` `css/settings.css` | settings panel |
 | `commands.mjs` | every user command (HUD `data-cmd` and key maps name these) |
 | `core/geometry.mjs` | camera math, rects |
 | `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
@@ -29,7 +32,7 @@ Upstream touches: `patches/0001-register-canvasea.patch`; `patches/0002-canvas-l
 | `view/hud.mjs` | bottom toolbar |
 | `view/dom.mjs` | `h`, `place`, `setText` |
 | `input/pointer.mjs` | drag, resize, pan, marquee, click, dblclick |
-| `input/wheel.mjs` | pan, ctrl/pinch zoom |
+| `input/wheel.mjs` | pan, ctrl/pinch zoom, wheel hand-over to far pages |
 | `input/keys.mjs` | shortcuts |
 | `css/index.css` | imports the rest |
 | `css/tokens.css` | colors, shadows, font, light/dark |
@@ -50,11 +53,12 @@ Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` s
 - `app = {win, model, tabs, panels, stage, camera, cards, groups, live, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
-- Default focus `FOCUS_K` 0.8; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
+- Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
+- Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
 - Camera is not persisted: windows open on the selected tab at 0.8.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
-- Wheel over a page scrolls it; over canvas pans; ctrl+wheel always zooms canvas.
+- Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas. Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.

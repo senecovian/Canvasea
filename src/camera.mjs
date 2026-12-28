@@ -33,7 +33,7 @@ export function createCamera(app) {
       app.setCamera(value);
     },
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
-    at: (id, k) => focusCamera(...measure(id), k),
+    at: (id, k = app.settings.zoom / 100) => focusCamera(...measure(id), k),
     focus(id, k) {
       if (!model.cards.has(id)) {
         return Promise.resolve();

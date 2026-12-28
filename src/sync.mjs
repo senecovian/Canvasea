@@ -1,3 +1,4 @@
+import { watchSettings } from "./bridge/settings.mjs";
 import { refit } from "./core/layout.mjs";
 import { atRest } from "./core/view.mjs";
 
@@ -59,7 +60,7 @@ export function attachSync(app) {
     if (!stage.host.getBoundingClientRect().width || win.document.fullscreenElement) {
       return;
     }
-    const rest = atRest(model.camera.k);
+    const rest = atRest(model.camera.k, app.settings.zoom / 100);
     if (refit([...model.cards.values()], app.defaultSize())) {
       app.save([...model.cards.keys()]);
       const id = tabs.selectedId();
@@ -70,4 +71,15 @@ export function attachSync(app) {
     app.schedule();
   };
   new win.ResizeObserver(resize).observe(stage.host);
+
+  watchSettings(win, next => {
+    const { zoom } = app.settings;
+    app.settings = next;
+    stage.panel.update(next);
+    if (next.zoom !== zoom && atRest(model.camera.k, zoom / 100)) {
+      camera.focus(tabs.selectedId());
+    } else {
+      app.setCamera(model.camera);
+    }
+  });
 }

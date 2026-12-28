@@ -7,9 +7,11 @@ const ITEMS = [
   ["tidy", "Tidy", "Arrange pages (T)"],
   null,
   ["zoomOut", "−", "Zoom out"],
-  ["actual", "100%", "Switch between 80% and full size"],
+  ["actual", "100%", "Switch between page zoom and full size"],
   ["zoomIn", "+", "Zoom in"],
   ["overview", "Overview", "Show everything (Ctrl+Shift+Space)"],
+  null,
+  ["settings", "Settings", "Canvas settings"],
 ];
 
 export function createHud(doc) {

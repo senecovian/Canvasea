@@ -4,6 +4,7 @@ import { liveSet, project } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { loadRect, saveRect } from "./bridge/persist.mjs";
+import { loadSettings } from "./bridge/settings.mjs";
 import { snapshot } from "./bridge/snapshot.mjs";
 import { createStage } from "./view/stage.mjs";
 import { createCard } from "./view/card.mjs";
@@ -13,6 +14,7 @@ import { createCommands } from "./commands.mjs";
 import { attachPointer } from "./input/pointer.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
+import { attachSettings } from "./input/settings.mjs";
 import { attachSync } from "./sync.mjs";
 
 export function createApp(win) {
@@ -20,6 +22,7 @@ export function createApp(win) {
   const app = {
     win,
     model: createModel(),
+    settings: loadSettings(),
     tabs: createTabs(win),
     panels: createPanels(win),
     stage: createStage(doc, win.gBrowser.tabbox),
@@ -79,7 +82,7 @@ export function createApp(win) {
   app.layout = () => {
     const { w, h } = stage.size();
     const cam = model.camera;
-    app.live = liveSet(cam, model.cards, w, h, tabs.selectedId());
+    app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
     const boxes = new Map();
     for (const [id, view] of app.cards) {
       const card = model.cards.get(id);
@@ -103,9 +106,8 @@ export function createApp(win) {
         app.groups.get(group.id)?.setRect(project(cam, rect));
       }
     }
-    stage.links.draw(
-      [...model.cards.values()].filter(c => boxes.has(c.from)).map(c => [boxes.get(c.from), boxes.get(c.uid)])
-    );
+    const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from)) : [];
+    stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]));
   };
 
   app.render = () => {
@@ -171,7 +173,7 @@ export function createApp(win) {
 
   app.setCamera = camera => {
     model.camera = camera;
-    stage.setCamera(camera);
+    stage.setCamera(camera, app.settings.toolbar);
     app.layout();
   };
 
@@ -189,6 +191,8 @@ export function createApp(win) {
   attachPointer(app);
   attachWheel(app);
   attachKeys(app);
+  attachSettings(app);
+  stage.panel.update(app.settings);
 
   app.render();
   app.setCamera(app.camera.at(tabs.selectedId()));

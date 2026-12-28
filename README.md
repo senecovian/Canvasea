@@ -52,7 +52,9 @@ With the canvas focused (click empty space):
 | `Delete` | close selected |
 | `Esc` | clear selection, or return to the current page |
 
-Double-click a group name to rename it; click its dot to change colour.
+Double-click a group name to rename it; click its dot to change colour. Scrolling over a page scrolls that page, even zoomed out.
+
+**Settings** on the toolbar: page zoom, how many pages stay live, what scrolling empty canvas does, toolbar hiding and link arrows.
 
 ## Small on purpose
 
@@ -84,7 +86,7 @@ node tools/cv.mjs run
 
 This is 0.1.0. Expect rough edges:
 
-- Only the 10 nearest pages stay live; the rest show a still or an icon until you get close.
+- Only the 10 nearest pages stay live (adjustable); the rest show a still or an icon until you get close.
 - Very large sets of pages can stutter.
 - Windows only for now.
 
