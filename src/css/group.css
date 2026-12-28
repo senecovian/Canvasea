@@ -1,0 +1,88 @@
+.cv-group {
+  --c: #0a84ff;
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+  transition: opacity 220ms ease;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-color="purple"] {
+    --c: #bf5af2;
+  }
+  &[data-color="pink"] {
+    --c: #ff375f;
+  }
+  &[data-color="red"] {
+    --c: #ff453a;
+  }
+  &[data-color="orange"] {
+    --c: #ff9f0a;
+  }
+  &[data-color="yellow"] {
+    --c: #e6b800;
+  }
+  &[data-color="green"] {
+    --c: #30c553;
+  }
+  &[data-color="cyan"] {
+    --c: #32ade6;
+  }
+  &[data-color="gray"] {
+    --c: #8e8e93;
+  }
+}
+
+.cv-leaving .cv-group {
+  opacity: 0;
+}
+
+.cv-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px;
+  font-size: calc(13px * var(--inv));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cv-dot {
+  appearance: none;
+  flex: none;
+  width: calc(12px * var(--inv));
+  height: calc(12px * var(--inv));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  transition: scale 160ms var(--cv-ease);
+
+  &:hover {
+    scale: 1.3;
+  }
+}
+
+.cv-group-name {
+  min-width: 40px;
+  outline: none;
+  border-radius: 4px;
+
+  &[contenteditable="plaintext-only"] {
+    cursor: text;
+    user-select: text;
+    box-shadow: 0 0 0 2px var(--c);
+  }
+}
+
+.cv-group-count {
+  color: var(--cv-dim);
+  font-weight: 400;
+}

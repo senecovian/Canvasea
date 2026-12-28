@@ -1,0 +1,60 @@
+#sidebar-container,
+#sidebar-launcher-splitter,
+#sidebar-button {
+  display: none !important;
+}
+
+#tabbrowser-tabbox {
+  position: relative;
+}
+
+#canvasea {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  overflow: clip;
+  outline: none;
+  user-select: none;
+  cursor: default;
+  background-color: var(--cv-bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--cv-grid) 1px, transparent 1.5px);
+  transition: opacity 140ms ease;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.cv-gone {
+    opacity: 0;
+  }
+
+  &.cv-panning {
+    cursor: grabbing;
+  }
+
+  &.cv-resizing {
+    cursor: nwse-resize;
+  }
+}
+
+.cv-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.cv-marquee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--cv-accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cv-accent) 12%, transparent);
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+}

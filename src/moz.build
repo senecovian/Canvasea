@@ -1,0 +1,10 @@
+JAR_MANIFESTS += ["jar.mn"]
+
+EXTRA_COMPONENTS += ["components.manifest"]
+
+JS_PREFERENCE_FILES += ["canvasea.js"]
+
+BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
+
+with Files("**"):
+    BUG_COMPONENT = ("Firefox", "Tabbed Browser")

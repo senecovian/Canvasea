@@ -1,0 +1,30 @@
+# Canvasea
+Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs, agents write all code.
+
+## Layout
+- `src/` all custom code. Junctioned into `engine/browser/components/canvasea`. Edit here only.
+- `patches/*.patch` the only upstream edits. Keep minimal.
+- `engine/` upstream Firefox at `engine.json` tag. Gitignored. Never search it unscoped; never commit into it.
+- `tools/` build driver, checks. `tests/unit/` node tests. `src/test/browser/` mochitests.
+- `ARCH.md` module map and contracts. Read it first, then only the files you need.
+
+## Commands (repo root)
+| cmd | does |
+|---|---|
+| `node tools/check.mjs` | static invariants + unit tests, seconds. Run after every edit |
+| `node tools/cv.mjs setup` | clone engine, apply patches, bootstrap |
+| `node tools/cv.mjs sync` | regenerate `src/jar.mn`, link, patch. After adding/removing a src file |
+| `node tools/cv.mjs build` | full artifact build. `build faster` after front-end edits |
+| `node tools/cv.mjs test` | headless mochitests |
+| `node tools/cv.mjs run` | launch browser |
+
+## Rules
+- No code comments.
+- ESM `.mjs`, no dependencies, no bundler, no TypeScript.
+- `core/` pure (node-testable). `bridge/` is the only place touching gBrowser tab/group APIs and SessionStore. `view/` builds DOM, no tab logic.
+- Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
+- Change behavior: update `ARCH.md` in same commit; add a test.
+- Artifact build: no C++/Rust/WebIDL changes. Need one: ask the director first.
+- Commit every meaningful step, Conventional Commits. Local only, never push.
+- Patch change: edit in `engine/`, then `git -C engine diff > patches/NNNN-name.patch`.
+- `engine/AGENTS.md` is upstream guidance; applies only to work inside `engine/`.

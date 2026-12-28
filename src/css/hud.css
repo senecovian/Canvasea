@@ -1,0 +1,68 @@
+.cv-hud {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--cv-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-lift);
+  white-space: nowrap;
+  transition: opacity 200ms ease, translate 360ms var(--cv-ease);
+
+  @starting-style {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+
+  .cv-leaving & {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+
+  button {
+    appearance: none;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 140ms ease, scale 140ms var(--cv-ease);
+
+    &:hover:not(:disabled) {
+      background: var(--cv-line);
+    }
+
+    &:active:not(:disabled) {
+      scale: 0.94;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cv-accent);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+.cv-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--cv-line);
+}

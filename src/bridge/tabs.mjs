@@ -1,0 +1,123 @@
+export const GROUP_COLORS = ["blue", "purple", "pink", "red", "orange", "yellow", "green", "cyan", "gray"];
+
+const CHANGE_EVENTS = [
+  "TabOpen",
+  "TabClose",
+  "TabMove",
+  "TabGrouped",
+  "TabUngrouped",
+  "TabGroupCreate",
+  "TabGroupUpdate",
+  "TabGroupRemoved",
+  "TabPinned",
+  "TabUnpinned",
+  "TabHide",
+  "TabShow",
+  "TabAttrModified",
+  "SSTabRestored",
+];
+
+export function createTabs(win) {
+  const ids = new WeakMap();
+  const byId = new Map();
+  let seq = 0;
+
+  const idOf = tab => {
+    if (!ids.has(tab)) {
+      ids.set(tab, ++seq);
+      byId.set(seq, tab);
+    }
+    return ids.get(tab);
+  };
+  const live = tab => tab && !tab.closing && !tab.hidden;
+  const get = id => {
+    const tab = byId.get(id);
+    return live(tab) ? tab : null;
+  };
+  const all = () => win.gBrowser.tabs.filter(live);
+  const groupById = id => win.gBrowser.tabGroups.find(g => g.id === id);
+  const groupable = tab => tab && !tab.pinned && !tab.splitview;
+
+  return {
+    idOf,
+    get,
+    selectedId: () => idOf(win.gBrowser.selectedTab),
+    list: () =>
+      all().map(tab => ({
+        id: idOf(tab),
+        tab,
+        title: tab.label,
+        icon: tab.getAttribute("image"),
+        url: tab.linkedBrowser.currentURI?.spec ?? "",
+        busy: tab.hasAttribute("busy"),
+        current: tab.selected,
+        group: tab.group?.id ?? null,
+      })),
+    groups: () =>
+      win.gBrowser.tabGroups.map(g => ({
+        id: g.id,
+        label: g.label,
+        color: g.color,
+        members: g.tabs.filter(live).map(idOf),
+      })),
+    select(id) {
+      const tab = get(id);
+      if (tab) {
+        win.gBrowser.selectedTab = tab;
+      }
+    },
+    open() {
+      win.BrowserCommands.openTab();
+      return idOf(win.gBrowser.selectedTab);
+    },
+    close(list) {
+      const doomed = list.map(get).filter(Boolean);
+      if (doomed.length >= all().length) {
+        this.open();
+      }
+      for (const tab of doomed) {
+        win.gBrowser.removeTab(tab, { animate: false });
+      }
+    },
+    group(list) {
+      const tabs = list.map(get).filter(groupable);
+      return tabs.length ? (win.gBrowser.addTabGroup(tabs, { insertBefore: tabs[0] })?.id ?? null) : null;
+    },
+    join(id, groupId) {
+      const tab = get(id);
+      const group = groupById(groupId);
+      if (groupable(tab) && group && tab.group !== group) {
+        group.addTabs([tab]);
+      }
+    },
+    leave(id) {
+      const tab = get(id);
+      if (tab?.group) {
+        win.gBrowser.ungroupTab(tab);
+      }
+    },
+    dissolve(groupId) {
+      groupById(groupId)?.ungroupTabs();
+    },
+    rename(groupId, label) {
+      const group = groupById(groupId);
+      if (group) {
+        group.label = label;
+      }
+    },
+    recolor(groupId) {
+      const group = groupById(groupId);
+      if (group) {
+        group.color = GROUP_COLORS[(GROUP_COLORS.indexOf(group.color) + 1) % GROUP_COLORS.length];
+      }
+    },
+    subscribe({ change, select, restoring }) {
+      const box = win.gBrowser.tabContainer;
+      for (const type of CHANGE_EVENTS) {
+        box.addEventListener(type, e => change(e, idOf));
+      }
+      box.addEventListener("TabSelect", select);
+      box.addEventListener("SSTabRestoring", e => restoring(idOf(e.target)));
+    },
+  };
+}

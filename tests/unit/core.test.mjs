@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { bounds, fill, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
+import { CARD, dropTarget, freeSlot, groupRect, tidy } from "../../src/core/layout.mjs";
+import { springAt } from "../../src/core/spring.mjs";
+
+const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
+const overlapping = list => list.some((a, i) => list.slice(i + 1).some(b => intersects(a, b)));
+
+test("zoomAt keeps the anchor fixed and clamps", () => {
+  const cam = { x: 10, y: 20, k: 1 };
+  const next = zoomAt(cam, 300, 200, 1.5);
+  assert.deepEqual(toWorld(next, 300, 200), toWorld(cam, 300, 200));
+  assert.equal(zoomAt(cam, 0, 0, 1000).k, MAX_K);
+});
+
+test("fit centers bounds, fill covers viewport", () => {
+  const box = bounds([rect(1, 0, 0), rect(2, 1000, 500)]);
+  const cam = fit(box, 1200, 800);
+  assert.ok(cam.k <= 1);
+  assert.ok(Math.abs((box.x + box.w / 2) * cam.k + cam.x - 600) < 1e-9);
+  const full = fill(rect(1, 50, 60), 1200, 800);
+  assert.ok(CARD.w * full.k >= 1200 && CARD.h * full.k >= 800);
+});
+
+test("freeSlot never overlaps", () => {
+  const placed = [];
+  for (let i = 0; i < 20; i++) {
+    placed.push(freeSlot(placed, { x: 0, y: 0 }));
+  }
+  assert.equal(overlapping(placed), false);
+});
+
+test("tidy separates cards and groups", () => {
+  const items = [1, 2, 3, 4, 5, 6, 7].map(i => rect(i, 0, 0, { group: i < 4 ? "a" : i < 6 ? "b" : null }));
+  const out = tidy(items);
+  assert.equal(out.length, 7);
+  assert.equal(overlapping(out), false);
+  const box = ids => groupRect(out.filter(o => ids.includes(o.id)));
+  assert.equal(intersects(box([1, 2, 3]), box([4, 5])), false);
+});
+
+test("dropTarget picks the group under the card center", () => {
+  const groups = [{ id: "g", rect: { x: 0, y: 0, w: 500, h: 500 } }];
+  assert.equal(dropTarget(rect(1, 10, 10), groups), "g");
+  assert.equal(dropTarget(rect(1, 900, 900), groups), null);
+});
+
+test("spring converges without overshoot", () => {
+  let prev = 0;
+  for (let t = 0; t <= 1; t += 0.02) {
+    const { x } = springAt(t, 0, 100, 0, 18);
+    assert.ok(x >= prev && x <= 100);
+    prev = x;
+  }
+  assert.ok(100 - prev < 0.1);
+});

@@ -1,0 +1,13 @@
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index f9ac509165..1e90071a26 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -109,6 +109,8 @@ XPCOM_MANIFESTS += [
+ if CONFIG["MOZ_DEFAULT_BROWSER_AGENT"] and CONFIG["OS_ARCH"] == "WINNT":
+     DEFINES["MOZ_DEFAULT_BROWSER_AGENT"] = CONFIG["MOZ_DEFAULT_BROWSER_AGENT"]
+ 
++DIRS += ["canvasea"]
++
+ EXTRA_PP_COMPONENTS += [
+     "BrowserComponents.manifest",
+ ]
