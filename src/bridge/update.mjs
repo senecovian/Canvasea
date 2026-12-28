@@ -1,8 +1,10 @@
+import { checksumFor } from "../core/checksum.mjs";
 import { newer } from "../core/version.mjs";
 import { loadSettings } from "./settings.mjs";
 
 const API = "https://api.github.com/repos/senecovian/Canvasea/releases/latest";
 const ASSET = "canvasea-files.zip";
+const SUMS = "SHA256SUMS.txt";
 let checked = false;
 const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
 
@@ -35,7 +37,8 @@ export async function update() {
   const current = Services.prefs.getStringPref("canvasea.version", "");
   const release = await (await fetch(API)).json();
   const asset = release.assets?.find(a => a.name === ASSET);
-  if (!current || !asset || !newer(release.tag_name, current)) {
+  const sums = release.assets?.find(a => a.name === SUMS);
+  if (!current || !asset || !sums || !newer(release.tag_name, current)) {
     return null;
   }
   const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
@@ -45,6 +48,11 @@ export async function update() {
     return null;
   }
   await IOUtils.write(archive, new Uint8Array(await response.arrayBuffer()));
+  const expected = checksumFor(await (await fetch(sums.browser_download_url)).text(), ASSET);
+  if (!expected || (await IOUtils.computeHexDigest(archive, "sha256")) !== expected) {
+    await IOUtils.remove(archive);
+    throw new Error("Canvasea: update checksum mismatch");
+  }
   await IOUtils.remove(PathUtils.join(app, "canvasea.new"), { recursive: true, ignoreAbsent: true });
   await extract(archive, app);
   await IOUtils.remove(archive);

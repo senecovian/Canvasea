@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -39,5 +40,8 @@ export function installer(root, sources) {
   const flags = [`-DSTAGE=${stage}`, `-DOUT=${setup}`, `-DVERSION=${version}`, "-V2"];
   execFileSync(MAKENSIS, [...flags, join(root, "tools", "installer.nsi")], { stdio: "inherit" });
   rmSync(stage, { recursive: true, force: true });
-  console.log(`release/CanvaseaSetup-${version}.exe\nrelease/canvasea-files.zip`);
+  const digest = name => createHash("sha256").update(readFileSync(join(out, name))).digest("hex");
+  const assets = [`CanvaseaSetup-${version}.exe`, "canvasea-files.zip"];
+  writeFileSync(join(out, "SHA256SUMS.txt"), assets.map(name => `${digest(name)}  ${name}\n`).join(""));
+  console.log(`release/CanvaseaSetup-${version}.exe\nrelease/canvasea-files.zip\nrelease/SHA256SUMS.txt`);
 }

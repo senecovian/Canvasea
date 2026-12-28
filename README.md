@@ -51,6 +51,12 @@ You need 64-bit Windows 10 or 11 and an internet connection. No admin rights.
 4. Click **Install**. Setup downloads Firefox from Mozilla and adds Canvasea, which can take a few minutes.
 5. Click **Finish**. Later, use the **Canvasea** shortcut on your desktop or Start menu.
 
+To check your download first, run this in PowerShell from your downloads folder and compare the result with `SHA256SUMS.txt` on the release:
+
+```powershell
+Get-FileHash .\CanvaseaSetup-<version>.exe
+```
+
 Canvasea gets its own folder (`%LOCALAPPDATA%\Canvasea`) and profile, so a Firefox you already use is left alone. To bring your bookmarks and passwords over, open the ☰ menu, then **Settings**, and use **Import browser data**.
 
 ### Switching between Latest and ESR
@@ -109,7 +115,7 @@ At full size the toolbar tucks into the bottom edge. Hover the grip to bring it 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvasea** checks this repository's latest release when it starts and updates itself. Turn that off under Settings.
+- **Canvasea** checks this repository's latest release when it starts and updates itself, only if the download matches the release's SHA-256 checksum. A checksum catches a broken or altered download, but it is not a signature. Turn updates off under Settings.
 - **If a Firefox update breaks something**, Canvasea is built to step aside and give you normal tabs with a notice.
 
 ## Development
