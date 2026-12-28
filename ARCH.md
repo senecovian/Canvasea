@@ -44,6 +44,15 @@ Overlay `#canvasea` lives inside `#tabbrowser-tabbox`. Upstream touch: `patches/
 - Persisted: tab value `canvasea` = rect; window value `canvasea` = camera.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
+## Test gotchas
+- Marionette session start focuses the page, which closes the canvas: reopen in tests.
+- `#` in a `data:` URL truncates the page: `encodeURIComponent` it.
+- `registerCleanupFunction` runs per file, not per task: assert tab counts relatively.
+
+## Not done
+- Cards of unloaded (restored) tabs show icon + host until visited.
+- No Canvasea branding: binary and app name are still Firefox.
+
 ## Decisions
 - Cards show snapshots, not live pages: live browsers on the canvas would need tabbrowser deck surgery.
 - Tab strip removed via `sidebar.verticalTabs` + hidden sidebar (keeps window controls in nav bar).

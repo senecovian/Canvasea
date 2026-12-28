@@ -98,7 +98,8 @@ const commands = {
   },
   test(args) {
     refresh();
-    mach("test", "browser/components/canvasea", "--headless", ...args);
+    mach("test", "browser/components/canvasea/test/browser", "--headless", ...args);
+    mach("marionette-test", "browser/components/canvasea/test/marionette/test_restart.py", "--headless");
   },
   shot() {
     refresh();

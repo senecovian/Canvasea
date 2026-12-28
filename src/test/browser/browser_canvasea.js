@@ -85,3 +85,19 @@ add_task(async function drag_resize_persist() {
   const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvasea"));
   Assert.less(Math.abs(stored.x - app.model.cards.get(id).x), 0.01, "position persisted");
 });
+
+add_task(async function urlbar_navigation_and_new_tab() {
+  const app = await setup();
+  await app.transition.open();
+  const loaded = BrowserTestUtils.browserLoaded(gBrowser.selectedBrowser);
+  gURLBar.focus();
+  gURLBar.value = "data:text/html,typed";
+  EventUtils.synthesizeKey("KEY_Enter");
+  await loaded;
+  await TestUtils.waitForCondition(() => app.state === "closed", "urlbar navigation leaves canvas");
+  await app.transition.open();
+  const count = app.cards.size;
+  app.commands.newTab();
+  await TestUtils.waitForCondition(() => app.state === "closed", "new tab leaves canvas");
+  is(app.cards.size, count + 1, "new tab got a card");
+});

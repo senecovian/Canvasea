@@ -5,7 +5,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 - `src/` all custom code. Junctioned into `engine/browser/components/canvasea`. Edit here only.
 - `patches/*.patch` the only upstream edits. Keep minimal.
 - `engine/` upstream Firefox at `engine.json` tag. Gitignored. Never search it unscoped; never commit into it.
-- `tools/` build driver, checks. `tests/unit/` node tests. `src/test/browser/` mochitests.
+- `tools/` build driver, checks. `tests/unit/` node tests. `src/test/browser/` mochitests, `src/test/marionette/` restart test.
 - `ARCH.md` module map and contracts. Read it first, then only the files you need.
 
 ## Commands (repo root)
@@ -15,7 +15,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs setup` | clone engine, apply patches, bootstrap |
 | `node tools/cv.mjs sync` | regenerate `src/jar.mn`, link, patch. After adding/removing a src file |
 | `node tools/cv.mjs build` | full artifact build. `test`, `shot`, `run` already do `build faster` |
-| `node tools/cv.mjs test` | headless mochitests |
+| `node tools/cv.mjs test` | headless mochitests + restart test. Rarely hangs at startup: rerun once |
 | `node tools/cv.mjs shot` | render PNGs to `shots/`; Read them to verify visuals |
 | `node tools/cv.mjs run` | launch browser |
 
