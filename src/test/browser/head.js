@@ -1,6 +1,6 @@
 "use strict";
 
-const { Canvasea } = ChromeUtils.importESModule("chrome://browser/content/canvasea/Canvasea.sys.mjs");
+const { Canvasea } = ChromeUtils.importESModule("chrome://canvasea/content/Canvasea.sys.mjs");
 
 async function setup() {
   await SpecialPowers.pushPrefEnv({ set: [["ui.prefersReducedMotion", 1]] });

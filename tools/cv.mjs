@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, readFileSync, readdirSync, symlinkSync, wri
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brand } from "./brand.mjs";
-import { release } from "./release.mjs";
+import { installer } from "./installer.mjs";
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const src = join(root, "src");
@@ -28,7 +28,7 @@ export const sources = () => walk(src).map(f => relative(src, f).replaceAll("\\"
 const PACKAGED = f => !f.startsWith("test/") && /\.(mjs|css|svg)$/.test(f);
 
 export const jar = () =>
-  "browser.jar:\n" +
+  "browser.jar:\n% content canvasea %content/browser/canvasea/\n" +
   sources()
     .filter(PACKAGED)
     .map(f => `   content/browser/canvasea/${f}  (${f})\n`)
@@ -129,9 +129,7 @@ const commands = {
     mach("marionette-test", join(root, "tools", "shots", "test_shots.py"), "--headless");
   },
   release() {
-    refresh();
-    mach("package");
-    release(root);
+    installer(root, sources());
   },
   mach: args => mach(...args),
 };

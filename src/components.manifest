@@ -1,1 +1,1 @@
-category browser-window-delayed-startup chrome://browser/content/canvasea/Canvasea.sys.mjs Canvasea.init
+category browser-window-delayed-startup chrome://canvasea/content/Canvasea.sys.mjs Canvasea.init

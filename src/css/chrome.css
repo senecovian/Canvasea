@@ -25,9 +25,12 @@
     min-height: 0;
     transform-origin: 0 0;
     overflow: clip;
-    border-radius: 12px;
     background: var(--cv-surface);
     pointer-events: auto;
+
+    &.cv-page {
+      -moz-subtree-hidden-only-visually: 0 !important;
+    }
 
     &:not(.cv-page) {
       visibility: hidden;

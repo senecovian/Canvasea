@@ -3,6 +3,7 @@ export const SETTINGS = [
   { key: "live", label: "Live pages", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "wheel", label: "Scroll on empty canvas", fallback: "pan", options: [["pan", "Pan"], ["zoom", "Zoom"]] },
   { key: "toolbar", label: "Toolbar", fallback: "auto", options: [["auto", "Auto-hide"], ["show", "Always"], ["hide", "Hidden"]] },
+  { key: "updates", label: "Update Canvasea", fallback: true, options: [[true, "Auto"], [false, "Off"]] },
   { key: "arrows", label: "Link arrows", fallback: true, options: [[true, "On"], [false, "Off"]] },
 ];
 

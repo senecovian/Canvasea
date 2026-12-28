@@ -1,15 +1,12 @@
-import { createApp } from "chrome://browser/content/canvasea/app.mjs";
-import { restored } from "chrome://browser/content/canvasea/bridge/persist.mjs";
-
-const { CustomizableUI } = ChromeUtils.importESModule(
-  "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs"
-);
+import { createApp } from "chrome://canvasea/content/app.mjs";
+import { hookTabbrowser } from "chrome://canvasea/content/bridge/hook.mjs";
+import { restored } from "chrome://canvasea/content/bridge/persist.mjs";
 
 const apps = new WeakMap();
 const BUTTON = "canvasea-button";
 let widget = false;
 
-function createButton() {
+function createButton({ CustomizableUI }) {
   if (widget) {
     return;
   }
@@ -20,7 +17,7 @@ function createButton() {
     tooltiptext: "Canvas overview (Ctrl+Shift+Space)",
     defaultArea: CustomizableUI.AREA_NAVBAR,
     onCommand: event => apps.get(event.target.ownerGlobal)?.camera.toggle(),
-    onCreated: node => (node.style.listStyleImage = 'url("chrome://browser/content/canvasea/icon.svg")'),
+    onCreated: node => (node.style.listStyleImage = 'url("chrome://canvasea/content/icon.svg")'),
   });
 }
 
@@ -32,11 +29,12 @@ export const Canvasea = {
     if (!win.toolbar.visible || root.hasAttribute("taskbartab")) {
       return;
     }
-    createButton();
+    createButton(win);
     await restored();
     if (win.closed) {
       return;
     }
+    hookTabbrowser(win);
     apps.set(win, createApp(win));
   },
 };

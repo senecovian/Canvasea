@@ -1,6 +1,6 @@
-@import url("chrome://browser/content/canvasea/css/tokens.css");
-@import url("chrome://browser/content/canvasea/css/chrome.css");
-@import url("chrome://browser/content/canvasea/css/card.css");
-@import url("chrome://browser/content/canvasea/css/group.css");
-@import url("chrome://browser/content/canvasea/css/hud.css");
-@import url("chrome://browser/content/canvasea/css/settings.css");
+@import url("chrome://canvasea/content/css/tokens.css");
+@import url("chrome://canvasea/content/css/chrome.css");
+@import url("chrome://canvasea/content/css/card.css");
+@import url("chrome://canvasea/content/css/group.css");
+@import url("chrome://canvasea/content/css/hud.css");
+@import url("chrome://canvasea/content/css/settings.css");

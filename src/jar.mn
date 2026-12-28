@@ -1,11 +1,14 @@
 browser.jar:
+% content canvasea %content/browser/canvasea/
    content/browser/canvasea/Canvasea.sys.mjs  (Canvasea.sys.mjs)
    content/browser/canvasea/app.mjs  (app.mjs)
+   content/browser/canvasea/bridge/hook.mjs  (bridge/hook.mjs)
    content/browser/canvasea/bridge/panels.mjs  (bridge/panels.mjs)
    content/browser/canvasea/bridge/persist.mjs  (bridge/persist.mjs)
    content/browser/canvasea/bridge/settings.mjs  (bridge/settings.mjs)
    content/browser/canvasea/bridge/snapshot.mjs  (bridge/snapshot.mjs)
    content/browser/canvasea/bridge/tabs.mjs  (bridge/tabs.mjs)
+   content/browser/canvasea/bridge/update.mjs  (bridge/update.mjs)
    content/browser/canvasea/camera.mjs  (camera.mjs)
    content/browser/canvasea/commands.mjs  (commands.mjs)
    content/browser/canvasea/core/geometry.mjs  (core/geometry.mjs)
@@ -13,6 +16,7 @@ browser.jar:
    content/browser/canvasea/core/model.mjs  (core/model.mjs)
    content/browser/canvasea/core/settings.mjs  (core/settings.mjs)
    content/browser/canvasea/core/spring.mjs  (core/spring.mjs)
+   content/browser/canvasea/core/version.mjs  (core/version.mjs)
    content/browser/canvasea/core/view.mjs  (core/view.mjs)
    content/browser/canvasea/css/card.css  (css/card.css)
    content/browser/canvasea/css/chrome.css  (css/chrome.css)

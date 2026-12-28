@@ -1,3 +1,5 @@
+const RADIUS = 10;
+
 export function createPanels(win) {
   const doc = win.document;
   const panelOf = tab => (tab.linkedPanel ? doc.getElementById(tab.linkedPanel) : null);
@@ -22,6 +24,7 @@ export function createPanels(win) {
       panel.style.height = `${size.h}px`;
       panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px) scale(${k})`;
       panel.style.zIndex = z;
+      panel.style.borderRadius = `${RADIUS / k}px`;
       return true;
     },
     park(tab) {

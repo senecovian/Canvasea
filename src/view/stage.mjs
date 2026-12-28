@@ -4,7 +4,7 @@ import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 
-const SHEET = "chrome://browser/content/canvasea/css/index.css";
+const SHEET = "chrome://canvasea/content/css/index.css";
 
 export function createStage(doc, host) {
   const groups = h(doc, "div", { class: "cv-groups" });

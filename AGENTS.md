@@ -1,9 +1,10 @@
 # Canvasea
-Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs, agents write all code.
+Canvas layer on official Firefox: tab strip replaced by a pan/zoom canvas of tab cards. User directs, agents write all code.
 
 ## Layout
 - `src/` all custom code. Junctioned into `engine/browser/components/canvasea`. Edit here only.
-- `patches/*.patch` the only upstream edits. Keep minimal.
+- `loader/` autoconfig files that load `src/` into official Firefox.
+- `patches/*.patch` harness-only upstream edits. Shipped product has none: hook internals at runtime in `bridge/`.
 - `engine/` upstream Firefox at `engine.json` tag. Gitignored. Never search it unscoped; never commit into it.
 - `tools/` build driver, checks. `tests/unit/` node tests. `src/test/browser/` mochitests, `src/test/marionette/` restart test.
 - `branding/` name overlay on upstream `unofficial` branding; `tools/icon.mjs` draws every icon (edit `SHAPES`). Images are generated, never committed.
@@ -20,7 +21,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs smoke` | Windows: real visible launch, throwaway profile; writes `shots/launch.png`, `shots/window-icon.png`. Run after boot, window or branding changes |
 | `node tools/cv.mjs run` | launch browser |
 | `node tools/cv.mjs shots` | headless render of the README images `docs/*.png` (committed) from `tools/shots/`. Rerun after visual changes |
-| `node tools/cv.mjs release` | Windows: package + launcher into `release/Canvasea-<version>-win64.zip` |
+| `node tools/cv.mjs release` | installer exe + update zip into `release/` |
 
 ## Rules
 - No code comments.

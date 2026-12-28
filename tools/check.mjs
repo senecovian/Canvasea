@@ -41,9 +41,15 @@ for (const file of files) {
 }
 
 for (const [, named] of arch.matchAll(/`([\w/.-]+\.(?:mjs|css|svg|manifest|build|js))`/g)) {
-  if (!files.includes(named) && !walk(join(root, "tools")).some(f => f.replaceAll("\\", "/").endsWith(named))) {
+  if (!files.includes(named) && ![...walk(join(root, "tools")), ...walk(join(root, "loader"))].some(f => f.replaceAll("\\", "/").endsWith(named))) {
     failures.push(`ARCH.md: \`${named}\` does not exist`);
   }
+}
+
+try {
+  new Function(read(root, "loader", "canvasea.cfg"));
+} catch (e) {
+  failures.push(`loader/canvasea.cfg: ${e.message}`);
 }
 
 try {

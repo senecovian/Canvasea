@@ -4,7 +4,7 @@
 
 <img width="1282" height="929" alt="image" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
-Canvasea is a Firefox fork with no tab bar. Every page lives on an infinite canvas: live, full-size, exactly where you put it. Zoom in and it is a browser. Zoom out and it is your whole train of thought.
+Canvasea turns Firefox into a browser with no tab bar. Every page lives on an infinite canvas: live, full-size, exactly where you put it. Zoom in and it is a browser. Zoom out and it is your whole train of thought.
 
 ![A live page up close, with its neighbours in reach](docs/focus.png)
 ![A research trail and a named group on the Canvasea canvas](docs/overview.png)
@@ -21,10 +21,11 @@ Canvasea is a Firefox fork with no tab bar. Every page lives on an infinite canv
 
 Windows 64-bit.
 
-1. Download the zip from [Releases](https://github.com/senecovian/Canvasea/releases) and unpack it.
-2. Run `Canvasea.cmd`.
+1. Download `CanvaseaSetup` from [Releases](https://github.com/senecovian/Canvasea/releases) and run it. No admin rights needed.
+2. Pick the latest Firefox or ESR.
+3. Open **Canvasea**.
 
-Start it with `Canvasea.cmd`, not `app\firefox.exe`: the launcher gives Canvasea its own profile, so it stays away from your Firefox data. The build is unsigned, so Windows may warn you.
+Setup downloads an official Firefox from Mozilla into Canvasea's own folder, so your normal Firefox is not touched. Firefox keeps itself updated as usual, and Canvasea updates itself from this repository (turn that off in Settings). The setup file is unsigned, so Windows may warn you.
 
 ## Controls
 
@@ -58,29 +59,25 @@ Double-click a group name to rename it; click its dot to change colour. Scrollin
 
 ## Small on purpose
 
-The whole canvas is under 2,000 lines of plain JavaScript and CSS on top of Firefox, with no dependencies and no bundler. Upstream Firefox is touched by three small [patches](patches). Every line was written by AI agents under human direction, and the repo is laid out so the next agent can find its way fast: see [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
+The whole canvas is under 2,000 lines of plain JavaScript and CSS on top of an unmodified, official Firefox, with no dependencies and no bundler. Every line was written by AI agents under human direction, and the repo is laid out so the next agent can find its way fast: see [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
 
 ## Build it
 
-Needs Windows, Git, Node.js and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) in `C:\mozilla-build`. No C++ compile: Mozilla's prebuilt binaries are reused.
+The setup file needs only Node.js and NSIS:
 
 ```powershell
-git clone https://github.com/senecovian/Canvasea
+node tools/cv.mjs release
 ```
 
-```powershell
-cd Canvasea
-```
+To develop and run the browser tests you also need Git and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) in `C:\mozilla-build` (no C++ compile):
 
 ```powershell
 node tools/cv.mjs setup
 ```
 
 ```powershell
-node tools/cv.mjs run
+node tools/cv.mjs test
 ```
-
-`node tools/check.mjs` runs the fast checks, `node tools/cv.mjs test` the browser tests.
 
 ## Early days
 

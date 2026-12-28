@@ -4,7 +4,7 @@ from marionette_driver import Wait
 from marionette_harness import MarionetteTestCase
 
 APP = """
-const { Canvasea } = ChromeUtils.importESModule("chrome://browser/content/canvasea/Canvasea.sys.mjs");
+const { Canvasea } = ChromeUtils.importESModule("chrome://canvasea/content/Canvasea.sys.mjs");
 const app = Canvasea.get(window);
 """
 
