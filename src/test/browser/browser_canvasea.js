@@ -50,8 +50,9 @@ add_task(async function group_tidy_close() {
   app.commands.ungroup();
   ok(!a.group && !b.group, "ungrouped");
   app.model.selection = new Set(ids);
+  const count = gBrowser.tabs.length;
   app.commands.closeSelected();
-  is(gBrowser.tabs.length, 1, "selected tabs closed");
+  is(gBrowser.tabs.length, count - 2, "selected tabs closed");
   is(app.state, "open", "closing cards stays on canvas");
 });
 
@@ -77,6 +78,8 @@ add_task(async function drag_resize_persist() {
   const moved = app.model.cards.get(id);
   Assert.greater(moved.x, before.x, "card moved right");
   Assert.greater(moved.y, before.y, "card moved down");
+  const { w, h } = app.stage.size();
+  app.setCamera({ k: 0.6, x: w / 2 - (moved.x + moved.w) * 0.6, y: h / 2 - (moved.y + moved.h) * 0.6 });
   drag(el.querySelector(".cv-size"), 80, 50);
   Assert.greater(app.model.cards.get(id).w, before.w, "card resized");
   const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvasea"));
