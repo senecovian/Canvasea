@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > ### This is a vibecoded experiment
-> Canvasea's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own engine or an Electron app. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
+> Canvasea's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
 
 <img width="1282" height="929" alt="Canvasea" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
