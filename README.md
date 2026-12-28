@@ -48,7 +48,7 @@ You need 64-bit Windows 10 or 11 and an internet connection. No admin rights.
 3. Pick a Firefox version:
    - **Latest Firefox** (recommended): newest features.
    - **Firefox ESR**: changes about once a year, so updates are less likely to disturb Canvasea.
-4. Click **Install**. Setup downloads Firefox from Mozilla and adds Canvasea, which can take a few minutes.
+4. Click **Install**. Setup downloads Firefox from Mozilla, checks Mozilla's signature and SHA-256 checksum, then adds Canvasea. It can take a few minutes.
 5. Click **Finish**. Later, use the **Canvasea** shortcut on your desktop or Start menu.
 
 To check your download first, run this in PowerShell from your downloads folder and compare the result with `SHA256SUMS.txt` on the release:

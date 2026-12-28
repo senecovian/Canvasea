@@ -50,7 +50,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 
 ## Release
 `node tools/cv.mjs release` (no engine build; needs NSIS at `~/.mozbuild/nsis` or `MAKENSIS`) -> `tools/installer.mjs` -> `release/CanvaseaSetup-<version>.exe` + `release/canvasea-files.zip` + `release/SHA256SUMS.txt`. Version = `release.json`; publish all three (no `SHA256SUMS.txt` = no auto-update), tag `v<version>`.
-`tools/installer.nsi` (no admin, Latest/ESR choice, shortcuts, uninstaller) runs `tools/install.ps1`: downloads signed Mozilla installer, `/ExtractDir` into `%LOCALAPPDATA%\Canvasea\firefox`, copies files. Profiles `Profile`, `Profile-esr`.
+`tools/installer.nsi` (no admin, Latest/ESR choice, shortcuts, uninstaller) runs `tools/install.ps1`: downloads the Mozilla installer, requires Mozilla's signature and a match in Mozilla's `SHA256SUMS`, `/ExtractDir` into `%LOCALAPPDATA%\Canvasea\firefox`, copies files. Profiles `Profile`, `Profile-esr`.
 
 ## Branding
 `tools/brand.mjs` builds `engine/browser/branding/canvasea` = upstream `unofficial` + `branding/` + generated images; `--with-branding` in the mozconfig `tools/cv.mjs` writes.

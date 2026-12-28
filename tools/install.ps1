@@ -16,10 +16,20 @@ if (-not $same) {
   try {
     Write-Output 'Downloading Firefox from Mozilla...'
     $setup = Join-Path $temp 'firefox-setup.exe'
-    Invoke-WebRequest "https://download.mozilla.org/?product=$product&os=win64&lang=en-US" -OutFile $setup -UseBasicParsing
+    $download = Invoke-WebRequest "https://download.mozilla.org/?product=$product&os=win64&lang=en-US" -OutFile $setup -UseBasicParsing -PassThru
     $signature = Get-AuthenticodeSignature $setup
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Mozilla Corporation') {
       throw 'The download is not signed by Mozilla.'
+    }
+    Write-Output 'Checking the download...'
+    $source = [Uri]::UnescapeDataString($download.BaseResponse.ResponseUri.AbsolutePath)
+    if ($source -notmatch '^/pub/firefox/releases/([^/]+)/(.+)$') { throw 'Unknown Firefox download address.' }
+    $version, $file = $Matches[1], $Matches[2]
+    $sums = Join-Path $temp 'SHA256SUMS'
+    Invoke-WebRequest "https://archive.mozilla.org/pub/firefox/releases/$version/SHA256SUMS" -OutFile $sums -UseBasicParsing
+    $line = Get-Content $sums | Where-Object { $_.EndsWith("  $file") } | Select-Object -First 1
+    if (-not $line -or (Get-FileHash $setup -Algorithm SHA256).Hash -ne ($line -split ' ')[0]) {
+      throw "The download does not match Mozilla's checksum."
     }
     Write-Output 'Unpacking...'
     Start-Process $setup -ArgumentList "/ExtractDir=$temp\out" -Wait
