@@ -1,8 +1,8 @@
 import { bounds, contains, intersects } from "./geometry.mjs";
 
-export const CARD = { w: 420, h: 300, minW: 220, minH: 160, head: 40 };
-export const GAP = 40;
-export const GROUP = { pad: 24, head: 48 };
+export const CARD = { w: 1280, h: 800, minW: 420, minH: 300 };
+export const GAP = 200;
+export const GROUP = { pad: 72, head: 260 };
 
 export function groupRect(rects) {
   const b = bounds(rects);
@@ -88,4 +88,22 @@ export function dropTarget(card, groups) {
   const cx = card.x + card.w / 2;
   const cy = card.y + card.h / 2;
   return groups.find(g => g.rect && contains(g.rect, cx, cy))?.id ?? null;
+}
+
+export function refit(cards, size) {
+  const ref = cards.find(c => c.fit);
+  if (!ref || (ref.w === size.w && ref.h === size.h)) {
+    return false;
+  }
+  const sx = (size.w + GAP) / (ref.w + GAP);
+  const sy = (size.h + GAP) / (ref.h + GAP);
+  for (const c of cards) {
+    c.x *= sx;
+    c.y *= sy;
+    if (c.fit) {
+      c.w = size.w;
+      c.h = size.h;
+    }
+  }
+  return true;
 }

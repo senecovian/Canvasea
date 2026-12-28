@@ -7,13 +7,12 @@ const PLAIN = {
   g: "group",
   G: "ungroup",
   t: "tidy",
-  f: "fitAll",
-  0: "actualSize",
+  f: "overview",
+  0: "actual",
   "+": "zoomIn",
   "=": "zoomIn",
   "-": "zoomOut",
 };
-const ACCEL = { a: "selectAll", w: "closeSelected", 0: "actualSize", "+": "zoomIn", "=": "zoomIn", "-": "zoomOut" };
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 export function attachKeys(app) {
@@ -24,28 +23,23 @@ export function attachKeys(app) {
     if (accel && event.shiftKey && event.code === "Space") {
       event.preventDefault();
       event.stopPropagation();
-      app.toggle();
+      app.camera.toggle();
       return;
     }
-    if (stage.root.hidden || event.target !== stage.root || event.altKey) {
+    if (event.target !== stage.under || event.altKey) {
       return;
     }
     if (event.code === "Space") {
       app.spaceHeld = true;
-      event.preventDefault();
-      return;
-    }
-    const arrow = ARROWS[event.key];
-    if (arrow && !accel) {
-      const step = event.shiftKey ? 64 : 16;
-      app.commands.nudge(arrow[0] * step, arrow[1] * step);
+    } else if (ARROWS[event.key] && !accel) {
+      const [x, y] = ARROWS[event.key];
+      app.commands.pan(x * 80, y * 80);
+    } else if (accel && event.key === "a") {
+      app.commands.selectAll();
+    } else if (!accel && PLAIN[event.key]) {
+      app.commands[PLAIN[event.key]]();
     } else {
-      const name = (accel ? ACCEL : PLAIN)[event.key];
-      const closingNothing = accel && name === "closeSelected" && !app.model.selection.size;
-      if (!name || closingNothing) {
-        return;
-      }
-      app.commands[name]();
+      return;
     }
     event.preventDefault();
     event.stopPropagation();

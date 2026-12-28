@@ -1,4 +1,4 @@
-import { bounds, fit, toWorld, zoomAt } from "./core/geometry.mjs";
+import { toWorld } from "./core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "./core/layout.mjs";
 import { select } from "./core/model.mjs";
 
@@ -11,22 +11,11 @@ export function createCommands(app) {
   };
 
   const apply = positions => {
-    stage.settle();
     for (const { id, x, y } of positions) {
       Object.assign(model.cards.get(id), { x, y });
     }
     app.save(positions.map(p => p.id));
     app.render();
-  };
-
-  const view = camera => {
-    model.home = camera;
-    app.transition.move(camera).then(app.saveCameraSoon);
-  };
-
-  const zoom = factor => {
-    const { w, h } = stage.size();
-    view(zoomAt(model.camera, w / 2, h / 2, factor));
   };
 
   const commands = {
@@ -42,16 +31,14 @@ export function createCommands(app) {
       if (!ids.length) {
         return;
       }
-      app.guard = true;
+      app.quiet = true;
       tabs.close(ids);
-      app.guard = false;
-      stage.settle();
+      app.quiet = false;
       app.render();
-      stage.root.focus();
     },
     enter() {
       const [id] = model.selection;
-      app.transition.close(id ?? tabs.selectedId());
+      app.camera.focus(id ?? tabs.selectedId());
     },
     group() {
       const chosen = items().filter(i => model.selection.has(i.id));
@@ -76,39 +63,26 @@ export function createCommands(app) {
     tidy() {
       const { w, h } = stage.size();
       apply(tidy(items(), w / h));
-      commands.fitAll();
+      app.camera.overview();
     },
-    fitAll() {
-      const { w, h } = stage.size();
-      view(fit(bounds([...model.cards.values()]), w, h, 96, 1));
-    },
-    zoomIn: () => zoom(1.25),
-    zoomOut: () => zoom(0.8),
-    actualSize: () => zoom(1 / model.camera.k),
+    overview: () => app.camera.overview(),
+    actual: () => app.camera.focus(tabs.selectedId()),
+    zoomIn: () => app.camera.zoom(1.25),
+    zoomOut: () => app.camera.zoom(0.8),
     selectAll() {
       select(model, model.cards.keys());
       app.render();
     },
-    clearSelection() {
-      model.selection.clear();
-      app.render();
-    },
-    nudge(dx, dy) {
-      const ids = [...model.selection];
-      if (!ids.length) {
-        app.setCamera({ ...model.camera, x: model.camera.x - dx * 4, y: model.camera.y - dy * 4 });
-        model.home = model.camera;
-        app.saveCameraSoon();
-        return;
-      }
-      apply(ids.map(id => ({ id, x: model.cards.get(id).x + dx, y: model.cards.get(id).y + dy })));
-    },
     dismiss() {
       if (model.selection.size) {
-        commands.clearSelection();
+        model.selection.clear();
+        app.render();
       } else {
-        app.transition.close(tabs.selectedId());
+        app.camera.focus(tabs.selectedId());
       }
+    },
+    pan(dx, dy) {
+      app.camera.set({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
     },
   };
   return commands;

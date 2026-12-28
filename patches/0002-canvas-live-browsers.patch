@@ -1,0 +1,35 @@
+diff --git a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
+index 294ee4fa7c..c9aeb09264 100644
+--- a/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
++++ b/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs
+@@ -943,6 +943,7 @@ export class AsyncTabSwitcher {
+     return !(
+       this.tabbrowser._printPreviewBrowsers.has(browser) ||
+       this.tabbrowser.splitViewBrowsers.includes(browser) ||
++      this.tabbrowser.canvasBrowsers.has(browser) ||
+       lazy.PictureInPicture.isOriginatingBrowser(browser)
+     );
+   }
+diff --git a/browser/components/tabbrowser/Tabbrowser.sys.mjs b/browser/components/tabbrowser/Tabbrowser.sys.mjs
+index 6787ab6028..8e2daef374 100644
+--- a/browser/components/tabbrowser/Tabbrowser.sys.mjs
++++ b/browser/components/tabbrowser/Tabbrowser.sys.mjs
+@@ -534,6 +534,8 @@ export class Tabbrowser {
+     return this.#activeSplitView;
+   }
+ 
++  canvasBrowsers = new Set();
++
+   /**
+    * List of browsers which are currently in an active Split View.
+    *
+@@ -9277,7 +9279,8 @@ export class Tabbrowser {
+       (aBrowser == this.selectedBrowser && !this.document.hidden) ||
+       this._printPreviewBrowsers.has(aBrowser) ||
+       lazy.PictureInPicture.isOriginatingBrowser(aBrowser) ||
+-      this.splitViewBrowsers.includes(aBrowser)
++      this.splitViewBrowsers.includes(aBrowser) ||
++      this.canvasBrowsers.has(aBrowser)
+     );
+   }
+ 

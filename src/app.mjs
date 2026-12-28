@@ -1,37 +1,42 @@
-import { createModel } from "./core/model.mjs";
+import { createModel, raise } from "./core/model.mjs";
 import { CARD, freeSlot, groupRect } from "./core/layout.mjs";
+import { liveSet, project } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
-import { loadRect, saveCamera, saveRect } from "./bridge/persist.mjs";
+import { createPanels } from "./bridge/panels.mjs";
+import { loadCamera, loadRect, saveCamera, saveRect } from "./bridge/persist.mjs";
 import { snapshot } from "./bridge/snapshot.mjs";
 import { createStage } from "./view/stage.mjs";
 import { createCard } from "./view/card.mjs";
 import { createGroup } from "./view/group.mjs";
-import { createTransition } from "./transition.mjs";
+import { createCamera } from "./camera.mjs";
 import { createCommands } from "./commands.mjs";
 import { attachPointer } from "./input/pointer.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
+import { attachSync } from "./sync.mjs";
 
 export function createApp(win) {
   const doc = win.document;
   const app = {
     win,
-    state: "closed",
-    guard: false,
     model: createModel(),
     tabs: createTabs(win),
+    panels: createPanels(win),
     stage: createStage(doc, win.gBrowser.tabbox),
     cards: new Map(),
     groups: new Map(),
+    live: new Set(),
+    list: [],
+    quiet: false,
+    anchor: null,
   };
-  const { model, tabs, stage } = app;
+  const { model, tabs, panels, stage } = app;
   let frame = 0;
   let cameraTimer = 0;
-  let anchor = null;
 
   const defaultSize = () => {
     const { w, h } = stage.size();
-    return { w: CARD.w, h: Math.round(CARD.head + CARD.w * (w ? h / w : 0.62)) };
+    return { w: Math.max(CARD.minW, Math.round(w)), h: Math.max(CARD.minH, Math.round(h)) };
   };
 
   const frames = () =>
@@ -40,57 +45,84 @@ export function createApp(win) {
       .map(g => groupRect(g.members.map(id => model.cards.get(id)).filter(Boolean)))
       .filter(Boolean);
 
-  const spawn = ({ id, tab }) => {
-    const origin = model.cards.get(tab.openerTab ? tabs.idOf(tab.openerTab) : anchor) ?? { x: 0, y: 0 };
-    const rect = loadRect(tab) ?? freeSlot([...model.cards.values(), ...frames()], origin, app.spawnAt ?? defaultSize());
-    if (app.spawnAt) {
+  const spawn = ({ id, tab, opener }) => {
+    const parent = model.cards.get(opener);
+    const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
+    const saved = loadRect(tab);
+    const stored = saved?.uid ? saved : null;
+    const rect = stored ?? freeSlot([...model.cards.values(), ...frames()], origin, app.spawnAt ?? defaultSize());
+    if (!stored && app.spawnAt) {
       Object.assign(rect, app.spawnAt);
-      app.spawnAt = null;
     }
+    app.spawnAt = null;
+    rect.fit ??= !stored;
+    rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    rect.from ??= parent?.uid ?? null;
     model.cards.set(id, { ...rect, z: ++model.z });
     saveRect(tab, rect);
   };
 
-  app.renderGroups = () => {
-    const seen = new Set();
-    for (const group of tabs.groups()) {
-      const rect = groupRect(group.members.map(id => model.cards.get(id)).filter(Boolean));
-      if (!rect) {
+  app.defaultSize = defaultSize;
+
+  app.shoot = async id => {
+    const view = app.cards.get(id);
+    const tab = tabs.get(id);
+    if (!view || !tab) {
+      return;
+    }
+    const url = tab.linkedBrowser.currentURI?.spec ?? "";
+    if (await snapshot(win, tab, view.shot, 640)) {
+      view.shotUrl = url;
+      view.frame.classList.add("cv-has-shot");
+    }
+  };
+
+  app.layout = () => {
+    const { w, h } = stage.size();
+    const cam = model.camera;
+    app.live = liveSet(cam, model.cards, w, h, tabs.selectedId());
+    const boxes = new Map();
+    for (const [id, view] of app.cards) {
+      const card = model.cards.get(id);
+      const tab = tabs.get(id);
+      if (!card || !tab) {
         continue;
       }
-      let view = app.groups.get(group.id);
-      if (!view) {
-        view = createGroup(doc, group.id);
-        app.groups.set(group.id, view);
-        stage.groups.append(view.el);
-      }
-      view.setRect(rect);
-      view.setInfo(group);
-      seen.add(group.id);
-    }
-    for (const [id, view] of app.groups) {
-      if (!seen.has(id)) {
-        view.el.remove();
-        app.groups.delete(id);
+      const box = project(cam, card);
+      boxes.set(card.uid, box);
+      view.setBox(box, card.z);
+      if (app.live.has(id)) {
+        panels.show(tab, box, card, cam.k, card.z);
+      } else if (panels.park(tab) || view.shotUrl === null) {
+        view.shotUrl ??= "";
+        app.shoot(id);
       }
     }
+    for (const group of tabs.groups()) {
+      const rect = groupRect(group.members.map(id => model.cards.get(id)).filter(Boolean));
+      if (rect) {
+        app.groups.get(group.id)?.setRect(project(cam, rect));
+      }
+    }
+    stage.links.draw(
+      [...model.cards.values()].filter(c => boxes.has(c.from)).map(c => [boxes.get(c.from), boxes.get(c.uid)])
+    );
   };
 
   app.render = () => {
     win.cancelAnimationFrame(frame);
     frame = 0;
-    const list = tabs.list();
-    const seen = new Set(list.map(i => i.id));
+    app.list = tabs.list();
+    const seen = new Set(app.list.map(i => i.id));
     for (const [id, view] of app.cards) {
       if (!seen.has(id)) {
-        view.el.classList.add("cv-out");
-        win.setTimeout(() => view.el.remove(), 220);
+        view.remove();
         app.cards.delete(id);
         model.cards.delete(id);
         model.selection.delete(id);
       }
     }
-    for (const info of list) {
+    for (const info of app.list) {
       if (!model.cards.has(info.id)) {
         spawn(info);
       }
@@ -98,39 +130,35 @@ export function createApp(win) {
       if (!view) {
         view = createCard(doc, info.id);
         app.cards.set(info.id, view);
-        stage.cards.append(view.el);
-        if (app.state === "open") {
-          app.refresh(info.id);
-        }
+        view.mount(stage.frames, stage.cards);
       }
-      view.setRect(model.cards.get(info.id));
       view.setInfo({ ...info, selected: model.selection.has(info.id) });
       if (info.current) {
-        anchor = info.id;
+        app.anchor = info.id;
       }
     }
-    app.renderGroups();
-    stage.hud.setSelection(
-      model.selection.size,
-      list.some(i => i.group && model.selection.has(i.id))
-    );
+    const groups = tabs.groups().filter(g => g.members.length);
+    for (const group of groups) {
+      let view = app.groups.get(group.id);
+      if (!view) {
+        view = createGroup(doc, group.id);
+        app.groups.set(group.id, view);
+        stage.groups.append(view.el);
+      }
+      view.setInfo(group);
+    }
+    for (const [id, view] of app.groups) {
+      if (!groups.some(g => g.id === id)) {
+        view.el.remove();
+        app.groups.delete(id);
+      }
+    }
+    stage.hud.setSelection(model.selection.size, app.list.some(i => i.group && model.selection.has(i.id)));
+    app.layout();
   };
 
   app.schedule = () => {
     frame ||= win.requestAnimationFrame(app.render);
-  };
-
-  app.refresh = async (id, width) => {
-    const view = app.cards.get(id);
-    const tab = tabs.get(id);
-    const card = model.cards.get(id);
-    if (!view || !tab || !card) {
-      return;
-    }
-    const url = tab.linkedBrowser.currentURI?.spec ?? "";
-    if (await snapshot(win, tab, view.shot, width ?? card.w * Math.max(1, Math.min(model.camera.k, 1.5)))) {
-      view.markShot(url);
-    }
   };
 
   app.save = ids => {
@@ -145,61 +173,33 @@ export function createApp(win) {
   app.setCamera = camera => {
     model.camera = camera;
     stage.setCamera(camera);
+    app.layout();
   };
 
   app.saveCameraSoon = () => {
     win.clearTimeout(cameraTimer);
-    cameraTimer = win.setTimeout(() => {
-      if (app.state === "open") {
-        saveCamera(win, model.camera);
-      }
-    }, 400);
+    cameraTimer = win.setTimeout(() => saveCamera(win, model.camera), 400);
   };
 
-  app.transition = createTransition(app);
+  app.select = id => {
+    raise(model, id);
+    app.quiet = true;
+    tabs.select(id);
+    app.quiet = false;
+    app.schedule();
+  };
+
+  app.camera = createCamera(app);
   app.commands = createCommands(app);
-  app.toggle = () =>
-    app.state === "open" || app.state === "opening" ? app.transition.close(tabs.selectedId()) : app.transition.open();
-
-  const enter = () => {
-    if ((app.state === "open" || app.state === "opening") && !app.guard) {
-      app.transition.close(tabs.selectedId());
-    }
-  };
-
-  tabs.subscribe({
-    change(event, idOf) {
-      app.schedule();
-      const changed = event.detail?.changed;
-      if (event.type === "TabAttrModified" && app.state === "open" && changed?.some(c => c === "busy" || c === "label")) {
-        const id = idOf(event.target);
-        win.setTimeout(() => app.refresh(id), 350);
-      }
-    },
-    select(event) {
-      app.render();
-      if (!event.detail?.previousTab?.closing) {
-        enter();
-      }
-    },
-    restoring(id) {
-      model.cards.delete(id);
-      app.schedule();
-    },
-  });
-  win.gBrowser.tabpanels.addEventListener(
-    "focus",
-    e => {
-      if (e.target === win.gBrowser.selectedBrowser) {
-        enter();
-      }
-    },
-    true
-  );
-
+  attachSync(app);
   attachPointer(app);
   attachWheel(app);
   attachKeys(app);
+
   app.render();
+  app.setCamera(loadCamera(win) ?? app.camera.home(tabs.selectedId()));
+  if (!app.camera.comfortable(tabs.selectedId())) {
+    app.setCamera(app.camera.home(tabs.selectedId()));
+  }
   return app;
 }

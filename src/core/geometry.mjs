@@ -1,5 +1,5 @@
 export const MIN_K = 0.1;
-export const MAX_K = 2.5;
+export const MAX_K = 1.5;
 
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -33,11 +33,6 @@ export function fit(rect, vw, vh, pad = 80, maxK = 1) {
   }
   const k = clamp(Math.min((vw - pad * 2) / rect.w, (vh - pad * 2) / rect.h), MIN_K, maxK);
   return { x: (vw - rect.w * k) / 2 - rect.x * k, y: (vh - rect.h * k) / 2 - rect.y * k, k };
-}
-
-export function fill(rect, vw, vh) {
-  const k = Math.max(vw / rect.w, vh / rect.h);
-  return { x: (vw - rect.w * k) / 2 - rect.x * k, y: -rect.y * k, k };
 }
 
 export const intersects = (a, b) =>

@@ -28,11 +28,7 @@ class TestRestart(MarionetteTestCase):
         return self.marionette.execute_script(APP + body, script_args=list(args), sandbox=None)
 
     def ready(self):
-        Wait(self.marionette, timeout=30).until(
-            lambda _: self.run_app("return !!app && (app.state === 'open' || app.model.home !== null);")
-        )
-        self.run_app("app.transition.open();")
-        Wait(self.marionette).until(lambda _: self.run_app("return app.state === 'open';"))
+        Wait(self.marionette, timeout=30).until(lambda _: self.run_app("return !!app;"))
 
     def test_layout_and_groups_survive_restart(self):
         self.run_app(

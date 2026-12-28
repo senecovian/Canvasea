@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brand } from "./brand.mjs";
@@ -117,13 +117,6 @@ const commands = {
     refresh();
     mach("test", "browser/components/canvasea/test/browser", "--headless", ...args);
     mach("marionette-test", "browser/components/canvasea/test/marionette/test_restart.py", "--headless");
-  },
-  shot() {
-    refresh();
-    const dir = join(root, "shots");
-    mkdirSync(dir, { recursive: true });
-    process.env.CANVASEA_SHOTS = dir;
-    mach("test", "browser/components/canvasea/test/browser/browser_shot.js", "--headless");
   },
   smoke() {
     refresh();

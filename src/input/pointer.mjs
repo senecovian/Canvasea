@@ -1,34 +1,26 @@
 import { intersects, spanning, toWorld } from "../core/geometry.mjs";
 import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
-import { raise, select, toggle } from "../core/model.mjs";
+import { select, toggle } from "../core/model.mjs";
 
 const SLOP = 4;
 
 export function attachPointer(app) {
   const { model, tabs, stage } = app;
-  const { root } = stage;
+  const { host, under } = stage;
   let drag = null;
 
-  const idFrom = el => Number(el.closest(".cv-card")?.dataset.id);
+  const idFrom = el => Number(el.closest("[data-id]")?.dataset.id);
   const groupFrom = el => el.closest(".cv-group")?.dataset.group;
-  const origins = ids => ids.map(id => [id, { ...model.cards.get(id) }]);
 
   const pan = () => {
     const start = model.camera;
-    return {
-      move: (dx, dy) => {
-        app.setCamera({ ...start, x: start.x + dx, y: start.y + dy });
-        model.home = model.camera;
-      },
-      end: app.saveCameraSoon,
-      cursor: "cv-panning",
-    };
+    return { move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
   };
 
-  const marquee = (from, additive) => {
-    const base = additive ? [...model.selection] : [];
+  const marquee = from => {
+    const base = [...model.selection];
     return {
-      move: (dx, dy) => {
+      move(dx, dy) {
         const box = spanning(from, { x: from.x + dx, y: from.y + dy });
         stage.setMarquee(box);
         const world = { ...toWorld(model.camera, box.x, box.y), w: box.w / model.camera.k, h: box.h / model.camera.k };
@@ -63,45 +55,37 @@ export function attachPointer(app) {
     }
   };
 
-  const moveCards = (ids, rejoin) => {
-    const start = origins(ids);
+  const moveCards = (ids, rejoin, click) => {
+    const start = ids.map(id => [id, { ...model.cards.get(id) }]);
     return {
-      move: (dx, dy) => {
+      move(dx, dy) {
         for (const [id, o] of start) {
-          const card = model.cards.get(id);
-          card.x = o.x + dx / model.camera.k;
-          card.y = o.y + dy / model.camera.k;
-          app.cards.get(id).setRect(card);
+          Object.assign(model.cards.get(id), { x: o.x + dx / model.camera.k, y: o.y + dy / model.camera.k });
         }
-        app.renderGroups();
+        app.layout();
       },
-      end: () => {
+      end() {
         if (rejoin) {
           regroup(ids);
-          stage.settle();
         }
         app.save(ids);
         app.render();
       },
-      cursor: "cv-moving",
+      click,
     };
   };
 
   const resize = id => {
     const card = model.cards.get(id);
     const { w, h } = card;
+    card.fit = false;
     return {
-      move: (dx, dy) => {
-        card.w = Math.max(CARD.minW, w + dx / model.camera.k);
-        card.h = Math.max(CARD.minH, h + dy / model.camera.k);
-        app.cards.get(id).setRect(card);
-        app.renderGroups();
+      move(dx, dy) {
+        card.w = Math.round(Math.max(CARD.minW, w + dx / model.camera.k));
+        card.h = Math.round(Math.max(CARD.minH, h + dy / model.camera.k));
+        app.layout();
       },
-      end: () => {
-        app.save([id]);
-        app.refresh(id);
-      },
-      cursor: "cv-resizing",
+      end: () => app.save([id]),
     };
   };
 
@@ -109,19 +93,21 @@ export function attachPointer(app) {
     if (event.button === 1 || app.spaceHeld) {
       return pan();
     }
-    if (target.closest(".cv-card")) {
+    if (target.closest(".cv-size")) {
+      return resize(idFrom(target));
+    }
+    if (target.closest(".cv-head, .cv-shield")) {
       const id = idFrom(target);
-      if (target.closest(".cv-size")) {
-        return resize(id);
-      }
       if (event.shiftKey || event.ctrlKey) {
         toggle(model, id);
       } else if (!model.selection.has(id)) {
         select(model, [id]);
       }
-      raise(model, id);
+      app.select(id);
       app.render();
-      return moveCards(model.selection.has(id) ? [...model.selection] : [], true);
+      const far = target.closest(".cv-shield") && !event.shiftKey && !event.ctrlKey;
+      const ids = model.selection.has(id) ? [...model.selection] : [];
+      return moveCards(ids, true, far ? () => app.camera.focus(id) : null);
     }
     if (target.closest(".cv-group")) {
       const members = tabs.groups().find(g => g.id === groupFrom(target))?.members ?? [];
@@ -129,25 +115,31 @@ export function attachPointer(app) {
       app.render();
       return moveCards(members, false);
     }
+    under.focus();
     if (event.shiftKey) {
-      return marquee(stage.local(event), true);
+      return marquee(stage.local(event));
     }
-    app.commands.clearSelection();
+    model.selection.clear();
+    app.render();
     return pan();
   };
 
-  root.addEventListener("pointerdown", event => {
+  const ours = target => target.closest("#canvasea, #canvasea-top");
+
+  host.addEventListener("dragstart", event => ours(event.target) && event.preventDefault());
+
+  host.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (app.state !== "open" || button > 1 || target.closest(".cv-hud, .cv-close, .cv-dot, [contenteditable=plaintext-only]")) {
+    if (button > 1 || !ours(target) || target.closest(".cv-hud, button, [contenteditable=plaintext-only]")) {
       return;
     }
     event.preventDefault();
-    root.focus();
-    app.transition.stop();
+    app.camera.stop();
     drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...begin(event, target) };
+    host.classList.add("cv-held");
   });
 
-  root.addEventListener("pointermove", event => {
+  host.addEventListener("pointermove", event => {
     if (!drag || event.pointerId !== drag.pointer) {
       return;
     }
@@ -158,31 +150,28 @@ export function attachPointer(app) {
         return;
       }
       drag.moved = true;
-      root.setPointerCapture(event.pointerId);
-      if (drag.cursor) {
-        root.classList.add(drag.cursor);
-      }
+      host.setPointerCapture(event.pointerId);
+      host.classList.add("cv-dragging");
     }
     drag.move(dx, dy);
   });
 
   const finish = () => {
     if (drag?.moved) {
-      drag.end();
-      root.classList.remove("cv-panning", "cv-moving", "cv-resizing");
+      drag.end?.();
+    } else {
+      drag?.click?.();
     }
+    host.classList.remove("cv-dragging", "cv-held");
     drag = null;
   };
-  root.addEventListener("pointerup", finish);
-  root.addEventListener("pointercancel", finish);
+  host.addEventListener("pointerup", finish);
+  host.addEventListener("pointercancel", finish);
 
-  root.addEventListener("click", event => {
+  host.addEventListener("click", event => {
     const { target } = event;
     const cmd = target.closest("[data-cmd]")?.dataset.cmd;
     if (cmd) {
-      if (cmd !== "newTab") {
-        root.focus();
-      }
       app.commands[cmd]();
     } else if (target.closest(".cv-close")) {
       app.commands.closeSelected([idFrom(target)]);
@@ -191,23 +180,23 @@ export function attachPointer(app) {
     }
   });
 
-  root.addEventListener("dblclick", event => {
+  host.addEventListener("dblclick", event => {
     const { target } = event;
-    if (target.closest(".cv-hud, button")) {
+    if (!ours(target) || target.closest(".cv-hud, button")) {
       return;
     }
-    if (target.closest(".cv-card")) {
-      app.transition.close(idFrom(target));
+    if (target.closest(".cv-head")) {
+      app.camera.focus(idFrom(target));
     } else if (target.closest(".cv-group-head")) {
       const id = groupFrom(target);
       app.groups.get(id).rename(label => {
         if (label !== null) {
           tabs.rename(id, label);
         }
-        root.focus();
+        under.focus();
         app.schedule();
       });
-    } else if (!target.closest(".cv-group")) {
+    } else if (target === under) {
       app.commands.newTab(stage.local(event));
     }
   });

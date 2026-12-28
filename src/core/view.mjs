@@ -1,0 +1,51 @@
+import { clamp, intersects, toWorld } from "./geometry.mjs";
+
+export const LIVE_LIMIT = 10;
+export const LIVE_MIN_PX = 150;
+export const INTERACT_K = 0.45;
+
+export const project = (cam, r) => ({ x: r.x * cam.k + cam.x, y: r.y * cam.k + cam.y, w: r.w * cam.k, h: r.h * cam.k });
+
+export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k, y: (vh - r.h * k) / 2 - r.y * k });
+
+export const focusCamera = (r, vw, vh) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, 1));
+
+export const homeCamera = (r, vw, vh) => centered(r, vw, vh, clamp(Math.min((vw - 120) / r.w, (vh - 120) / r.h), 0.1, 1));
+
+export function comfortable(cam, r, vw, vh) {
+  const s = project(cam, r);
+  const seen = Math.max(0, Math.min(vw, s.x + s.w) - Math.max(0, s.x)) * Math.max(0, Math.min(vh, s.y + s.h) - Math.max(0, s.y));
+  return cam.k >= INTERACT_K && seen >= 0.6 * Math.min(s.w * s.h, vw * vh);
+}
+
+export function liveSet(cam, cards, vw, vh, selected) {
+  const screen = { ...toWorld(cam, -100, -100), w: (vw + 200) / cam.k, h: (vh + 200) / cam.k };
+  const center = toWorld(cam, vw / 2, vh / 2);
+  const distance = c => Math.hypot(c.x + c.w / 2 - center.x, c.y + c.h / 2 - center.y);
+  const near = [...cards]
+    .filter(([id, c]) => id !== selected && c.w * cam.k >= LIVE_MIN_PX && intersects(screen, c))
+    .sort((a, b) => distance(a[1]) - distance(b[1]))
+    .slice(0, LIVE_LIMIT - 1)
+    .map(([id]) => id);
+  return new Set(cards.has(selected) ? [selected, ...near] : near);
+}
+
+export function linkPath(a, b) {
+  const across = Math.abs(b.x + b.w / 2 - a.x - a.w / 2) / (a.w + b.w) >= Math.abs(b.y + b.h / 2 - a.y - a.h / 2) / (a.h + b.h);
+  if (across) {
+    const right = b.x > a.x;
+    const x1 = right ? a.x + a.w : a.x;
+    const x2 = right ? b.x : b.x + b.w;
+    const y1 = a.y + a.h / 2;
+    const y2 = b.y + b.h / 2;
+    const mid = (x1 + x2) / 2;
+    return `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+  }
+  const down = b.y > a.y;
+  const x1 = a.x + a.w / 2;
+  const x2 = b.x + b.w / 2;
+  const y1 = down ? a.y + a.h : a.y;
+  const y2 = down ? b.y : b.y + b.h;
+  const mid = (y1 + y2) / 2;
+  return `M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
+}

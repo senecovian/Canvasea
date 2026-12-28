@@ -1,71 +1,89 @@
-.cv-card {
+.cv-frame,
+.cv-head,
+.cv-shield,
+.cv-size {
   position: absolute;
   top: 0;
   left: 0;
+}
+
+.cv-frame {
   display: flex;
-  flex-direction: column;
-  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
+  border-radius: 10px;
   background: var(--cv-surface);
   box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
-  transition: box-shadow 220ms ease, scale 220ms var(--cv-ease), opacity 220ms ease;
 
-  @starting-style {
-    opacity: 0;
-    scale: 0.92;
-  }
-
-  &:hover {
-    box-shadow: 0 0 0 1px var(--cv-line), var(--cv-lift);
+  &.cv-current {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cv-link) 70%, transparent), var(--cv-shadow);
   }
 
   &.cv-selected {
-    box-shadow: 0 0 0 calc(3px * var(--inv)) var(--cv-accent), var(--cv-lift);
-  }
-
-  &.cv-out {
-    opacity: 0;
-    scale: 0.9;
-    pointer-events: none;
+    box-shadow: 0 0 0 4px var(--cv-accent), var(--cv-shadow);
   }
 }
 
-.cv-moving .cv-card.cv-selected {
-  scale: 1.015;
+.cv-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+
+  .cv-has-shot & {
+    opacity: 1;
+  }
 }
 
-.cv-settle :is(.cv-card, .cv-group) {
-  transition:
-    translate 460ms var(--cv-ease),
-    width 460ms var(--cv-ease),
-    height 460ms var(--cv-ease),
-    scale 220ms var(--cv-ease),
-    opacity 220ms ease;
+.cv-ph-icon {
+  width: 32px;
+  height: 32px;
+  -moz-context-properties: fill;
+  fill: var(--cv-dim);
 }
 
 .cv-head {
   display: flex;
   align-items: center;
-  flex: none;
   gap: 8px;
-  height: 40px;
-  padding: 0 8px 0 13px;
+  overflow: clip;
+  white-space: nowrap;
+  pointer-events: auto;
+  color: var(--cv-dim);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.cv-current {
+    color: var(--cv-text);
+  }
 }
 
 .cv-icon {
-  width: calc(14px * var(--inv));
-  height: calc(14px * var(--inv));
+  flex: none;
+  width: 16px;
+  height: 16px;
   border-radius: 3px;
   -moz-context-properties: fill;
   fill: var(--cv-dim);
 }
 
 .cv-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.cv-site {
   flex: 1;
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: calc(12.5px * var(--inv));
-  font-weight: 550;
+  color: var(--cv-dim);
 }
 
 .cv-close {
@@ -79,9 +97,9 @@
   -moz-context-properties: fill;
   fill: var(--cv-dim);
   opacity: 0;
-  transition: opacity 140ms ease, background-color 140ms ease;
 
-  .cv-card:hover & {
+  .cv-head:hover &,
+  .cv-head.cv-current & {
     opacity: 1;
   }
 
@@ -90,76 +108,32 @@
   }
 }
 
-.cv-body {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: clip;
-  border-radius: 0 0 14px 14px;
-  border-top: 1px solid var(--cv-line);
+.cv-busy.cv-head .cv-icon {
+  animation: cv-pulse 0.9s ease-in-out infinite alternate;
 }
 
-.cv-shot {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  opacity: 0;
-  transition: opacity 220ms ease;
+.cv-shield {
+  cursor: pointer;
 
-  .cv-has-shot & {
-    opacity: 1;
+  .cv-far &,
+  .cv-dragging & {
+    pointer-events: auto;
   }
-}
-
-.cv-ph {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--cv-dim);
-}
-
-.cv-ph-icon {
-  -moz-context-properties: fill;
-  fill: var(--cv-dim);
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-}
-
-.cv-busy .cv-head {
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cv-accent) 18%, transparent), transparent)
-    0 0 / 200% 100%;
-  animation: cv-load 1.1s linear infinite;
 }
 
 .cv-size {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 22px;
-  height: 22px;
   cursor: nwse-resize;
+  pointer-events: auto;
 }
 
-@keyframes cv-load {
-  from {
-    background-position: 100% 0;
-  }
+@keyframes cv-pulse {
   to {
-    background-position: -100% 0;
+    opacity: 0.25;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #canvasea * {
-    transition-duration: 0s !important;
+  .cv-head * {
     animation: none !important;
   }
 }

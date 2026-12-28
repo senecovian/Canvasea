@@ -15,9 +15,8 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/check.mjs` | static invariants + unit tests, seconds. Run after every edit |
 | `node tools/cv.mjs setup` | clone engine, apply patches, bootstrap |
 | `node tools/cv.mjs sync` | regenerate `src/jar.mn`, link, patch. After adding/removing a src file |
-| `node tools/cv.mjs build` | full artifact build. `test`, `shot`, `run` already do `build faster` |
+| `node tools/cv.mjs build` | full artifact build. `test`, `run`, `smoke` already do `build faster` |
 | `node tools/cv.mjs test` | headless mochitests + restart test. Rarely hangs at startup: rerun once |
-| `node tools/cv.mjs shot` | render PNGs to `shots/`; Read them to verify visuals |
 | `node tools/cv.mjs smoke` | Windows: real visible launch, throwaway profile; writes `shots/launch.png`, `shots/window-icon.png`. Run after boot, window or branding changes |
 | `node tools/cv.mjs run` | launch browser |
 

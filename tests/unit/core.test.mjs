@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bounds, fill, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
-import { CARD, dropTarget, freeSlot, groupRect, tidy } from "../../src/core/layout.mjs";
+import { bounds, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
+import { CARD, dropTarget, freeSlot, groupRect, refit, tidy } from "../../src/core/layout.mjs";
 import { springAt } from "../../src/core/spring.mjs";
 
 const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
@@ -14,13 +14,11 @@ test("zoomAt keeps the anchor fixed and clamps", () => {
   assert.equal(zoomAt(cam, 0, 0, 1000).k, MAX_K);
 });
 
-test("fit centers bounds, fill covers viewport", () => {
+test("fit centers bounds", () => {
   const box = bounds([rect(1, 0, 0), rect(2, 1000, 500)]);
   const cam = fit(box, 1200, 800);
   assert.ok(cam.k <= 1);
   assert.ok(Math.abs((box.x + box.w / 2) * cam.k + cam.x - 600) < 1e-9);
-  const full = fill(rect(1, 50, 60), 1200, 800);
-  assert.ok(CARD.w * full.k >= 1200 && CARD.h * full.k >= 800);
 });
 
 test("freeSlot never overlaps", () => {
@@ -41,9 +39,9 @@ test("tidy separates cards and groups", () => {
 });
 
 test("dropTarget picks the group under the card center", () => {
-  const groups = [{ id: "g", rect: { x: 0, y: 0, w: 500, h: 500 } }];
+  const groups = [{ id: "g", rect: { x: 0, y: 0, w: 2000, h: 2000 } }];
   assert.equal(dropTarget(rect(1, 10, 10), groups), "g");
-  assert.equal(dropTarget(rect(1, 900, 900), groups), null);
+  assert.equal(dropTarget(rect(1, 9000, 9000), groups), null);
 });
 
 test("spring converges without overshoot", () => {
@@ -54,4 +52,12 @@ test("spring converges without overshoot", () => {
     prev = x;
   }
   assert.ok(100 - prev < 0.1);
+});
+
+test("refit resizes window-sized cards without overlap", () => {
+  const cards = [0, 1, 2].map(i => rect(i, i * (CARD.w + 200), 0, { fit: i < 2 }));
+  assert.ok(refit(cards, { w: 1920, h: 1000 }));
+  assert.deepEqual(cards.map(c => c.w), [1920, 1920, CARD.w]);
+  assert.equal(overlapping(cards), false);
+  assert.equal(refit(cards, { w: 1920, h: 1000 }), false);
 });

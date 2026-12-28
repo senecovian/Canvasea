@@ -5,23 +5,29 @@ const { Canvasea } = ChromeUtils.importESModule("chrome://browser/content/canvas
 async function setup() {
   await SpecialPowers.pushPrefEnv({ set: [["ui.prefersReducedMotion", 1]] });
   const app = await TestUtils.waitForCondition(() => Canvasea.get(window), "app ready");
-  registerCleanupFunction(async () => {
-    await app.transition.close(app.tabs.selectedId());
-    while (gBrowser.tabs.length > 1) {
-      BrowserTestUtils.removeTab(gBrowser.tabs.at(-1));
-    }
-    app.model.home = null;
-    app.render();
-  });
+  registerCurrentTaskCleanup(app);
+  app.render();
+  await app.camera.focus(app.tabs.selectedId());
   return app;
 }
 
-async function addPage(title, color) {
-  const html = `<title>${title}</title><body style="margin:0;background:${color}"><h1 style="font:48px sans-serif;padding:40px">${title}</h1>`;
-  const tab = BrowserTestUtils.addTab(gBrowser, `data:text/html,${encodeURIComponent(html)}`);
+function registerCurrentTaskCleanup(app) {
+  registerCleanupFunction(() => {
+    while (gBrowser.tabs.length > 1) {
+      BrowserTestUtils.removeTab(gBrowser.tabs.at(-1));
+    }
+    app.render();
+  });
+}
+
+async function addPage(title, color, options = {}) {
+  const html = `<title>${title}</title><body style="margin:0;height:3000px;background:${color}"><h1 style="font:48px sans-serif;padding:40px">${title}</h1>`;
+  const tab = BrowserTestUtils.addTab(gBrowser, `data:text/html,${encodeURIComponent(html)}`, options);
   await BrowserTestUtils.browserLoaded(tab.linkedBrowser);
   return tab;
 }
+
+const panelOf = tab => document.getElementById(tab.linkedPanel);
 
 const overlapping = rects =>
   rects.some((a, i) =>

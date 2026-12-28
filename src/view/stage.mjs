@@ -1,43 +1,50 @@
-import { clamp } from "../core/geometry.mjs";
+import { INTERACT_K } from "../core/view.mjs";
 import { h, place } from "./dom.mjs";
 import { createHud } from "./hud.mjs";
+import { createLinks } from "./links.mjs";
 
 const SHEET = "chrome://browser/content/canvasea/css/index.css";
 
 export function createStage(doc, host) {
   const groups = h(doc, "div", { class: "cv-groups" });
-  const cards = h(doc, "div", { class: "cv-cards" });
-  const world = h(doc, "div", { class: "cv-world" }, groups, cards);
+  const frames = h(doc, "div", { class: "cv-frames" });
+  const links = createLinks(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
+  const under = h(doc, "div", { id: "canvasea", tabindex: "0" }, groups, links.el, frames, marquee);
+  const cards = h(doc, "div", { class: "cv-cards" });
   const hud = createHud(doc);
-  const root = h(doc, "div", { id: "canvasea", tabindex: "0", hidden: "" }, world, marquee, hud.el);
+  const over = h(doc, "div", { id: "canvasea-top" }, cards, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
-  host.append(root);
-  let settleTimer = 0;
+  doc.documentElement.setAttribute("canvasea", "");
+  host.prepend(under);
+  host.append(over);
 
   return {
-    root,
-    world,
+    host,
+    under,
+    over,
     groups,
+    frames,
     cards,
+    links,
     hud,
-    size: () => {
+    size() {
       const { width, height } = host.getBoundingClientRect();
-      return { w: width, h: height };
+      return { w: width || 1280, h: height || 800 };
     },
     local(event) {
-      const box = root.getBoundingClientRect();
+      const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
     setCamera({ x, y, k }) {
-      world.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
-      world.style.setProperty("--inv", clamp(1 / k, 1, 2.2));
-      let step = 28 * k;
+      let step = 32 * k;
       while (step < 18) {
         step *= 2;
       }
-      root.style.backgroundSize = `${step}px ${step}px`;
-      root.style.backgroundPosition = `${x}px ${y}px`;
+      under.style.backgroundSize = `${step}px ${step}px`;
+      under.style.backgroundPosition = `${x}px ${y}px`;
+      host.classList.toggle("cv-far", k < INTERACT_K);
+      host.classList.toggle("cv-full", Math.abs(k - 1) < 0.001);
       hud.setZoom(k);
     },
     setMarquee(rect) {
@@ -45,19 +52,6 @@ export function createStage(doc, host) {
       if (rect) {
         place(marquee, rect);
       }
-    },
-    settle() {
-      const win = doc.defaultView;
-      world.classList.add("cv-settle");
-      win.clearTimeout(settleTimer);
-      settleTimer = win.setTimeout(() => world.classList.remove("cv-settle"), 500);
-    },
-    show() {
-      root.classList.remove("cv-leaving", "cv-gone");
-      root.hidden = false;
-    },
-    hide() {
-      root.hidden = true;
     },
   };
 }

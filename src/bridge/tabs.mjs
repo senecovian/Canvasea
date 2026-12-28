@@ -51,6 +51,7 @@ export function createTabs(win) {
         url: tab.linkedBrowser.currentURI?.spec ?? "",
         busy: tab.hasAttribute("busy"),
         current: tab.selected,
+        opener: tab.openerTab && live(tab.openerTab) ? idOf(tab.openerTab) : null,
         group: tab.group?.id ?? null,
       })),
     groups: () =>

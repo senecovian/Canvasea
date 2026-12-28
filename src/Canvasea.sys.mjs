@@ -17,9 +17,9 @@ function createButton() {
   CustomizableUI.createWidget({
     id: BUTTON,
     label: "Canvas",
-    tooltiptext: "Show canvas (Ctrl+Shift+Space)",
+    tooltiptext: "Canvas overview (Ctrl+Shift+Space)",
     defaultArea: CustomizableUI.AREA_NAVBAR,
-    onCommand: event => apps.get(event.target.ownerGlobal)?.toggle(),
+    onCommand: event => apps.get(event.target.ownerGlobal)?.camera.toggle(),
     onCreated: node => (node.style.listStyleImage = 'url("chrome://browser/content/canvasea/icon.svg")'),
   });
 }
@@ -37,10 +37,6 @@ export const Canvasea = {
     if (win.closed) {
       return;
     }
-    const app = createApp(win);
-    apps.set(win, app);
-    if (Services.prefs.getBoolPref("canvasea.openOnStartup", false)) {
-      app.transition.open();
-    }
+    apps.set(win, createApp(win));
   },
 };

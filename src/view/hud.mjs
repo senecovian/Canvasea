@@ -1,15 +1,15 @@
 import { h, setText } from "./dom.mjs";
 
 const ITEMS = [
-  ["newTab", "New", "New tab (N)"],
+  ["newTab", "New", "New tab"],
   ["group", "Group", "Group selection (G)"],
   ["ungroup", "Ungroup", "Ungroup selection (Shift+G)"],
-  ["tidy", "Tidy", "Arrange cards (T)"],
+  ["tidy", "Tidy", "Arrange pages (T)"],
   null,
-  ["zoomOut", "−", "Zoom out (-)"],
-  ["actualSize", "100%", "Actual size (0)"],
-  ["zoomIn", "+", "Zoom in (+)"],
-  ["fitAll", "Fit", "Show everything (F)"],
+  ["zoomOut", "−", "Zoom out"],
+  ["actual", "100%", "Current page full size"],
+  ["zoomIn", "+", "Zoom in"],
+  ["overview", "Overview", "Show everything (Ctrl+Shift+Space)"],
 ];
 
 export function createHud(doc) {
@@ -27,9 +27,9 @@ export function createHud(doc) {
 
   return {
     el,
-    setZoom: k => setText(buttons.actualSize, `${Math.round(k * 100)}%`),
+    setZoom: k => setText(buttons.actual, `${Math.round(k * 100)}%`),
     setSelection(count, grouped) {
-      buttons.group.disabled = !count;
+      buttons.group.hidden = !count;
       buttons.ungroup.hidden = !grouped;
     },
   };

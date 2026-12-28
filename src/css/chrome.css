@@ -4,44 +4,84 @@
   display: none !important;
 }
 
-#tabbrowser-tabbox {
-  position: relative;
+:root[canvasea]:not([inDOMFullscreen]) {
+  #tabbrowser-tabbox {
+    position: relative;
+    overflow: clip;
+  }
+
+  #tabbrowser-tabpanels {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+    background: transparent !important;
+  }
+
+  #tabbrowser-tabpanels > .browserSidebarContainer {
+    position: absolute;
+    inset: 0 auto auto 0;
+    min-width: 0;
+    min-height: 0;
+    transform-origin: 0 0;
+    overflow: clip;
+    border-radius: 12px;
+    background: var(--cv-surface);
+    pointer-events: auto;
+
+    &:not(.cv-page) {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  #tabbrowser-tabbox:is(.cv-far, .cv-held) .browserSidebarContainer {
+    pointer-events: none;
+  }
+}
+
+:root[inDOMFullscreen] {
+  #tabbrowser-tabpanels > .browserSidebarContainer {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  #canvasea,
+  #canvasea-top {
+    display: none;
+  }
+}
+
+#canvasea,
+#canvasea-top {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  user-select: none;
+  cursor: default;
 }
 
 #canvasea {
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  overflow: clip;
+  z-index: 0;
   outline: none;
-  user-select: none;
-  cursor: default;
-  background-color: var(--cv-bg);
-  background-image: radial-gradient(circle at 1px 1px, var(--cv-grid) 1px, transparent 1.5px);
-  transition: opacity 140ms ease;
-
-  &[hidden] {
-    display: none;
-  }
-
-  &.cv-gone {
-    opacity: 0;
-  }
-
-  &.cv-panning {
-    cursor: grabbing;
-  }
-
-  &.cv-resizing {
-    cursor: nwse-resize;
-  }
+  background:
+    radial-gradient(circle at 1px 1px, var(--cv-grid) 1px, transparent 1.6px),
+    var(--cv-bg);
 }
 
-.cv-world {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
+#canvasea-top {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cv-dragging {
+  cursor: grabbing;
+
+  #canvasea,
+  #canvasea-top {
+    cursor: grabbing;
+  }
 }
 
 .cv-marquee {
@@ -57,4 +97,20 @@
   &[hidden] {
     display: none;
   }
+}
+
+.cv-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cv-link,
+.cv-arrowhead {
+  fill: none;
+  stroke: var(--cv-link);
+  stroke-width: 1.6px;
 }

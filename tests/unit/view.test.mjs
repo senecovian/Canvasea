@@ -1,0 +1,23 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { comfortable, focusCamera, linkPath, liveSet, project, LIVE_LIMIT } from "../../src/core/view.mjs";
+
+const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
+
+test("focus shows a viewport sized card exactly", () => {
+  const cam = focusCamera(card(500, 300), 1280, 800);
+  assert.deepEqual(project(cam, card(500, 300)), { x: 0, y: 0, w: 1280, h: 800 });
+  assert.ok(comfortable(cam, card(500, 300), 1280, 800));
+  assert.ok(!comfortable(cam, card(5000), 1280, 800));
+});
+
+test("live set is capped, keeps the selected card and drops far ones", () => {
+  const cards = new Map(Array.from({ length: 40 }, (_, i) => [i, card(i * 1400)]));
+  assert.deepEqual([...liveSet({ x: 0, y: 0, k: 1 }, cards, 1280, 800, 30)], [30, 0]);
+  assert.equal(liveSet({ x: 0, y: 0, k: 0.15 }, cards, 100000, 800, 0).size, LIVE_LIMIT);
+});
+
+test("link leaves the side facing the child", () => {
+  assert.ok(linkPath(card(0), card(2000)).startsWith("M1280 400"));
+  assert.ok(linkPath(card(0), card(0, 2000)).startsWith("M640 800"));
+});

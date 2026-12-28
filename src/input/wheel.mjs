@@ -1,27 +1,24 @@
-import { clamp, zoomAt } from "../core/geometry.mjs";
+import { clamp } from "../core/geometry.mjs";
 
 export function attachWheel(app) {
-  const { model, stage } = app;
-  stage.root.addEventListener(
+  const { win, stage } = app;
+  const { host } = stage;
+  host.addEventListener(
     "wheel",
     event => {
-      event.preventDefault();
-      if (app.state !== "open") {
+      const zooming = event.ctrlKey || event.metaKey;
+      if (!zooming && !app.spaceHeld && event.target.closest("#tabbrowser-tabpanels")) {
         return;
       }
-      app.transition.stop();
-      const unit = event.deltaMode === 1 ? 16 : 1;
-      const dx = event.deltaX * unit;
-      const dy = event.deltaY * unit;
-      if (event.ctrlKey || event.metaKey) {
-        const { x, y } = stage.local(event);
-        app.setCamera(zoomAt(model.camera, x, y, Math.exp(-clamp(dy, -40, 40) * 0.006)));
+      event.preventDefault();
+      event.stopPropagation();
+      const unit = event.deltaMode === win.WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+      if (zooming) {
+        app.camera.zoom(Math.exp(-clamp(event.deltaY * unit, -60, 60) * 0.004), stage.local(event));
       } else {
-        app.setCamera({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
+        app.commands.pan(event.deltaX * unit, event.deltaY * unit);
       }
-      model.home = model.camera;
-      app.saveCameraSoon();
     },
-    { passive: false }
+    { capture: true, passive: false }
   );
 }

@@ -1,0 +1,44 @@
+export function createPanels(win) {
+  const doc = win.document;
+  const panelOf = tab => (tab.linkedPanel ? doc.getElementById(tab.linkedPanel) : null);
+
+  return {
+    show(tab, box, size, k, z) {
+      const panel = panelOf(tab);
+      if (!panel) {
+        return false;
+      }
+      const browser = tab.linkedBrowser;
+      if (!win.gBrowser.canvasBrowsers.has(browser) || !panel.classList.contains("cv-page")) {
+        win.gBrowser.canvasBrowsers.add(browser);
+        panel.classList.add("split-view-panel-active", "cv-page");
+        browser.preserveLayers(false);
+        browser.renderLayers = true;
+        browser.docShellIsActive = true;
+      }
+      const ratio = win.devicePixelRatio;
+      const snap = v => Math.round(v * ratio) / ratio;
+      panel.style.width = `${size.w}px`;
+      panel.style.height = `${size.h}px`;
+      panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px) scale(${k})`;
+      panel.style.zIndex = z;
+      return true;
+    },
+    park(tab) {
+      const panel = panelOf(tab);
+      if (!panel?.classList.contains("cv-page")) {
+        return false;
+      }
+      panel.classList.remove("split-view-panel-active", "cv-page");
+      win.gBrowser.canvasBrowsers.delete(tab.linkedBrowser);
+      if (!tab.selected) {
+        tab.linkedBrowser.docShellIsActive = false;
+      }
+      return true;
+    },
+    tabFor(target) {
+      const panel = target.closest?.(".browserSidebarContainer");
+      return panel ? (win.gBrowser.tabs.find(t => t.linkedPanel === panel.id) ?? null) : null;
+    },
+  };
+}

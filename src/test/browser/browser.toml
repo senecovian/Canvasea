@@ -2,5 +2,3 @@
 support-files = ["head.js"]
 
 ["browser_canvasea.js"]
-
-["browser_shot.js"]

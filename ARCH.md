@@ -2,24 +2,29 @@
 
 ## Boot
 `components.manifest` registers `browser-window-delayed-startup` -> `Canvasea.sys.mjs` `init(win)` -> waits session restore -> `createApp(win)`.
-Overlay `#canvasea` lives inside `#tabbrowser-tabbox`. Upstream touch: `patches/0001-register-canvasea.patch`.
+Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasea-top` (z2: titles, resize handles, HUD).
+Upstream touches: `patches/0001-register-canvasea.patch`; `patches/0002-canvas-live-browsers.patch` adds `gBrowser.canvasBrowsers` so non-selected pages keep rendering.
 
 ## Map (paths relative to src/)
 | file | owns |
 |---|---|
 | `Canvasea.sys.mjs` | entry, toolbar button |
-| `app.mjs` | per-window `app` object, render/reconcile, snapshot refresh, tab event wiring |
-| `transition.mjs` | open/close canvas, camera animation, state machine |
+| `app.mjs` | per-window `app`, render/reconcile, layout (live vs parked) |
+| `camera.mjs` | focus (100%), home, overview, toggle, zoom |
+| `sync.mjs` | tab events, page focus/click to selection, window-resize refit |
 | `commands.mjs` | every user command (HUD `data-cmd` and key maps name these) |
 | `core/geometry.mjs` | camera math, rects |
-| `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target |
+| `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
+| `core/view.mjs` | projection, live set, focus/home cameras, link path |
 | `core/spring.mjs` | critically damped animation |
 | `core/model.mjs` | cards, camera, selection |
 | `bridge/tabs.mjs` | gBrowser tabs + native tab groups |
 | `bridge/persist.mjs` | SessionStore tab/window values |
-| `bridge/snapshot.mjs` | `drawSnapshot` thumbnails |
+| `bridge/panels.mjs` | show/park a tab panel on the canvas, docshell activation |
+| `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
-| `view/card.mjs` | tab card |
+| `view/card.mjs` | still, title, shield, resize handle per tab |
+| `view/links.mjs` | parent-child arrows |
 | `view/group.mjs` | group frame, rename |
 | `view/hud.mjs` | bottom toolbar |
 | `view/dom.mjs` | `h`, `place`, `setText` |
@@ -39,29 +44,33 @@ Overlay `#canvasea` lives inside `#tabbrowser-tabbox`. Upstream touch: `patches/
 Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` sets root `icon="main-window"`. The `.exe` (prebuilt artifact) keeps Firefox name and icon.
 
 ## Contracts
-- `app = {win, state, guard, model, tabs, stage, cards, groups, transition, commands, render(), schedule(), refresh(id,width?), save(ids), setCamera(c)}`
-- `state`: closed, opening, open, closing.
-- `guard=true` around our own tab select/close so it does not trigger zoom-in.
-- Camera: `screen = world * k + {x,y}`. Card rect `{x,y,w,h,z}` in world px, `h` includes `CARD.head` (40, mirrored in `css/card.css`).
+- `app = {win, model, tabs, panels, stage, camera, cards, groups, live, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
+- `quiet=true` around our own tab select/close so camera does not move.
+- Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
+- At k=1 a fit card equals a normal browser viewport.
+- Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
+- Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
+- Wheel over a page scrolls it; over canvas pans; ctrl+wheel always zooms canvas.
+- Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
-- Group membership = native `tab.group` (persisted by Firefox). Group frame derived from member rects, never stored.
-- Persisted: tab value `canvasea` = rect; window value `canvasea` = camera.
+- Group membership = native `tab.group`. Frame derived from member rects, never stored.
+- Persisted: tab value `canvasea` = rect (ignored without `uid`); window value `canvasea` = camera.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas
 - Firefox stops painting covered windows: disable `widget.windows.window_occlusion_tracking.enabled` before window captures.
-- Pointer and wheel input is ignored unless `state === "open"`.
-- Marionette session start focuses the page, which closes the canvas: reopen in tests.
+- `marionette-test` paths must be on the engine drive and named `test_*.py`.
 - `#` in a `data:` URL truncates the page: `encodeURIComponent` it.
 - `registerCleanupFunction` runs per file, not per task: assert tab counts relatively.
+- Mochitest ends with "vsync remained enabled" if pages stay live: unresolved if it appears; canvas itself is idle (0 renders, 0 paints).
 
 ## Not done
-- Cards of unloaded (restored) tabs show icon + host until visited.
+- Parked pages never visited show icon only.
 - `firefox.exe` file name and embedded icon; first-run Mozilla privacy notice tab.
-- Card of a still-loading startup page may show the placeholder until canvas reopens.
+- 30 live pages stutter (median 125 ms frames while zooming), hence `LIVE_LIMIT`.
+- Not tried by hand: right-click menus at k<1 (opened within 2px in prototype), video fullscreen.
 
 ## Decisions
-- Cards show snapshots (blurry, not interactive). Director rejected this; live-page redesign proposed, not yet approved.
-- Verified by prototype: a tab panel renders live, sharp and clickable under CSS `transform` with class `split-view-panel-active` (lifts deck `-moz-subtree-hidden-only-visually`), `position:absolute`, `linkedBrowser.renderLayers` and `docShellIsActive` true. Checked with `gfx.webrender.compositor=false` only. Untested: wheel, keyboard, popups, many tabs.
+- The canvas is the browser: real pages as cards, no open/close mode, no thumbnails for near pages. Snapshot-card design rejected by director.
 - Tab strip removed via `sidebar.verticalTabs` + hidden sidebar (keeps window controls in nav bar).
 - Artifact build: JS/CSS only.
