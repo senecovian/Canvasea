@@ -23,15 +23,23 @@ It is not a separate browser engine or a fork you have to wait on: Canvasea is a
 
 ## Install
 
-Windows 64-bit.
+You need 64-bit Windows 10 or 11 and an internet connection. No admin rights.
 
-1. Download `CanvaseaSetup` from [Releases](https://github.com/senecovian/Canvasea/releases) and run it. No admin rights needed.
-2. Choose the latest Firefox or ESR.
-3. Open **Canvasea**.
+1. Open [Releases](https://github.com/senecovian/Canvasea/releases) and download `CanvaseaSetup-<version>.exe` from the newest one.
+2. Run it. The file is unsigned, so if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
+3. Pick a Firefox version:
+   - **Latest Firefox** (recommended): newest features.
+   - **Firefox ESR**: changes about once a year, so updates are less likely to disturb Canvasea.
+4. Click **Install**. Setup downloads Firefox from Mozilla and adds Canvasea, which can take a few minutes.
+5. Click **Finish** to open it. Later, use the **Canvasea** shortcut on your desktop or Start menu.
 
-Setup downloads Firefox from Mozilla into Canvasea's own folder and gives it its own profile. A Firefox you already use is left alone. Uninstall from Windows like any app; it asks before deleting your bookmarks, history and passwords.
+Canvasea gets its own folder (`%LOCALAPPDATA%\Canvasea`) and its own profile, so a Firefox you already use is left alone. To bring your bookmarks and passwords over, open the ☰ menu, then **Settings**, and use **Import browser data**.
 
-The setup file is unsigned, so Windows may warn you.
+**Switching between Latest and ESR:** close Canvasea and run setup again. Each version keeps a separate profile, so bookmarks and tabs do not carry across.
+
+**Uninstall:** Windows **Settings** > **Apps** > **Canvasea**. It asks before deleting your bookmarks, history and passwords.
+
+**If setup fails:** check your connection, close any open Canvasea window and run it again. The setup window shows what went wrong.
 
 ## Updates
 
