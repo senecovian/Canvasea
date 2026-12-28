@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, LIVE_LIMIT } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
@@ -31,4 +31,14 @@ test("settings fall back on unknown values and the live limit is adjustable", ()
   assert.equal(valid("zoom", 55), 80);
   const cards = new Map(Array.from({ length: 12 }, (_, i) => [i, card(i * 1400)]));
   assert.equal(liveSet({ x: 0, y: 0, k: 0.15 }, cards, 100000, 800, 0, 4).size, 4);
+});
+
+test("zooming in snaps to the nearest page once past the threshold", () => {
+  const cards = new Map([[1, card(0)], [2, card(2000)]]);
+  const cam = { x: 0, y: 0, k: 0.5 };
+  assert.equal(snapTarget(cam, cards, { x: 1100, y: 100 }, 1.25), 2);
+  assert.equal(snapTarget(cam, cards, { x: 100, y: 100 }, 1.25), 1);
+  assert.equal(snapTarget(cam, cards, { x: 100, y: 100 }, 0.8), null);
+  assert.equal(snapTarget({ ...cam, k: 0.2 }, cards, { x: 100, y: 100 }, 1.25), null);
+  assert.equal(snapTarget({ ...cam, k: 1 }, cards, { x: 100, y: 100 }, 1.25), null);
 });

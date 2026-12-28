@@ -14,7 +14,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 |---|---|
 | `Canvasea.sys.mjs` | entry, toolbar button |
 | `app.mjs` | per-window `app`, render/reconcile, layout (live vs parked) |
-| `camera.mjs` | focus (80% / 100%), overview, toggle, zoom |
+| `camera.mjs` | focus (80% / 100%), overview, toggle, zoom with snap |
 | `sync.mjs` | tab events, page focus/click to selection, window-resize refit |
 | `core/settings.mjs` | setting keys, options, defaults |
 | `bridge/settings.mjs` | `canvasea.*` prefs: load, save, watch |
@@ -65,6 +65,7 @@ Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` s
 - Camera is not persisted: windows open on the selected tab at 0.8.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
+- Wheel zoom-in crossing `SNAP_K` 0.55 flies to the page nearest the pointer at 100%; further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas. Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.

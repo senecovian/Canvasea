@@ -38,3 +38,4 @@ foreach ($old in 'canvasea', 'canvasea.new') {
 }
 Copy-Item "$PSScriptRoot\files\*" $app -Recurse -Force
 Copy-Item "$PSScriptRoot\Canvasea.ico" $Dest -Force
+Set-Content "$app\browser\.purgecaches" '' -Encoding ascii

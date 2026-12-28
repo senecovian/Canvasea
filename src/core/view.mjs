@@ -4,6 +4,7 @@ export const FOCUS_K = 0.8;
 export const LIVE_LIMIT = 10;
 export const LIVE_MIN_PX = 150;
 export const INTERACT_K = 0.45;
+export const SNAP_K = 0.55;
 
 export const project = (cam, r) => ({ x: r.x * cam.k + cam.x, y: r.y * cam.k + cam.y, w: r.w * cam.k, h: r.h * cam.k });
 
@@ -12,6 +13,16 @@ export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k,
 export const focusCamera = (r, vw, vh, k = FOCUS_K) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, k));
 
 export const atRest = (k, zoom = FOCUS_K) => [zoom, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
+
+export function snapTarget(cam, cards, point, factor) {
+  if (factor <= 1 || cam.k >= 1 || cam.k * factor < SNAP_K) {
+    return null;
+  }
+  const { x, y } = toWorld(cam, point.x, point.y);
+  const distance = c => Math.hypot(Math.max(c.x - x, 0, x - c.x - c.w), Math.max(c.y - y, 0, y - c.y - c.h));
+  const [nearest] = [...cards].sort((a, b) => distance(a[1]) - distance(b[1]) || b[1].z - a[1].z);
+  return nearest?.[0] ?? null;
+}
 
 export function comfortable(cam, r, vw, vh) {
   const s = project(cam, r);

@@ -1,13 +1,16 @@
 import { bounds, fit, zoomAt } from "./core/geometry.mjs";
 import { animate } from "./core/spring.mjs";
-import { comfortable, focusCamera } from "./core/view.mjs";
+import { comfortable, focusCamera, snapTarget } from "./core/view.mjs";
 import { raise } from "./core/model.mjs";
+
+const SETTLE_MS = 250;
 
 export function createCamera(app) {
   const { win, model, stage, tabs } = app;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running = null;
   let back = null;
+  let settling = 0;
 
   const stop = () => {
     running?.cancel();
@@ -56,6 +59,16 @@ export function createCamera(app) {
       return camera.overview();
     },
     zoom(factor, point) {
+      if (point && factor > 1) {
+        const now = win.performance.now();
+        const snapped = now < settling;
+        const id = snapped ? null : snapTarget(model.camera, model.cards, point, factor);
+        if (snapped || (id !== null && camera.at(id, 1).k > model.camera.k + 0.001)) {
+          settling = now + SETTLE_MS;
+          return snapped ? undefined : camera.focus(id, 1);
+        }
+      }
+      settling = 0;
       const { w, h } = stage.size();
       const at = point ?? { x: w / 2, y: h / 2 };
       const next = zoomAt(model.camera, at.x, at.y, factor);
