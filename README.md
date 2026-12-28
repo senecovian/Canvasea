@@ -4,10 +4,9 @@
 
 <img width="1282" height="929" alt="image" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
-![A live page up close, with its neighbours in reach](docs/focus.png)
-
 Canvasea is a Firefox fork with no tab bar. Every page lives on an infinite canvas: live, full-size, exactly where you put it. Zoom in and it is a browser. Zoom out and it is your whole train of thought.
 
+![A live page up close, with its neighbours in reach](docs/focus.png)
 ![A research trail and a named group on the Canvasea canvas](docs/overview.png)
 
 ## Why it feels different
