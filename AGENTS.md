@@ -16,6 +16,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs sync` | regenerate `src/jar.mn`, link, patch. After adding/removing a src file |
 | `node tools/cv.mjs build` | full artifact build. `build faster` after front-end edits |
 | `node tools/cv.mjs test` | headless mochitests |
+| `node tools/cv.mjs shot` | render PNGs to `shots/`; Read them to verify visuals |
 | `node tools/cv.mjs run` | launch browser |
 
 ## Rules

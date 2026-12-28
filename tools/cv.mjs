@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -91,6 +91,13 @@ const commands = {
   test(args) {
     sync();
     mach("test", "browser/components/canvasea", "--headless", ...args);
+  },
+  shot() {
+    sync();
+    const dir = join(root, "shots");
+    mkdirSync(dir, { recursive: true });
+    process.env.CANVASEA_SHOTS = dir;
+    mach("test", "browser/components/canvasea/test/browser/browser_shot.js", "--headless");
   },
   mach: args => mach(...args),
 };
