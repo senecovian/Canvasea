@@ -19,6 +19,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs test` | headless mochitests + restart test. Rarely hangs at startup: rerun once |
 | `node tools/cv.mjs smoke` | Windows: real visible launch, throwaway profile; writes `shots/launch.png`, `shots/window-icon.png`. Run after boot, window or branding changes |
 | `node tools/cv.mjs run` | launch browser |
+| `node tools/cv.mjs shots` | headless render of the README images `docs/*.png` (committed) from `tools/shots/`. Rerun after visual changes |
 | `node tools/cv.mjs release` | Windows: package + launcher into `release/Canvasea-<version>-win64.zip` |
 
 ## Rules

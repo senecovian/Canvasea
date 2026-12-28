@@ -41,8 +41,8 @@ export function createStage(doc, host) {
       while (step < 18) {
         step *= 2;
       }
-      under.style.backgroundSize = `${step}px ${step}px`;
-      under.style.backgroundPosition = `${x}px ${y}px`;
+      under.style.backgroundSize = `${step}px ${step}px, 100% 100%`;
+      under.style.backgroundPosition = `${x}px ${y}px, 0 0`;
       host.classList.toggle("cv-far", k < INTERACT_K);
       host.classList.toggle("cv-full", Math.abs(k - 1) < 0.001);
       hud.setZoom(k);

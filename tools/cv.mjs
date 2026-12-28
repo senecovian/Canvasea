@@ -124,6 +124,10 @@ const commands = {
     const script = join(root, "tools", "smoke.ps1");
     execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script], { stdio: "inherit" });
   },
+  shots() {
+    refresh();
+    mach("marionette-test", join(root, "tools", "shots", "test_shots.py"), "--headless");
+  },
   release() {
     refresh();
     mach("package");
