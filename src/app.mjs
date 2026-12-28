@@ -34,9 +34,15 @@ export function createApp(win) {
     return { w: CARD.w, h: Math.round(CARD.head + CARD.w * (w ? h / w : 0.62)) };
   };
 
+  const frames = () =>
+    tabs
+      .groups()
+      .map(g => groupRect(g.members.map(id => model.cards.get(id)).filter(Boolean)))
+      .filter(Boolean);
+
   const spawn = ({ id, tab }) => {
     const origin = model.cards.get(tab.openerTab ? tabs.idOf(tab.openerTab) : anchor) ?? { x: 0, y: 0 };
-    const rect = loadRect(tab) ?? freeSlot([...model.cards.values()], origin, app.spawnAt ?? defaultSize());
+    const rect = loadRect(tab) ?? freeSlot([...model.cards.values(), ...frames()], origin, app.spawnAt ?? defaultSize());
     if (app.spawnAt) {
       Object.assign(rect, app.spawnAt);
       app.spawnAt = null;
