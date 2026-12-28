@@ -101,3 +101,25 @@ add_task(async function urlbar_navigation_and_new_tab() {
   await TestUtils.waitForCondition(() => app.state === "closed", "new tab leaves canvas");
   is(app.cards.size, count + 1, "new tab got a card");
 });
+
+add_task(async function branding() {
+  await setup();
+  const brand = Services.strings.createBundle("chrome://branding/locale/brand.properties");
+  is(brand.GetStringFromName("brandShortName"), "Canvasea", "product name");
+  is(document.documentElement.getAttribute("icon"), "main-window", "window asks for our icon");
+  const icon = PathUtils.join(Services.dirsvc.get("XCurProcD", Ci.nsIFile).path, "chrome", "icons", "default", "main-window.ico");
+  ok(await IOUtils.exists(icon), "icon file installed");
+});
+
+add_task(async function input_ignored_while_opening() {
+  const app = await setup();
+  await app.transition.close(app.tabs.selectedId());
+  const opening = app.transition.open();
+  await TestUtils.waitForCondition(() => !app.stage.root.hidden, "overlay shown");
+  if (app.state === "opening") {
+    EventUtils.synthesizeMouseAtCenter(app.stage.root, { type: "mousedown" });
+    is(app.model.selection.size, 0, "press during the zoom selects nothing");
+    EventUtils.synthesizeMouseAtCenter(app.stage.root, { type: "mouseup" });
+  }
+  await opening;
+});

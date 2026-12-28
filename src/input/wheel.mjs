@@ -6,7 +6,7 @@ export function attachWheel(app) {
     "wheel",
     event => {
       event.preventDefault();
-      if (app.state === "closing") {
+      if (app.state !== "open") {
         return;
       }
       app.transition.stop();

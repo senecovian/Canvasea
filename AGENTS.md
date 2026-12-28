@@ -6,6 +6,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 - `patches/*.patch` the only upstream edits. Keep minimal.
 - `engine/` upstream Firefox at `engine.json` tag. Gitignored. Never search it unscoped; never commit into it.
 - `tools/` build driver, checks. `tests/unit/` node tests. `src/test/browser/` mochitests, `src/test/marionette/` restart test.
+- `branding/` name overlay on upstream `unofficial` branding; `tools/icon.mjs` draws every icon (edit `SHAPES`). Images are generated, never committed.
 - `ARCH.md` module map and contracts. Read it first, then only the files you need.
 
 ## Commands (repo root)
@@ -17,6 +18,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs build` | full artifact build. `test`, `shot`, `run` already do `build faster` |
 | `node tools/cv.mjs test` | headless mochitests + restart test. Rarely hangs at startup: rerun once |
 | `node tools/cv.mjs shot` | render PNGs to `shots/`; Read them to verify visuals |
+| `node tools/cv.mjs smoke` | Windows: real visible launch, throwaway profile; writes `shots/launch.png`, `shots/window-icon.png`. Run after boot, window or branding changes |
 | `node tools/cv.mjs run` | launch browser |
 
 ## Rules

@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brand } from "./brand.mjs";
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const src = join(root, "src");
@@ -12,8 +13,11 @@ const windows = process.platform === "win32";
 
 const MOZCONFIG = `ac_add_options --enable-application=browser
 ac_add_options --enable-artifact-builds
+ac_add_options --with-branding=browser/branding/canvasea
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-canvasea
 `;
+
+const EXCLUDED = ["/browser/components/canvasea", "/browser/branding/canvasea/", "/mozconfig", "/obj-canvasea/"];
 
 export const walk = dir =>
   readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
@@ -55,10 +59,20 @@ function fetch() {
   execFileSync("git", [...options, ...clone], { stdio: "inherit" });
 }
 
-const refresh = () => {
+const stamp = join(engine, "obj-canvasea", "canvasea-mozconfig");
+
+function full(args = []) {
+  mach("build", ...args);
+  if (!args.length) {
+    writeFileSync(stamp, MOZCONFIG);
+  }
+}
+
+function refresh() {
   sync();
-  mach("build", "faster");
-};
+  const current = existsSync(stamp) && readFileSync(stamp, "utf8") === MOZCONFIG;
+  return current ? mach("build", "faster") : full();
+}
 
 function sync() {
   writeFileSync(join(src, "jar.mn"), jar());
@@ -67,8 +81,10 @@ function sync() {
     symlinkSync(src, link, "junction");
   }
   const exclude = join(engine, ".git", "info", "exclude");
-  if (!readFileSync(exclude, "utf8").includes("/browser/components/canvasea")) {
-    appendFileSync(exclude, "\n/browser/components/canvasea\n/mozconfig\n/obj-canvasea/\n");
+  const listed = readFileSync(exclude, "utf8").split(/\r?\n/);
+  const missing = EXCLUDED.filter(line => !listed.includes(line));
+  if (missing.length) {
+    appendFileSync(exclude, `\n${missing.join("\n")}\n`);
   }
   for (const name of readdirSync(join(root, "patches")).sort()) {
     const patch = join(root, "patches", name);
@@ -78,6 +94,7 @@ function sync() {
       git("apply", patch);
     }
   }
+  brand(engine, join(root, "branding"), walk);
   writeFileSync(join(engine, "mozconfig"), MOZCONFIG);
 }
 
@@ -90,7 +107,7 @@ const commands = {
   sync,
   build(args) {
     sync();
-    mach("build", ...args);
+    full(args);
   },
   run(args) {
     refresh();
@@ -107,6 +124,11 @@ const commands = {
     mkdirSync(dir, { recursive: true });
     process.env.CANVASEA_SHOTS = dir;
     mach("test", "browser/components/canvasea/test/browser/browser_shot.js", "--headless");
+  },
+  smoke() {
+    refresh();
+    const script = join(root, "tools", "smoke.ps1");
+    execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script], { stdio: "inherit" });
   },
   mach: args => mach(...args),
 };

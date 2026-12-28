@@ -138,7 +138,7 @@ export function attachPointer(app) {
 
   root.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (app.state === "closing" || button > 1 || target.closest(".cv-hud, .cv-close, .cv-dot, [contenteditable=plaintext-only]")) {
+    if (app.state !== "open" || button > 1 || target.closest(".cv-hud, .cv-close, .cv-dot, [contenteditable=plaintext-only]")) {
       return;
     }
     event.preventDefault();

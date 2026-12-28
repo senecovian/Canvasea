@@ -1,0 +1,2 @@
+MOZ_APP_DISPLAYNAME=Canvasea
+MOZ_MACBUNDLE_ID=canvasea

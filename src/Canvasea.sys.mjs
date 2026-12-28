@@ -28,6 +28,7 @@ export const Canvasea = {
   get: win => apps.get(win),
   async init(win) {
     const root = win.document.documentElement;
+    root.setAttribute("icon", "main-window");
     if (!win.toolbar.visible || root.hasAttribute("taskbartab")) {
       return;
     }
