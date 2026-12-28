@@ -1,4 +1,5 @@
 import { refit } from "./core/layout.mjs";
+import { atRest } from "./core/view.mjs";
 
 export function attachSync(app) {
   const { win, model, tabs, panels, camera, stage } = app;
@@ -58,15 +59,12 @@ export function attachSync(app) {
     if (!stage.host.getBoundingClientRect().width || win.document.fullscreenElement) {
       return;
     }
-    const full = Math.abs(model.camera.k - 1) < 0.001;
+    const rest = atRest(model.camera.k);
     if (refit([...model.cards.values()], app.defaultSize())) {
       app.save([...model.cards.keys()]);
       const id = tabs.selectedId();
-      if (full || !camera.comfortable(id)) {
-        app.setCamera(camera.home(id));
-        if (full) {
-          camera.focus(id);
-        }
+      if (rest || !camera.comfortable(id)) {
+        app.setCamera(camera.at(id, rest ?? undefined));
       }
     }
     app.schedule();

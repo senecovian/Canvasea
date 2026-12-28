@@ -3,7 +3,7 @@ import { CARD, freeSlot, groupRect } from "./core/layout.mjs";
 import { liveSet, project } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
-import { loadCamera, loadRect, saveCamera, saveRect } from "./bridge/persist.mjs";
+import { loadRect, saveRect } from "./bridge/persist.mjs";
 import { snapshot } from "./bridge/snapshot.mjs";
 import { createStage } from "./view/stage.mjs";
 import { createCard } from "./view/card.mjs";
@@ -32,7 +32,6 @@ export function createApp(win) {
   };
   const { model, tabs, panels, stage } = app;
   let frame = 0;
-  let cameraTimer = 0;
 
   const defaultSize = () => {
     const { w, h } = stage.size();
@@ -176,11 +175,6 @@ export function createApp(win) {
     app.layout();
   };
 
-  app.saveCameraSoon = () => {
-    win.clearTimeout(cameraTimer);
-    cameraTimer = win.setTimeout(() => saveCamera(win, model.camera), 400);
-  };
-
   app.select = id => {
     raise(model, id);
     app.quiet = true;
@@ -197,9 +191,6 @@ export function createApp(win) {
   attachKeys(app);
 
   app.render();
-  app.setCamera(loadCamera(win) ?? app.camera.home(tabs.selectedId()));
-  if (!app.camera.comfortable(tabs.selectedId())) {
-    app.setCamera(app.camera.home(tabs.selectedId()));
-  }
+  app.setCamera(app.camera.at(tabs.selectedId()));
   return app;
 }

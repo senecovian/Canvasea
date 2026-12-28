@@ -1,5 +1,6 @@
 import { clamp, intersects, toWorld } from "./geometry.mjs";
 
+export const FOCUS_K = 0.8;
 export const LIVE_LIMIT = 10;
 export const LIVE_MIN_PX = 150;
 export const INTERACT_K = 0.45;
@@ -8,9 +9,9 @@ export const project = (cam, r) => ({ x: r.x * cam.k + cam.x, y: r.y * cam.k + c
 
 export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k, y: (vh - r.h * k) / 2 - r.y * k });
 
-export const focusCamera = (r, vw, vh) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, 1));
+export const focusCamera = (r, vw, vh, k = FOCUS_K) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, k));
 
-export const homeCamera = (r, vw, vh) => centered(r, vw, vh, clamp(Math.min((vw - 120) / r.w, (vh - 120) / r.h), 0.1, 1));
+export const atRest = k => [FOCUS_K, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
 
 export function comfortable(cam, r, vw, vh) {
   const s = project(cam, r);

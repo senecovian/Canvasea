@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, readFileSync, readdirSync, symlinkSync, wri
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brand } from "./brand.mjs";
+import { release } from "./release.mjs";
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const src = join(root, "src");
@@ -122,6 +123,11 @@ const commands = {
     refresh();
     const script = join(root, "tools", "smoke.ps1");
     execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script], { stdio: "inherit" });
+  },
+  release() {
+    refresh();
+    mach("package");
+    release(root);
   },
   mach: args => mach(...args),
 };

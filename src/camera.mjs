@@ -1,6 +1,6 @@
 import { bounds, fit, zoomAt } from "./core/geometry.mjs";
 import { animate } from "./core/spring.mjs";
-import { comfortable, focusCamera, homeCamera } from "./core/view.mjs";
+import { comfortable, focusCamera } from "./core/view.mjs";
 import { raise } from "./core/model.mjs";
 
 export function createCamera(app) {
@@ -17,7 +17,7 @@ export function createCamera(app) {
   const fly = to => {
     stop();
     running = animate(win, model.camera, to, app.setCamera, { instant: reduced.matches, omega: 16 });
-    return running.finished.then(done => done && app.saveCameraSoon());
+    return running.finished;
   };
 
   const measure = id => {
@@ -31,17 +31,16 @@ export function createCamera(app) {
     set(value) {
       stop();
       app.setCamera(value);
-      app.saveCameraSoon();
     },
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
-    home: id => homeCamera(...measure(id)),
-    focus(id) {
+    at: (id, k) => focusCamera(...measure(id), k),
+    focus(id, k) {
       if (!model.cards.has(id)) {
         return Promise.resolve();
       }
       raise(model, id);
       app.select(id);
-      return fly(focusCamera(...measure(id)));
+      return fly(camera.at(id, k));
     },
     overview() {
       const { w, h } = stage.size();

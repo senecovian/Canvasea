@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { comfortable, focusCamera, linkPath, liveSet, project, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, LIVE_LIMIT } from "../../src/core/view.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
 
-test("focus shows a viewport sized card exactly", () => {
+test("focus shows a viewport sized card at 80% or full size", () => {
   const cam = focusCamera(card(500, 300), 1280, 800);
-  assert.deepEqual(project(cam, card(500, 300)), { x: 0, y: 0, w: 1280, h: 800 });
+  assert.deepEqual(project(cam, card(500, 300)), { x: 128, y: 80, w: 1024, h: 640 });
+  assert.deepEqual(project(focusCamera(card(500, 300), 1280, 800, 1), card(500, 300)), { x: 0, y: 0, w: 1280, h: 800 });
+  assert.equal(atRest(cam.k), 0.8);
+  assert.equal(atRest(0.5), null);
   assert.ok(comfortable(cam, card(500, 300), 1280, 800));
   assert.ok(!comfortable(cam, card(5000), 1280, 800));
 });

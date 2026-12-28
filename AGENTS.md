@@ -19,6 +19,7 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 | `node tools/cv.mjs test` | headless mochitests + restart test. Rarely hangs at startup: rerun once |
 | `node tools/cv.mjs smoke` | Windows: real visible launch, throwaway profile; writes `shots/launch.png`, `shots/window-icon.png`. Run after boot, window or branding changes |
 | `node tools/cv.mjs run` | launch browser |
+| `node tools/cv.mjs release` | Windows: package + launcher into `release/Canvasea-<version>-win64.zip` |
 
 ## Rules
 - No code comments.
@@ -27,6 +28,6 @@ Firefox fork: tab strip replaced by a pan/zoom canvas of tab cards. User directs
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
 - Artifact build: no C++/Rust/WebIDL changes. Need one: ask the director first.
-- Commit every meaningful step, Conventional Commits. Local only, never push.
+- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows; director publishes releases by hand.
 - Patch change: edit in `engine/`, then `git -C engine diff > patches/NNNN-name.patch`.
 - `engine/AGENTS.md` is upstream guidance; applies only to work inside `engine/`.

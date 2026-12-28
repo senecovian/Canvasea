@@ -4,3 +4,4 @@ engine/
 obj-*/
 setup.log
 shots/
+release/

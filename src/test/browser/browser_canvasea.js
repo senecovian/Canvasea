@@ -7,11 +7,13 @@ add_task(async function pages_are_live_and_full_size() {
   is(app.cards.size, gBrowser.tabs.length, "one card per tab");
   ok(!overlapping([...app.model.cards.values()]), "no overlap");
   await app.camera.focus(app.tabs.idOf(tab));
-  is(app.model.camera.k, 1, "focus is 100%");
+  is(app.model.camera.k, 0.8, "focus is 80%");
   const page = panelOf(tab).getBoundingClientRect();
   const view = gBrowser.tabbox.getBoundingClientRect();
-  Assert.less(Math.abs(page.width - view.width), 2, "page fills the window width");
-  Assert.less(Math.abs(page.x - view.x), 2, "page aligned");
+  Assert.less(Math.abs(page.width - view.width * 0.8), 2, "page is 80% of the window");
+  Assert.less(Math.abs(page.x - view.x - view.width * 0.1), 2, "page centred");
+  app.commands.actual();
+  is(app.model.camera.k, 1, "toggles to full size");
   app.camera.zoom(0.6);
   ok(panelOf(tab).classList.contains("cv-page"), "live while zoomed out");
   ok(gBrowser.canvasBrowsers.has(tab.linkedBrowser), "kept rendering");
@@ -23,7 +25,7 @@ add_task(async function page_input_and_canvas_zoom() {
   const tab = await addPage("Two", "#efe");
   app.render();
   app.camera.set({ k: 0.55, x: 20, y: 60 });
-  app.camera.fly(app.camera.home(app.tabs.idOf(first)));
+  app.camera.fly(app.camera.at(app.tabs.idOf(first)));
   await app.camera.overview();
   app.camera.zoom(0.55 / app.model.camera.k);
   app.model.cards.get(app.tabs.idOf(tab)).x = app.model.cards.get(app.tabs.idOf(first)).x + 1400;
