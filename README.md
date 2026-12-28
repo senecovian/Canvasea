@@ -2,6 +2,10 @@
 
 **Your tabs deserve more than a 40-pixel strip.**
 
+> [!CAUTION]
+> ### This is a vibecoded experiment
+> Canvasea's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk.
+
 <img width="1282" height="929" alt="Canvasea" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
 Canvasea replaces Firefox's tab bar with an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
