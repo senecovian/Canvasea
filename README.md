@@ -87,6 +87,10 @@ This is 0.1.0. Expect rough edges:
 - Very large sets of pages can stutter.
 - Windows only for now.
 
+## License
+
+[MPL-2.0](LICENSE), the same as Firefox.
+
 ---
 
 Canvasea is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
