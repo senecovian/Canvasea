@@ -61,6 +61,7 @@ Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` s
 - Card of a still-loading startup page may show the placeholder until canvas reopens.
 
 ## Decisions
-- Cards show snapshots, not live pages: live browsers on the canvas would need tabbrowser deck surgery.
+- Cards show snapshots (blurry, not interactive). Director rejected this; live-page redesign proposed, not yet approved.
+- Verified by prototype: a tab panel renders live, sharp and clickable under CSS `transform` with class `split-view-panel-active` (lifts deck `-moz-subtree-hidden-only-visually`), `position:absolute`, `linkedBrowser.renderLayers` and `docShellIsActive` true. Checked with `gfx.webrender.compositor=false` only. Untested: wheel, keyboard, popups, many tabs.
 - Tab strip removed via `sidebar.verticalTabs` + hidden sidebar (keeps window controls in nav bar).
 - Artifact build: JS/CSS only.
