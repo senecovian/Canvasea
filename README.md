@@ -83,7 +83,7 @@ Check your connection, close any open Canvasea window and run it again. The setu
 | Fly to a page | double-click its title, or click it when zoomed far out |
 | Move / resize a page | drag its title / its bottom-right corner |
 | New tab | `Ctrl+T`, or double-click empty canvas |
-| Close a page | the red button above it |
+| Close a page | the ✕ above it |
 | Select several | `Shift`+drag a box, or `Shift`+click titles |
 | Rename / recolour a group | double-click its name / click its dot |
 
