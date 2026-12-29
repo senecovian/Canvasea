@@ -41,35 +41,39 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Install
 
-You need 64-bit Windows 10 or 11 and an internet connection. No admin rights.
+There is no setup file. The scripts in [`_installer`](_installer) run from a copy of this repository.
 
-1. Download `CanvaseaSetup-<version>.exe` from the newest [release](https://github.com/senecovian/Canvasea/releases).
-2. Run it. The file is unsigned, so if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Pick a Firefox version:
-   - **Latest Firefox** (recommended): newest features.
-   - **Firefox ESR**: changes about once a year, so updates are less likely to disturb Canvasea.
-4. Click **Install**. Setup downloads Firefox from Mozilla, checks Mozilla's signature and SHA-256 checksum, then adds Canvasea. It can take a few minutes.
-5. Click **Finish**. Later, use the **Canvasea** shortcut on your desktop or Start menu.
+**1. Get the files:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
 
-To check your download first, run this in PowerShell from your downloads folder and compare the result with `SHA256SUMS.txt` on the release:
+**2. Run the script for your system** from that folder:
 
-```powershell
-Get-FileHash .\CanvaseaSetup-<version>.exe
-```
+| system | run |
+|---|---|
+| Windows | double-click `_installer\windows.cmd` |
+| Linux | `sh _installer/linux.sh` |
+| macOS | `sh _installer/macos.command` |
 
-Canvasea gets its own folder (`%LOCALAPPDATA%\Canvasea`) and profile, so a Firefox you already use is left alone. To bring your bookmarks and passwords over, open the ☰ menu, then **Settings**, and use **Import browser data**.
+**3. Choose what you want:**
 
-### Switching between Latest and ESR
+| choice | what happens |
+|---|---|
+| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvasea's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
+| **Add to my Firefox** | Adds Canvasea to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
+| **Remove** | Undoes either of the above. It asks before deleting Canvasea's bookmarks, history and passwords. |
 
-Close Canvasea and run setup again. Each version keeps a separate profile, so bookmarks and tabs do not carry across.
+The separate copy is checked against Mozilla's SHA-256 checksum before use (and Mozilla's signature on Windows).
 
-### Uninstall
+To bring bookmarks and passwords into a separate copy, open the ☰ menu, then **Settings**, and use **Import browser data**.
 
-Open Windows **Settings** > **Apps** > **Canvasea**. It asks before deleting your bookmarks, history and passwords.
+### Turning it off for one profile
 
-### If setup fails
+If you added Canvasea to your own Firefox, open `about:config` in that profile, set `canvasea.disabled` to `true` and restart.
 
-Check your connection, close any open Canvasea window and run it again. The setup window shows what went wrong.
+### Good to know
+
+- **Windows** is the tested platform. **Linux and macOS are experimental** and have not been tried yet.
+- Snap, Flatpak and Microsoft Store versions of Firefox cannot be changed. Use the separate copy.
+- On macOS, changing an app breaks its signature, and macOS may block the change or complain. The separate copy is the safer choice.
 
 ## Controls
 
@@ -108,27 +112,23 @@ Found on the toolbar at the bottom:
 - Scrolling empty canvas pans or zooms
 - Toolbar hiding
 - Link arrows
-- Automatic updates
 
 At full size the toolbar tucks into the bottom edge. Hover the grip to bring it back.
 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvasea** checks this repository's latest release when it starts and updates itself, only if the download matches the release's SHA-256 checksum. A checksum catches a broken or altered download, but it is not a signature. Turn updates off under Settings.
+- **Canvasea does not update itself.** To update, get the newest files (`git pull`) and run the script again.
+- **If a Firefox update removes the canvas**, run the script again.
 - **If a Firefox update breaks something**, Canvasea is built to step aside and give you normal tabs with a notice.
+
+If you installed with an earlier `CanvaseaSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
 
 ## Development
 
 Firefox's startup configuration feature loads about 2,000 lines of plain JavaScript and CSS, with no dependencies and no bundler. Every line was written by AI agents under human direction. Start with [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
 
-The setup file needs Node.js and NSIS (point `MAKENSIS` at `makensis.exe`):
-
-```powershell
-node tools/cv.mjs release
-```
-
-To develop and run the browser tests you also need Git and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) in `C:\mozilla-build`. No C++ is compiled.
+To develop and run the browser tests you need Node.js, Git and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) in `C:\mozilla-build`. No C++ is compiled.
 
 ```powershell
 node tools/cv.mjs setup
@@ -140,7 +140,7 @@ node tools/cv.mjs test
 
 ## Limitations
 
-- Windows only.
+- Only tested on Windows.
 - Very large sets of pages can stutter.
 - Canvasea relies on Firefox internals, so a new Firefox version can need a Canvasea update.
 

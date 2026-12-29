@@ -3,7 +3,6 @@ import { appendFileSync, existsSync, readFileSync, readdirSync, symlinkSync, wri
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brand } from "./brand.mjs";
-import { installer } from "./installer.mjs";
 
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
 export const src = join(root, "src");
@@ -127,9 +126,6 @@ const commands = {
   shots() {
     refresh();
     mach("marionette-test", join(root, "tools", "shots", "test_shots.py"), "--headless");
-  },
-  release() {
-    installer(root, sources());
   },
   mach: args => mach(...args),
 };

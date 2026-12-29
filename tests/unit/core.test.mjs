@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { bounds, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
 import { CARD, dropTarget, freeSlot, groupRect, refit, tidy } from "../../src/core/layout.mjs";
 import { springAt } from "../../src/core/spring.mjs";
-import { checksumFor } from "../../src/core/checksum.mjs";
-import { newer } from "../../src/core/version.mjs";
 
 const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
 const overlapping = list => list.some((a, i) => list.slice(i + 1).some(b => intersects(a, b)));
@@ -62,16 +60,4 @@ test("refit resizes window-sized cards without overlap", () => {
   assert.deepEqual(cards.map(c => c.w), [1920, 1920, CARD.w]);
   assert.equal(overlapping(cards), false);
   assert.equal(refit(cards, { w: 1920, h: 1000 }), false);
-});
-
-test("newer compares dotted versions", () => {
-  assert.ok(newer("v0.10.0", "0.2.1"));
-  assert.ok(!newer("0.2.0", "0.2"));
-});
-
-test("checksumFor finds the hash of one file", () => {
-  const list = "AA11  setup.exe\r\nbb22  files.zip\r\n";
-  assert.equal(checksumFor(list, "setup.exe"), "aa11");
-  assert.equal(checksumFor(list, "files.zip"), "bb22");
-  assert.equal(checksumFor(list, "other"), null);
 });
