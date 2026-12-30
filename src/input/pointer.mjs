@@ -4,7 +4,7 @@ import { INTERACT_K } from "../core/view.mjs";
 import { createGestures } from "./gestures.mjs";
 
 const SLOP = 4;
-const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, button, [contenteditable=plaintext-only]";
+const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, .cv-ghost, button, [contenteditable=plaintext-only]";
 
 export function attachPointer(app) {
   const { model, tabs, stage, notes, items } = app;
@@ -141,6 +141,8 @@ export function attachPointer(app) {
       app.commands[cmd]();
     } else if (zoom !== undefined) {
       app.commands.pageZoom(Number(card.dataset.id), Number(zoom));
+    } else if (target.closest(".cv-why")) {
+      app.commands.why(Number(card.dataset.id));
     } else if (target.closest(".cv-close")) {
       app.commands.deleteItems([Number(card.dataset.id)]);
     } else if (target.closest(".cv-note-source")) {

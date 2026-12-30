@@ -3,10 +3,11 @@ import { checkUpdate, restart, updateText } from "../bridge/update.mjs";
 import { toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
-import { FOCUS_K, pageZoom, stepZoom } from "../core/view.mjs";
+import { FOCUS_K, LABEL_PX, pageZoom, stepZoom } from "../core/view.mjs";
 import { createEdit } from "./edit.mjs";
 
 const ARM_MS = 4000;
+const WHY_MAX = 140;
 
 export function createCommands(app) {
   const { win, model, tabs, panels, stage, items, history } = app;
@@ -45,6 +46,20 @@ export function createCommands(app) {
     undo: () => history.undo(),
     redo: () => history.redo(),
     reopenTab: () => tabs.reopen(tabs.closedIds().slice(0, 1)),
+    async why(id = [...model.selection].find(i => model.cards.has(i)) ?? tabs.selectedId()) {
+      const card = model.cards.get(id);
+      if (card.w * model.camera.k < LABEL_PX) {
+        await app.camera.focus(id);
+      }
+      app.cards.get(id)?.editWhy(card.why ?? "", text => {
+        if (text !== null) {
+          card.why = text.replace(/\s+/g, " ").trim().slice(0, WHY_MAX) || undefined;
+          app.save([id]);
+        }
+        stage.under.focus();
+        app.render();
+      });
+    },
     closeAll() {
       const doomed = app.list.filter(i => !i.tab.pinned).map(i => i.id);
       if (!armed) {

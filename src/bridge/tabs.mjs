@@ -1,3 +1,5 @@
+import { isCard } from "./persist.mjs";
+
 export const GROUP_COLORS = ["blue", "purple", "pink", "red", "orange", "yellow", "green", "cyan", "gray"];
 
 const CHANGE_EVENTS = [
@@ -92,6 +94,13 @@ export function createTabs(win) {
       win.gBrowser.selectedBrowser.focus();
     },
     closedIds: () => SessionStore.getClosedTabDataForWindow(win).map(t => t.closedId),
+    reopenCard(uid) {
+      const index = SessionStore.getClosedTabDataForWindow(win).findIndex(t => isCard(t.state?.extData, uid));
+      if (index >= 0) {
+        SessionStore.undoCloseTab(win, index);
+      }
+      return index >= 0;
+    },
     reopen(closed) {
       for (const closedId of closed) {
         const index = this.closedIds().indexOf(closedId);

@@ -28,7 +28,7 @@ export function createItems(app) {
         ...notes.strokes().filter(s => s.tool !== "eraser").map(s => other("ink")(s, strokeRect(s))),
       ];
     },
-    obstacles: () => [...model.cards.values(), ...frames().map(f => f.rect), ...notes.all(), ...notes.strokes().filter(s => s.tool !== "eraser").map(strokeRect)],
+    obstacles: () => [...model.cards.values(), ...app.ghosts.rects(), ...frames().map(f => f.rect), ...notes.all(), ...notes.strokes().filter(s => s.tool !== "eraser").map(strokeRect)],
     inGroup: groupId => items.all().filter(i => i.group === groupId).map(i => i.id),
     mover(ids) {
       const boxes = ids.map(id => model.cards.get(id) ?? notes.get(id)).filter(Boolean).map(item => [item, item.x, item.y]);

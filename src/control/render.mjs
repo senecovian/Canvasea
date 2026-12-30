@@ -23,6 +23,7 @@ export function createRender(app) {
     app.spawnAt = null;
     rect.fit ??= !stored;
     rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    app.ghosts.drop(rect.uid);
     rect.from ??= parent?.uid ?? null;
     rect.via ??= parent ? app.sources.take(opener, Date.now()) : null;
     model.cards.set(id, { ...rect, z: ++model.z });
@@ -70,11 +71,16 @@ export function createRender(app) {
         app.groups.get(group.id)?.setRect(project(cam, rect));
       }
     }
-    const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from) && boxes.has(c.uid)) : [];
+    const closed = app.ghosts.layout(cam, w, h);
+    const gone = new Set(closed.map(g => g.uid));
+    const ends = new Map([...boxes, ...closed.map(g => [g.uid, g.box])]);
+    const linked = app.settings.arrows ? [...model.cards.values(), ...closed].filter(c => ends.has(c.from) && ends.has(c.uid)) : [];
+    const faded = c => gone.has(c.uid) || gone.has(c.from);
+    linked.sort((a, b) => faded(a) - faded(b));
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
     stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });
-    stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]), app.browsing ? [] : linked.map(c => c.via));
+    stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), app.browsing ? [] : linked.map(c => (faded(c) ? null : c.via)), linked.filter(faded).length);
   };
 
   app.render = () => {
@@ -100,7 +106,7 @@ export function createRender(app) {
         app.cards.set(info.id, view);
         view.mount(stage.frames, stage.cards);
       }
-      view.setInfo({ ...info, selected: model.selection.has(info.id) });
+      view.setInfo({ ...info, why: model.cards.get(info.id).why, selected: model.selection.has(info.id) });
       if (info.current) {
         app.anchor = info.id;
       }

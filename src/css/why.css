@@ -1,0 +1,86 @@
+.cv-why,
+.cv-why-edit {
+  appearance: none;
+  flex: none;
+  max-width: 45%;
+  height: 22px;
+  margin: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: inherit;
+  line-height: 22px;
+}
+
+.cv-why {
+  background: transparent;
+  color: var(--cv-dim);
+  opacity: 0;
+
+  .cv-head:hover &,
+  .cv-head.cv-current & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: var(--cv-line);
+    color: var(--cv-text);
+  }
+
+  &.cv-has-why,
+  &.cv-has-why:hover {
+    background: #ffe08a;
+    color: #3d2f00;
+    opacity: 1;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-why-edit {
+  min-width: 140px;
+  max-width: 60%;
+  background: #fff3c4;
+  color: #3d2f00;
+  outline: 2px solid var(--cv-accent);
+  outline-offset: -2px;
+  text-overflow: clip;
+  user-select: text;
+  cursor: text;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-head.cv-editing .cv-site {
+  visibility: hidden;
+}
+
+.cv-head.cv-small :is(.cv-why, .cv-why-edit) {
+  display: none;
+}
+
+.cv-label-why {
+  max-width: 90%;
+  padding: 2px 9px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ffe08a;
+  color: #3d2f00;
+  font-size: 12px;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  &:empty,
+  .cv-label.cv-tiny & {
+    display: none;
+  }
+}

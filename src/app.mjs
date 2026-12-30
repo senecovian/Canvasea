@@ -12,6 +12,7 @@ import { createStage } from "./view/stage.mjs";
 import { createCamera } from "./control/camera.mjs";
 import { createCommands } from "./control/commands.mjs";
 import { createFind } from "./control/find.mjs";
+import { createGhosts } from "./control/ghosts.mjs";
 import { createHints } from "./control/hints.mjs";
 import { createHistory } from "./control/history.mjs";
 import { createInk } from "./control/ink.mjs";
@@ -88,6 +89,7 @@ export function createApp(win, board) {
   };
 
   createRender(app);
+  app.ghosts = createGhosts(app);
   app.camera = createCamera(app);
   app.notes = createNotes(app, board);
   app.ink = createInk(app);

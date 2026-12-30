@@ -34,6 +34,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering |
 | `bridge/persist.mjs` | SessionStore tab values |
 | `bridge/source.mjs` `bridge/SourceChild.sys.mjs` `bridge/SourceParent.sys.mjs` `core/sources.mjs` | window actor: text of the link that opened a tab (card `via`, arrow label), page a copied or dragged selection came from (note `source`) |
+| `control/ghosts.mjs` `view/ghost.mjs` `core/ghost.mjs` `css/ghost.css` | ghost of a closed page: outline, Restore prompt, countdown, poof |
+| `css/why.css` | the `why` label on a page header and zoomed-out label |
 | `bridge/settings.mjs` | `canvasfox.*` prefs: load, save, watch |
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
@@ -106,6 +108,8 @@ Linux and macOS: never run.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores. A pan keeps panning over pages until a 400ms pause or pointer move.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
+- `why` (card field, 140 chars, `commands.why`, key `W`): the user's reason for a page; saved with the tab, searched by Find, added to Markdown.
+- Ghost (setting `ghost`, seconds, 0 = off): on `TabClose` (not a window move, not a blank page) the card's place keeps a dashed outline, dashed arrows and a prompt until it expires; hover pauses. Restore finds the SessionStore closed tab by card `uid`, so the page returns to its place. Off-screen ghosts: only the newest prompt, held at the screen edge. Ghost rects count as occupied. The canvas tests run with it off.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.

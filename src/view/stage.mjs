@@ -18,7 +18,9 @@ export function createStage(doc, host) {
   const links = createLinks(doc);
   const sheet = createSheet(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
-  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, sheet.el, links.el, frames, marquee);
+  const ghosts = layer("ghosts");
+  const prompts = layer("prompts");
+  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, sheet.el, links.el, ghosts, frames, marquee);
   const cards = layer("cards");
   const notes = layer("notes");
   const guides = layer("guides");
@@ -29,7 +31,7 @@ export function createStage(doc, host) {
   const map = createMinimap(doc);
   const toast = createToast(doc);
   const popups = { settings: panel, help, find: finder };
-  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, notes, guides, map.el, toast.el, panel.el, help.el, finder.el, hud.el);
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
@@ -49,6 +51,8 @@ export function createStage(doc, host) {
     cards,
     notes,
     links,
+    ghosts,
+    prompts,
     sheet,
     hud,
     panel,

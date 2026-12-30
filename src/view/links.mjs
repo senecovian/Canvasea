@@ -33,11 +33,12 @@ export function createLinks(doc) {
   return {
     el,
     tags,
-    draw(pairs, names = []) {
+    draw(pairs, names = [], gapped = 0) {
       match(paths, pairs.length, () => make("path", { class: "cv-link", "marker-end": "url(#cv-arrow)" }));
       match(tags, pairs.length, () => h(doc, "div", { class: "cv-tag", hidden: "" }));
       pairs.forEach(([from, to], i) => {
         paths.children[i].setAttribute("d", linkPath(from, to));
+        paths.children[i].classList.toggle("cv-gapped", i >= pairs.length - gapped);
         const tag = tags.children[i];
         tag.hidden = !names[i];
         if (names[i]) {

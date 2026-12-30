@@ -8,6 +8,7 @@ export const ACTIONS = [
   { id: "undo", label: "Undo", keys: ["Ctrl+Z"] },
   { id: "redo", label: "Redo", keys: ["Ctrl+Y", "Ctrl+Shift+Z"] },
   { id: "reopenTab", label: "Reopen closed tab", keys: ["Ctrl+Shift+T"] },
+  { id: "why", label: "Say why a page is here", keys: ["W"] },
   { id: "selectAll", label: "Select everything", keys: ["Ctrl+A"] },
   { id: "deleteSelected", label: "Delete or close selection", keys: ["Delete", "Backspace"] },
   { id: "duplicate", label: "Duplicate selection", keys: ["Ctrl+D"] },

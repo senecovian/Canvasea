@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true, "canvasfox.brand": true };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0 };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -789,6 +789,59 @@ describe("canvasfox on official Firefox", () => {
       return { title: document.title.endsWith("Canvasfox"), about: about.attributes[0].value, logo: logo.includes("<svg"), name, card };
     });
     assert.deepEqual(r, { title: true, about: "About Canvasfox", logo: true, name: "Canvasfox", card: "Make Canvasfox your primary browser" });
+  });
+
+  it("keeps a why label on a page across a restart", { timeout: 180000 }, async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Reason", "#fee");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      app.commands.why(id);
+      const editor = await waitFor(() => app.cards.get(id).head.querySelector(".cv-why-edit:not([hidden])"), "editor");
+      editor.textContent = "  check the\n price  ";
+      editor.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await frames();
+      return [app.model.cards.get(id).why, app.cards.get(id).head.querySelector(".cv-why").textContent, editor.hidden];
+    });
+    assert.deepEqual(r, ["check the price", "check the price", true]);
+    await browser.restart();
+    const after = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      const tab = await waitFor(() => gBrowser.tabs.find(t => t.label === "Reason"), "tab restored");
+      app.render();
+      return app.model.cards.get(app.tabs.idOf(tab)).why;
+    });
+    assert.equal(after, "check the price");
+  });
+
+  it("leaves a restorable ghost that expires after a page is closed", { timeout: 60000 }, async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setIntPref("canvasfox.ghost", 8);
+      const hub = await addPage("Root", "#fee");
+      const leaf = await addPage("Leaf", "#efe", hub);
+      app.render();
+      const id = app.tabs.idOf(leaf);
+      const { x, y } = app.model.cards.get(id);
+      await app.camera.overview();
+      app.commands.deleteItems([id]);
+      await frames();
+      const prompt = () => app.stage.prompts.querySelector(".cv-ghost:not(.cv-poof)");
+      const shown = [!!prompt(), app.stage.ghosts.childElementCount, app.stage.links.el.querySelectorAll(".cv-gapped").length];
+      prompt().querySelector(".cv-ghost-restore").click();
+      const back = await waitFor(() => gBrowser.tabs.find(t => t.label === "Leaf"), "restored");
+      await waitFor(() => !app.stage.prompts.childElementCount, "ghost gone");
+      app.render();
+      const card = app.model.cards.get(app.tabs.idOf(back));
+      const same = [card.x === x && card.y === y, app.stage.links.el.querySelectorAll(".cv-link:not(.cv-gapped)").length];
+      app.settings.ghost = 1;
+      app.commands.deleteItems([app.tabs.idOf(back)]);
+      await waitFor(() => !app.stage.prompts.childElementCount, "expired", 4000);
+      const left = [app.stage.ghosts.childElementCount, app.stage.links.el.querySelectorAll(".cv-gapped").length];
+      Services.prefs.setIntPref("canvasfox.ghost", 0);
+      return { shown, same, left };
+    });
+    assert.deepEqual(r, { shown: [true, 1, 1], same: [true, 1], left: [0, 0] });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

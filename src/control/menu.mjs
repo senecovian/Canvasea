@@ -14,6 +14,7 @@ export function createMenu(app) {
       ["Go to page", () => app.camera.focus(id)],
       ["Reload", () => tabs.reload(id)],
       ["Duplicate", () => commands.duplicate()],
+      [model.cards.get(id).why ? "Edit why" : "Say why it\u2019s here", () => commands.why(id)],
       ["Copy link", () => copyText(info.url)],
       ["Page size", SIZES.map(([label, w, h]) => [label, () => commands.pageSize(id, w, h)])],
       null,

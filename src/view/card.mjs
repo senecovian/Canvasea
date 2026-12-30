@@ -20,16 +20,52 @@ export function createCard(doc, id) {
   const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, ...text);
   const level = step(0, ["100%"], "Reset page zoom");
   const zoom = h(doc, "span", { class: "cv-zoom" }, step(-1, [], "Make page smaller"), level, step(1, [], "Make page bigger"));
+  const why = h(doc, "button", { class: "cv-why", title: "Why is this page here? (W)" });
+  const editor = h(doc, "span", { class: "cv-why-edit", contenteditable: "plaintext-only", "aria-label": "Why is this page here?", hidden: "" });
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", icon, title, zoom, site, close);
+  const head = part("cv-head", icon, title, zoom, why, editor, site, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
   const labelTitle = h(doc, "span", { class: "cv-label-title" });
-  const label = part("cv-label", labelIcon, labelTitle);
+  const labelWhy = h(doc, "span", { class: "cv-label-why" });
+  const label = part("cv-label", labelIcon, labelTitle, labelWhy);
   const all = [frame, label, head, shield, size];
+  let editing = false;
+
+  const editWhy = (text, done) => {
+    if (editing) {
+      return;
+    }
+    editing = true;
+    why.hidden = true;
+    editor.hidden = false;
+    head.classList.add("cv-editing");
+    editor.textContent = text;
+    editor.focus();
+    doc.defaultView.getSelection().selectAllChildren(editor);
+    const finish = commit => {
+      editing = false;
+      why.hidden = false;
+      editor.hidden = true;
+      head.classList.remove("cv-editing");
+      editor.removeEventListener("blur", onBlur);
+      editor.removeEventListener("keydown", onKey);
+      done(commit ? editor.textContent : null);
+    };
+    const onBlur = () => finish(true);
+    const onKey = e => {
+      if (e.key === "Enter" || e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        finish(e.key === "Enter");
+      }
+    };
+    editor.addEventListener("blur", onBlur);
+    editor.addEventListener("keydown", onKey);
+  };
 
   return {
     frame,
@@ -38,6 +74,7 @@ export function createCard(doc, id) {
     size,
     shot,
     shotUrl: null,
+    editWhy,
     setBox(box, z) {
       place(frame, box);
       place(shield, box);
@@ -54,7 +91,7 @@ export function createCard(doc, id) {
       head.hidden = box.w < 150;
     },
     setZoom: value => setText(level, `${Math.round(value * 100)}%`),
-    setInfo({ icon: src = null, title: text, url, busy, current, selected }) {
+    setInfo({ icon: src = null, title: text, url, busy, current, selected, why: reason = "" }) {
       const image = src || FALLBACK_ICON;
       if (icon.getAttribute("src") !== image) {
         icon.setAttribute("src", image);
@@ -63,6 +100,9 @@ export function createCard(doc, id) {
       }
       setText(title, text);
       setText(labelTitle, text);
+      setText(why, reason || "+ Why");
+      why.classList.toggle("cv-has-why", !!reason);
+      setText(labelWhy, reason);
       setText(site, host(url));
       for (const el of all) {
         el.classList.toggle("cv-busy", busy);

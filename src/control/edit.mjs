@@ -94,7 +94,7 @@ export function createEdit(app) {
     copyMarkdown() {
       const list = items.all().filter(i => !model.selection.size || model.selection.has(i.id));
       const info = new Map(app.list.map(i => [i.id, i]));
-      const pages = list.filter(i => i.kind === "page" && info.has(i.id)).map(i => info.get(i.id));
+      const pages = list.filter(i => i.kind === "page" && info.has(i.id)).map(i => ({ ...info.get(i.id), why: model.cards.get(i.id).why }));
       const found = list.filter(i => i.kind === "note").map(i => ({ text: notes.get(i.id).text, source: notes.get(i.id).source, group: i.group }));
       copyText(toMarkdown({ pages, notes: found, groups: tabs.groups() }));
       stage.toast.show(`Copied ${[...count(pages.length, "link"), ...count(found.filter(n => n.text.trim()).length, "note")].join(" and ") || "nothing"} as Markdown`);

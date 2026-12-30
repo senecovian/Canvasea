@@ -24,6 +24,9 @@ export function attachSync(app) {
   tabs.subscribe({
     change(event, idOf) {
       app.schedule();
+      if (event.type === "TabClose" && !event.detail?.adoptedBy) {
+        app.ghosts.add(idOf(event.target), event.target);
+      }
       if (event.type === "TabOpen") {
         follow(event.target, idOf(event.target));
       }
@@ -118,6 +121,9 @@ export function attachSync(app) {
       app.commands.checkUpdates();
     }
     stage.panel.update(next);
+    if (!next.ghost) {
+      app.ghosts.clear();
+    }
     app.applyTabBar();
     stage.setLook(next);
     if (next.zoom !== zoom) {
