@@ -6,17 +6,13 @@
 > ### This is a vibecoded experiment
 > Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
 
-<img width="1282" height="929" alt="Canvasfox" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
+https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 Canvasfox puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
 
 It is not a new browser engine or a fork you have to wait on: Canvasfox is a layer on top of an official, unmodified Firefox.
 
 **[Demo](#demo)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Install](#install)** · **[Controls](#controls)** · **[Settings](#settings)** · **[Updates](#updates)** · **[Development](#development)** · **[Limitations](#limitations)** · **[License](#license)**
-
-## Demo
-
-https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Screenshots
 
