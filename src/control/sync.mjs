@@ -2,14 +2,31 @@ import { reopenBoard } from "../bridge/boards.mjs";
 import { watchSettings } from "../bridge/settings.mjs";
 import { atRest } from "../core/view.mjs";
 
+const FOLLOW_MS = 1500;
+
 export function attachSync(app) {
   const { win, model, tabs, panels, camera, stage } = app;
   const { gBrowser } = win;
   let pressing = false;
+  let followed = null;
+
+  const follow = (tab, id) => {
+    if (tab.openerTab !== followed?.tab || win.performance.now() > followed.until) {
+      return;
+    }
+    followed = null;
+    win.setTimeout(() => {
+      app.render();
+      camera.focus(id, atRest(model.camera.k, app.settings.zoom / 100) ?? undefined);
+    });
+  };
 
   tabs.subscribe({
     change(event, idOf) {
       app.schedule();
+      if (event.type === "TabOpen") {
+        follow(event.target, idOf(event.target));
+      }
       if (event.type === "TabAttrModified" && event.detail?.changed?.includes("busy")) {
         const id = idOf(event.target);
         win.setTimeout(() => !app.live.has(id) && app.shoot(id), 500);
@@ -33,13 +50,24 @@ export function attachSync(app) {
   const press = event => {
     const tab = panels.tabFor(panels.locate(event).target);
     if (tab) {
+      const newTabClick = event.button === 0 && (event.ctrlKey || event.metaKey) && !event.shiftKey;
+      followed = newTabClick ? { tab, until: Infinity } : null;
       pressing = true;
       app.select(tabs.idOf(tab));
     }
   };
   gBrowser.tabpanels.addEventListener("mousedown", press, true);
   gBrowser.tabpanels.addEventListener("FullZoomChange", app.schedule, true);
-  win.addEventListener("mouseup", () => (pressing = false), true);
+  win.addEventListener(
+    "mouseup",
+    () => {
+      pressing = false;
+      if (followed) {
+        followed.until = Math.min(followed.until, win.performance.now() + FOLLOW_MS);
+      }
+    },
+    true
+  );
 
   gBrowser.tabpanels.addEventListener(
     "focus",

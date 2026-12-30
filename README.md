@@ -88,7 +88,7 @@ Before a separate copy is used, setup checks the Firefox download against Mozill
 1. **Zoom out** with `Ctrl`+wheel. Your tabs are pages on a canvas.
 2. **Go to a page** by clicking it when zoomed far out, or by double-clicking its title.
 3. **Move a page** by dragging its title. Resize it from the bottom-right corner.
-4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow.
+4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow, and you go straight to it. Middle-click opens it in the background instead.
 5. **Right-click the canvas** for notes, drawing and everything else.
 
 To bring your bookmarks and passwords along, open **Settings** on the bottom toolbar and choose **Import from another browser**.
@@ -206,7 +206,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 |---|---|
 | The canvas disappeared after a Firefox update | Run setup again. |
 | Normal tabs and a notice instead of the canvas | Canvasfox could not start on this Firefox version and stepped aside. Check for a newer Canvasfox by running setup again. |
-| "Run the installer again to get it" | Canvasfox cannot write to that Firefox's folder. Run setup and choose **Update**. |
+| "Run the installer again to get it" | Run setup and choose **Update**. Versions up to 1.0.3 could only update themselves once; this fixes it. It also appears if Canvasfox cannot write to that Firefox's folder. |
 | Setup cannot change your Firefox | Snap, Flatpak and Microsoft Store versions are locked. Use the separate copy. |
 | You want one profile without the canvas | In that profile, open `about:config`, set `canvasfox.disabled` to `true` and restart. |
 

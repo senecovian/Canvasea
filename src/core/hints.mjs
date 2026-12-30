@@ -1,7 +1,7 @@
 export const HINTS = [
   { text: "Hold {mod} and scroll to zoom out. Your tabs are pages on a canvas.", away: false },
   { text: "Double-click a page's title to fly to it. Drag the title to move it.", away: true },
-  { text: "{mod}+click a link. It opens beside this page, with an arrow back.", away: false },
+  { text: "{mod}+click a link. You go to it, with an arrow back to this page.", away: false },
   { text: "Right-click the canvas for notes, drawing and more. Press ? for every shortcut.", away: true },
 ];
 

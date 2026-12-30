@@ -546,6 +546,38 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { scrolled: true, still: true, anchored: true, picked: true });
   });
 
+  it("goes to a link's new tab on Ctrl+click, not on middle-click", async () => {
+    const r = await browser.run(async () => {
+      const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent('<title>Links</title><a href="about:blank" style="position:fixed;inset:0">go</a>')}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => tab.label === "Links", "links page");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      await frames();
+      const press = async (button, modifiers) => {
+        const count = gBrowser.tabs.length;
+        for (const type of ["mousedown", "mouseup"]) {
+          window.synthesizeMouseEvent(type, ...at(tab.linkedBrowser), { button, buttons: type === "mouseup" ? 0 : button ? 4 : 1, clickCount: 1, modifiers }, { isDOMEventSynthesized: true });
+        }
+        await waitFor(() => gBrowser.tabs.length > count, "link opened");
+        await sleep(300);
+        return gBrowser.tabs.at(-1);
+      };
+      const background = await press(1, 0);
+      const stayed = gBrowser.selectedTab === tab;
+      gBrowser.removeTab(background, { animate: false });
+      await app.camera.focus(id);
+      await frames();
+      const opened = await press(0, window.windowUtils.MODIFIER_CONTROL);
+      const went = gBrowser.selectedTab === opened;
+      const box = app.model.cards.get(app.tabs.idOf(opened));
+      const { x, k } = app.model.camera;
+      const centred = Math.abs((box.x + box.w / 2) * k + x - app.stage.size().w / 2) < 2;
+      return { stayed, went, centred };
+    });
+    assert.deepEqual(r, { stayed: true, went: true, centred: true });
+  });
+
   it("selects and moves pages, notes and drawings together", async () => {
     const r = await browser.run(async () => {
       const page = app.tabs.selectedId();

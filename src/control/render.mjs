@@ -69,7 +69,7 @@ export function createRender(app) {
         app.groups.get(group.id)?.setRect(project(cam, rect));
       }
     }
-    const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from)) : [];
+    const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from) && boxes.has(c.uid)) : [];
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
     stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });

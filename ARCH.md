@@ -73,7 +73,7 @@ Old name (`Canvasea`): folder and profiles are moved, files and shortcuts remove
 `installer/CanvasfoxSetup.exe` (`installer/setup/`: `Setup.cs`, `window.xaml`, `app.manifest`; built by `node tools/setup.mjs`, committed, a unit test catches a stale build) downloads `main` and runs its `windows.ps1 -Ui`, so installer logic lives only in the script and old exes keep working. Contract, one line each on stdout: `@newest|v`, `@copy|v|channel`, `@added|v|dir`, `@firefox|dir`, `@open|exe|profile`, `@ask|question|option...` (answered by number on stdin), `@error|text`; any other line is progress text. Keep it backward compatible. It copies itself to the install folder for Windows Apps (`/remove`). The README button (download.svg in `docs/`) links the copy attached to release `v1.0.1`: when the exe changes, attach it to a new release and update both links.
 
 ## Self update
-At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvasfox.new` and writes the loader files. The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer. `checkUpdate` is the same on demand (Settings, Find), answered in a toast.
+At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvasfox.new` and writes the loader files. The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer. GitHub zips carry no file permissions, so `reader.extract` yields read-only files: everything is made writable after extracting and before overwriting or removing. Copies that updated once with 1.0.3 or older are stuck until setup runs once. `checkUpdate` is the same on demand (Settings, Find), answered in a toast.
 Release = bump `src/version.txt` and push. No checksum or signature: trust is HTTPS + the GitHub account.
 
 `installer/canvasfox.ico` is committed; after editing `src/icon.svg` run `node tools/icon.mjs` (draws it in the test Firefox). Only the installer copies it, self update does not. Set as window icon by root `icon="main-window"`.
@@ -102,6 +102,7 @@ Linux and macOS: never run.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
+- Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
