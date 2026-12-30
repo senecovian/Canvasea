@@ -25,7 +25,7 @@
 > - **Kept apart.** By default it gets its own copy and profile, so the Firefox you use now is not touched.
 > - **Open source.** You can read every line.
 
-<p align="center"><img src="docs/browse.webp" alt="Canvasfox showing the Wikipedia page about Mars on a dark canvas, with the toolbar below it"></p>
+[canvasfox-session.webm](https://github.com/user-attachments/assets/b7cde5d5-e6f8-406c-8898-6ab1aada888f)
 
 Every tab is a live page that stays where you put it. Zoom in and you are browsing. Zoom out and you see everything you have open, how you got there, and what you wrote about it.
 
