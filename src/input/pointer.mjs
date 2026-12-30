@@ -130,7 +130,10 @@ export function attachPointer(app) {
 
   host.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (button > 1 || !ours(target) || target.closest(".cv-hud, .cv-panel, .cv-hint, button, [contenteditable=plaintext-only]")) {
+    if (button > 1 || !ours(target) || target.closest(".cv-hud, .cv-panel, .cv-hint, .cv-paintbar, button, [contenteditable=plaintext-only]")) {
+      return;
+    }
+    if (target.closest(".cv-note") && button === 0 && !app.spaceHeld) {
       return;
     }
     event.preventDefault();
@@ -185,7 +188,7 @@ export function attachPointer(app) {
 
   host.addEventListener("dblclick", event => {
     const { target } = event;
-    if (!ours(target) || target.closest(".cv-hud, .cv-panel, button")) {
+    if (!ours(target) || target.closest(".cv-hud, .cv-panel, .cv-note, .cv-paintbar, button")) {
       return;
     }
     if (target.closest(".cv-head")) {

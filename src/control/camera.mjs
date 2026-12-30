@@ -23,6 +23,8 @@ export function createCamera(app) {
     return running.finished;
   };
 
+  const everything = () => bounds([...model.cards.values(), ...app.notes.rects()]);
+
   const measure = id => {
     const { w, h } = stage.size();
     return [model.cards.get(id), w, h];
@@ -47,7 +49,7 @@ export function createCamera(app) {
     },
     overview() {
       const { w, h } = stage.size();
-      return fly(fit(bounds([...model.cards.values()]), w, h, 72, 1));
+      return fly(fit(everything(), w, h, 72, 1));
     },
     toggle() {
       if (back !== null && model.camera.k === back) {
@@ -55,7 +57,7 @@ export function createCamera(app) {
         return camera.focus(tabs.selectedId());
       }
       const { w, h } = stage.size();
-      back = fit(bounds([...model.cards.values()]), w, h, 72, 1).k;
+      back = fit(everything(), w, h, 72, 1).k;
       return camera.overview();
     },
     zoom(factor, point) {

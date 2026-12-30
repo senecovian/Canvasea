@@ -4,6 +4,7 @@ const PLAIN = {
   Delete: "closeSelected",
   Backspace: "closeSelected",
   n: "newTab",
+  m: "newNote",
   g: "group",
   G: "ungroup",
   t: "tidy",

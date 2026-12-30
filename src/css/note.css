@@ -1,0 +1,210 @@
+.cv-note {
+  --cv-paper: #fff3b0;
+  --cv-ink: #1d1d1f;
+  --cv-rule: rgb(0 0 0 / 0.12);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--cv-paper);
+  color: var(--cv-ink);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), var(--cv-shadow);
+  transform-origin: 0 0;
+  outline: none;
+  pointer-events: auto;
+
+  &.cv-active {
+    box-shadow: 0 0 0 2px var(--cv-accent), var(--cv-shadow);
+  }
+
+  &[data-paper="white"] {
+    --cv-paper: #fff;
+  }
+
+  &[data-paper="pink"] {
+    --cv-paper: #ffdbe6;
+  }
+
+  &[data-paper="blue"] {
+    --cv-paper: #d6ebff;
+  }
+
+  &[data-paper="green"] {
+    --cv-paper: #d9f5dd;
+  }
+
+  &[data-paper="dark"] {
+    --cv-paper: #26272b;
+    --cv-ink: #f5f5f7;
+    --cv-rule: rgb(255 255 255 / 0.16);
+  }
+}
+
+.cv-note-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 4px 0 14px;
+  border-bottom: 1px solid var(--cv-rule);
+  box-sizing: border-box;
+  font-weight: 600;
+  cursor: grab;
+}
+
+.cv-note-delete {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent center / 10px no-repeat url("chrome://global/skin/icons/close.svg");
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:hover {
+    background-color: #ff453a;
+    fill: #fff;
+  }
+}
+
+.cv-note-paper {
+  position: relative;
+  flex: 1;
+
+  [data-pattern="lines"] & {
+    background: repeating-linear-gradient(transparent 0 23px, var(--cv-rule) 23px 24px);
+  }
+
+  [data-pattern="grid"] & {
+    background:
+      repeating-linear-gradient(transparent 0 23px, var(--cv-rule) 23px 24px),
+      repeating-linear-gradient(90deg, transparent 0 23px, var(--cv-rule) 23px 24px);
+  }
+
+  [data-pattern="dots"] & {
+    background: radial-gradient(circle at 23px 23px, var(--cv-rule) 1.5px, transparent 2px) 0 0 / 24px 24px;
+  }
+}
+
+.cv-note-text,
+.cv-note-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cv-note-text {
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 16px/24px system-ui;
+  resize: none;
+  outline: none;
+}
+
+.cv-note-ink {
+  cursor: crosshair;
+
+  .cv-typing & {
+    pointer-events: none;
+  }
+}
+
+.cv-note-size {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+}
+
+.cv-far .cv-note * {
+  pointer-events: none;
+}
+
+.cv-paintbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--cv-glass);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  pointer-events: auto;
+  z-index: 2147483646;
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+
+    &:hover,
+    &[aria-pressed="true"] {
+      background: var(--cv-line);
+    }
+
+    &[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 2px var(--cv-accent);
+    }
+  }
+
+  i {
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .cv-swatch {
+    width: 24px;
+    height: 24px;
+
+    &::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cv-swatch);
+      box-shadow: 0 0 0 1px var(--cv-line);
+    }
+  }
+}
+
+.cv-paintrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cv-glyph {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

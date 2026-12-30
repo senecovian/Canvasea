@@ -10,11 +10,13 @@ import { createStage } from "./view/stage.mjs";
 import { createCamera } from "./control/camera.mjs";
 import { createCommands } from "./control/commands.mjs";
 import { createHints } from "./control/hints.mjs";
+import { createNotes } from "./control/notes.mjs";
 import { createRender } from "./control/render.mjs";
 import { attachSync } from "./control/sync.mjs";
 import { attachPointer } from "./input/pointer.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
+import { attachNotes } from "./input/notes.mjs";
 import { attachSettings } from "./input/settings.mjs";
 
 export function createApp(win) {
@@ -76,12 +78,14 @@ export function createApp(win) {
 
   createRender(app);
   app.camera = createCamera(app);
+  app.notes = createNotes(app);
   app.commands = createCommands(app);
   attachSync(app);
   attachPointer(app);
   attachWheel(app);
   attachKeys(app);
   attachSettings(app);
+  attachNotes(app);
   stage.panel.update(app.settings);
 
   app.render();

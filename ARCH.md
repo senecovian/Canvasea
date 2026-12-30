@@ -33,6 +33,9 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvafox` (z0: grid, 
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from `main` |
+| `core/notes.mjs` `bridge/notes.mjs` | note model, strokes, undo; profile file `canvafox-notes.json` shared by all windows |
+| `control/notes.mjs` `input/notes.mjs` | create, delete, draw, move, resize, paint tools |
+| `view/note.mjs` `view/paint.mjs` `view/paintbar.mjs` `view/icons.mjs` `css/note.css` | note, stroke painting and PNG export, tool bar, icons |
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
@@ -85,6 +88,7 @@ Linux and macOS: never run.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvafox` = rect + zoom (ignored without `uid`).
+- Notes: world rect like a card, drawn above pages in `.cv-notes`; strokes are vectors in paper px, repainted per zoom step. Deleting a non-empty note takes two clicks. A damaged notes file is renamed, never overwritten.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas

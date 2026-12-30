@@ -21,7 +21,7 @@ export function createRender(app) {
     const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
     const saved = loadRect(tab);
     const stored = saved?.uid ? saved : null;
-    const rect = stored ?? freeSlot([...model.cards.values(), ...frames()], origin, app.spawnAt ?? app.defaultSize());
+    const rect = stored ?? freeSlot([...model.cards.values(), ...frames(), ...app.notes.rects()], origin, app.spawnAt ?? app.defaultSize());
     if (!stored && app.spawnAt) {
       Object.assign(rect, app.spawnAt);
     }
@@ -75,6 +75,7 @@ export function createRender(app) {
       }
     }
     const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from)) : [];
+    app.notes.layout();
     stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]));
   };
 

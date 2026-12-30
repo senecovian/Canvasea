@@ -2,6 +2,7 @@ import { h, setText } from "./dom.mjs";
 
 const ITEMS = [
   ["newTab", "New", "New tab"],
+  ["newNote", "Note", "New note (M)"],
   ["group", "Group", "Group selection (G)"],
   ["ungroup", "Ungroup", "Ungroup selection (Shift+G)"],
   ["tidy", "Tidy", "Arrange pages (T)"],

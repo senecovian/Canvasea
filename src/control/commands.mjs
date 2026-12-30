@@ -17,14 +17,20 @@ export function createCommands(app) {
 
   const items = () => {
     const groupOf = new Map(tabs.list().map(i => [i.id, i.group]));
-    return [...model.cards].map(([id, card]) => ({ id, ...card, group: groupOf.get(id) }));
+    const cards = [...model.cards].map(([id, card]) => ({ id, ...card, group: groupOf.get(id) }));
+    return [...cards, ...app.notes.rects().map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))];
   };
 
   const apply = positions => {
     for (const { id, x, y } of positions) {
-      Object.assign(model.cards.get(id), { x, y });
+      if (model.cards.has(id)) {
+        Object.assign(model.cards.get(id), { x, y });
+      } else {
+        app.notes.move(id, { x, y });
+      }
     }
     app.save(positions.map(p => p.id));
+    app.notes.drop();
     app.render();
   };
 
@@ -37,6 +43,7 @@ export function createCommands(app) {
       }
       tabs.open();
     },
+    newNote: () => app.notes.create(),
     closeSelected(ids = [...model.selection]) {
       if (!ids.length) {
         return;

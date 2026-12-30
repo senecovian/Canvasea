@@ -13,9 +13,10 @@ export function createStage(doc, host) {
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
   const under = h(doc, "div", { id: "canvafox", tabindex: "0" }, groups, links.el, frames, marquee);
   const cards = h(doc, "div", { class: "cv-cards" });
+  const notes = h(doc, "div", { class: "cv-notes" });
   const hud = createHud(doc);
   const panel = createSettingsPanel(doc);
-  const over = h(doc, "div", { id: "canvafox-top" }, cards, panel.el, hud.el);
+  const over = h(doc, "div", { id: "canvafox-top" }, cards, notes, panel.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
   doc.documentElement.setAttribute("canvafox", "");
   host.prepend(under);
@@ -28,6 +29,7 @@ export function createStage(doc, host) {
     groups,
     frames,
     cards,
+    notes,
     links,
     hud,
     panel,

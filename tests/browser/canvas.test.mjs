@@ -1,10 +1,12 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "ui.prefersReducedMotion": 1, canvafox_hint: 3, "canvafox.updates": false };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvafox-test-downloads"), "ui.prefersReducedMotion": 1, canvafox_hint: 3, "canvafox.updates": false };
 
 describe("canvafox on official Firefox", () => {
   let browser;
@@ -235,6 +237,47 @@ describe("canvafox on official Firefox", () => {
       return { asked, tabs: gBrowser.tabs.length, cards: app.cards.size, label: button.textContent };
     });
     assert.deepEqual(r, { asked: ["Close 3 tabs?", 3], tabs: 1, cards: 1, label: "Close all" });
+  });
+
+  it("types, paints, undoes and saves a note", async () => {
+    const r = await browser.run(async () => {
+      await app.notes.ready;
+      app.commands.newNote();
+      const id = app.notes.active;
+      await frames();
+      const view = app.notes.view(id);
+      const bar = name => document.querySelector(`.cv-paintbar ${name}`);
+      mouse(view.ink, "mousedown", 40, 40);
+      mouse(view.ink, "mousemove", 120, 90);
+      mouse(view.ink, "mouseup", 120, 90);
+      const drawn = app.notes.get(id).strokes.length;
+      const pixel = () => view.ink.getContext("2d").getImageData(0, 0, view.ink.width, view.ink.height).data.some(v => v > 0);
+      const painted = pixel();
+      bar('[data-act="undo"]').click();
+      const undone = [app.notes.get(id).strokes.length, pixel()];
+      bar('[data-act="redo"]').click();
+      bar('[data-tool="text"]').click();
+      view.text.value = "remember this";
+      view.text.dispatchEvent(new Event("input", { bubbles: true }));
+      const path = await app.notes.act("act", "save");
+      const size = (await IOUtils.stat(path)).size;
+      await IOUtils.remove(path);
+      view.el.querySelector(".cv-note-delete").click();
+      const kept = !!app.notes.get(id);
+      return { drawn, painted, undone, redone: app.notes.get(id).strokes.length, text: app.notes.get(id).text, saved: size > 1000, kept };
+    });
+    assert.deepEqual(r, { drawn: 1, painted: true, undone: [0, false], redone: 1, text: "remember this", saved: true, kept: true });
+    await browser.restart();
+    const after = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      await app.notes.ready;
+      const [note] = app.notes.rects();
+      const result = [app.notes.rects().length, note.text, note.strokes.length];
+      app.notes.remove(note.id);
+      app.notes.remove(note.id);
+      return [...result, app.notes.rects().length];
+    });
+    assert.deepEqual(after, [1, "remember this", 1, 0]);
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

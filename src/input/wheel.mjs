@@ -36,7 +36,7 @@ export function attachWheel(app) {
     "wheel",
     event => {
       const { target } = event;
-      if (target.closest(".cv-hud, .cv-panel, .cv-hint")) {
+      if (target.closest(".cv-hud, .cv-panel, .cv-hint, .cv-paintbar") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight)) {
         return;
       }
       const zooming = event.ctrlKey || event.metaKey;

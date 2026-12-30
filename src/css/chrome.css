@@ -125,3 +125,9 @@
   stroke: var(--cv-link);
   stroke-width: 1.6px;
 }
+
+.cv-notes {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
