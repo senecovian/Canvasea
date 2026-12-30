@@ -74,8 +74,21 @@ export function createMenu(app) {
     ["Settings", () => commands.settings()],
   ];
 
-  const button = ({ id, name, title }) => {
-    const [key] = keysOf(app.keymap, id);
+  const pageList = () => app.list.map(i => [i.title, () => app.camera.focus(i.id), false, null, { icon: i.icon, now: i.id === tabs.selectedId() }]);
+
+  const drop = (id, items) => {
+    const { host, hud } = stage;
+    const popup = openMenu(win, items, null, { el: hud.button(id), position: app.settings.toolbarPlace === "top" ? "after_start" : "before_start" });
+    host.classList.add("cv-more");
+    popup.addEventListener("popuphidden", event => event.target === popup && host.classList.remove("cv-more"));
+    return popup;
+  };
+
+  const button = ({ id, name, title, keys }) => {
+    if (id === "pageList") {
+      return [title, pageList()];
+    }
+    const key = keysOf(app.keymap, id)[0] ?? keys;
     const count = commands.closable().length;
     return id === "closeAll"
       ? [name, [[`Close ${count} ${count === 1 ? "tab" : "tabs"}`, () => commands.closeTabs()]], !count]
@@ -83,14 +96,9 @@ export function createMenu(app) {
   };
 
   return {
-    more() {
-      const { host, hud } = stage;
-      const items = [...hiddenButtons(app.settings.toolbarHidden).map(button), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]];
-      const popup = openMenu(win, items, null, { el: hud.button("more"), position: app.settings.toolbarPlace === "top" ? "after_end" : "before_end" });
-      host.classList.add("cv-more");
-      popup.addEventListener("popuphidden", event => event.target === popup && host.classList.remove("cv-more"));
-      return popup;
-    },
+    pages: () => drop("pageList", pageList()),
+    more: () =>
+      drop("more", [...hiddenButtons(app.settings.toolbarHidden).map(button), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]]),
     itemsFor(target, point) {
       const id = app.pick(target, point);
       if (id !== null) {

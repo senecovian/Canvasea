@@ -1,12 +1,15 @@
 import { clamp } from "./geometry.mjs";
 import { HEAD } from "./view.mjs";
 
-export const PIECES = { create: "Create", view: "View", more: "More", selection: "Selection" };
+export const PIECES = { create: "Create", pages: "Pages", view: "View", more: "More", selection: "Selection" };
 
 export const BUTTONS = [
   { id: "newTab", piece: "create", name: "New", title: "New tab", icon: "tab", main: true },
   { id: "newNote", piece: "create", name: "Note", title: "New note", icon: "note", main: true },
   { id: "draw", piece: "create", name: "Draw", title: "Draw on the canvas", icon: "pen", main: true },
+  { id: "previousPage", piece: "pages", name: "", title: "Previous page", icon: "left", unit: "pages", keys: "Ctrl+PageUp" },
+  { id: "pageList", piece: "pages", name: "", title: "All pages", unit: "pages" },
+  { id: "nextPage", piece: "pages", name: "", title: "Next page", icon: "right", unit: "pages", keys: "Ctrl+PageDown" },
   { id: "zoomOut", piece: "view", name: "", title: "Zoom out", icon: "minus", unit: "zoom" },
   { id: "actual", piece: "view", name: "", title: "Page zoom or full size", unit: "zoom" },
   { id: "zoomIn", piece: "view", name: "", title: "Zoom in", icon: "plus", unit: "zoom" },
@@ -22,7 +25,9 @@ export const BUTTONS = [
   { id: "deleteSelected", piece: "selection", name: "Delete", title: "Delete or close selection", icon: "trash", main: true, fixed: true },
 ];
 
-export const CHOICES = [...new Map(BUTTONS.filter(b => !b.fixed).map(b => [b.unit ?? b.id, b.unit ? "Zoom" : b.name]))];
+const UNITS = { pages: "Pages", zoom: "Zoom" };
+
+export const CHOICES = [...new Map(BUTTONS.filter(b => !b.fixed).map(b => [b.unit ?? b.id, b.unit ? UNITS[b.unit] : b.name]))];
 
 export function hiddenButtons(list) {
   const ids = new Set(list.split(","));

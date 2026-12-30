@@ -3,6 +3,8 @@ const PATHS = {
   note: "M3 3h10v6.5L9.5 13H3zM13 9.5H9.5V13",
   minus: "M3.5 8h9",
   plus: "M3.5 8h9M8 3.5v9",
+  left: "M10 3.5L5.5 8l4.5 4.5",
+  right: "M6 3.5L10.5 8L6 12.5",
   frame: "M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10",
   find: "M7 2.5a4.5 4.5 0 1 0 .01 0zM10.3 10.3l3.2 3.2",
   tidy: "M2.5 2.5H7V7H2.5zM9 2.5h4.5V7H9zM2.5 9H7v4.5H2.5zM9 9h4.5v4.5H9z",

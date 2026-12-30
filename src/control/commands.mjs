@@ -27,6 +27,11 @@ export function createCommands(app) {
 
   const arrangeable = list => list.filter(i => i.kind !== "ink").map(({ id, kind, rect: { x, y, w, h }, group }) => ({ id, kind, x, y, w, h, group }));
 
+  const turn = by => {
+    const ids = tabs.list().map(i => i.id);
+    return app.camera.focus(ids.at((ids.indexOf(tabs.selectedId()) + by) % ids.length));
+  };
+
   const commands = {
     ...edit,
     newTab(point) {
@@ -133,6 +138,9 @@ export function createCommands(app) {
     },
     settings: () => stage.show("settings"),
     more: () => app.menu.more(),
+    pageList: () => app.menu.pages(),
+    previousPage: () => turn(-1),
+    nextPage: () => turn(1),
     help: () => stage.show("help"),
     find: () => app.find.open(),
     zoomIn: () => app.camera.zoom(1.25),

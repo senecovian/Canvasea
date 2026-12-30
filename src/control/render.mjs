@@ -141,6 +141,7 @@ export function createRender(app) {
       }
     }
     const chosen = app.list.filter(i => model.selection.has(i.id));
+    stage.hud.setPages(app.list.findIndex(i => i.id === tabs.selectedId()), app.list.length);
     stage.hud.setSelection({ pages: chosen.length, grouped: chosen.some(i => i.group), total: model.selection.size });
     app.layout();
     app.hint?.();

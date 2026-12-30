@@ -76,7 +76,7 @@
   }
 }
 
-@media (width < 1250px) {
+@media (width < 1420px) {
   [cv-bar="bottom"] .cv-map {
     bottom: calc(var(--cv-bar) + 36px);
   }

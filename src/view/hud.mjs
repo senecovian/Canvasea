@@ -16,6 +16,8 @@ export function createHud(doc) {
   }
   const el = h(doc, "div", { class: "cv-hud", role: "toolbar", "aria-label": "Canvas toolbar" }, ...Object.values(pieces), h(doc, "span", { class: "cv-grip" }));
   let shown = "";
+  let off = new Set();
+  let many = false;
 
   const fit = () => {
     if (!el.parentNode) {
@@ -40,6 +42,9 @@ export function createHud(doc) {
     fit();
   };
 
+  const apply = () =>
+    hide({ ...Object.fromEntries(BUTTONS.filter(b => !b.fixed).map(b => [b.id, off.has(b.id) || (b.unit === "pages" && !many)])), more: !off.size });
+
   hide({ group: true, ungroup: true, deleteSelected: true });
 
   return {
@@ -48,11 +53,20 @@ export function createHud(doc) {
     button: id => buttons[id],
     update({ toolbarLayout, toolbarLabels, toolbarSize, toolbarHidden }) {
       Object.assign(el.dataset, { layout: toolbarLayout, labels: toolbarLabels, size: toolbarSize });
-      const off = new Set(hiddenButtons(toolbarHidden).map(b => b.id));
-      hide({ ...Object.fromEntries(BUTTONS.filter(b => !b.fixed).map(b => [b.id, off.has(b.id)])), more: !off.size });
+      off = new Set(hiddenButtons(toolbarHidden).map(b => b.id));
+      apply();
       fit();
     },
     setZoom: k => setText(names.actual, `${Math.round(k * 100)}%`),
+    setPages(index, count) {
+      const text = `${index + 1} / ${count}`;
+      if (names.pageList.textContent === text) {
+        return;
+      }
+      names.pageList.textContent = text;
+      many = count > 1;
+      apply();
+    },
     setCloseAll(count) {
       buttons.closeAll.classList.toggle("cv-armed", !!count);
       setText(names.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
@@ -64,8 +78,8 @@ export function createHud(doc) {
     },
     setSelection: ({ pages, grouped, total }) => hide({ group: !pages, ungroup: !grouped, deleteSelected: !total }),
     setKeys(name) {
-      for (const { id, title } of BUTTONS) {
-        const key = name(id);
+      for (const { id, title, keys } of BUTTONS) {
+        const key = name(id) ?? keys;
         buttons[id].title = key ? `${title} (${key})` : title;
       }
     },

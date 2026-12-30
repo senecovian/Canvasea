@@ -65,7 +65,7 @@
       display: none;
     }
 
-    &[data-cmd="actual"] {
+    &:is([data-cmd="actual"], [data-cmd="pageList"]) {
       min-width: calc(var(--cv-key) + 22px);
     }
 
@@ -107,7 +107,7 @@
 
 .cv-hud[data-labels="all"]:not(.cv-tight) .cv-name:not(:empty),
 .cv-hud[data-labels="main"]:not(.cv-tight) .cv-main .cv-name,
-.cv-hud :is([data-cmd="actual"], .cv-armed) .cv-name {
+.cv-hud :is([data-cmd="actual"], [data-cmd="pageList"], .cv-armed) .cv-name {
   display: inline;
 }
 

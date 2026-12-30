@@ -429,6 +429,41 @@ describe("canvasfox on official Firefox", () => {
     });
   });
 
+  it("goes through the pages from the toolbar", async () => {
+    const r = await browser.run(async () => {
+      const { hud } = app.stage;
+      const text = () => hud.button("pageList").textContent;
+      const alone = hud.button("nextPage").hidden && !hud.button("nextPage").getBoundingClientRect().width;
+      await addPage("One", "#fdd");
+      await addPage("Two", "#dfd");
+      app.render();
+      gBrowser.selectedTab = gBrowser.tabs[0];
+      await app.camera.focus(app.tabs.selectedId(), 0.85);
+      app.render();
+      const seen = [text()];
+      const press = async name => {
+        hud.button(name).click();
+        await waitFor(() => app.camera.comfortable(app.tabs.selectedId()) && app.model.camera.k === 0.85, name);
+        app.render();
+        seen.push(`${gBrowser.selectedTab.label} ${text()}`);
+      };
+      await press("nextPage");
+      await press("nextPage");
+      await press("nextPage");
+      await press("previousPage");
+      hud.button("pageList").click();
+      const popup = document.getElementById("canvasfox-menu");
+      await waitFor(() => popup.state === "open", "list open");
+      const list = [...popup.children].map(i => i.getAttribute("label") + (i.getAttribute("default") ? "*" : ""));
+      popup.activateItem(popup.children[1]);
+      await waitFor(() => gBrowser.selectedTab.label === "One" && !document.getElementById("canvasfox-menu"), "picked");
+      return { alone, seen, list: list.slice(1), tip: hud.button("nextPage").title };
+    });
+    assert.equal(r.seen[3].endsWith(" 1 / 3"), true);
+    r.seen.splice(3, 1);
+    assert.deepEqual(r, { alone: true, seen: ["1 / 3", "One 2 / 3", "Two 3 / 3", "Two 3 / 3"], list: ["One", "Two*"], tip: "Next page (Ctrl+PageDown)" });
+  });
+
   it("keeps page titles clear of a toolbar at the top", async () => {
     const r = await browser.run(async () => {
       const id = app.tabs.selectedId();

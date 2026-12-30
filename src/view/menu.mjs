@@ -7,12 +7,19 @@ export function openMenu(win, items, event, anchor) {
         popup.append(make("menuseparator"));
         continue;
       }
-      const [label, action, off, keys] = item;
+      const [label, action, off, keys, { icon, now } = {}] = item;
       const nested = Array.isArray(action);
       const node = make(nested ? "menu" : "menuitem");
       node.setAttribute("label", label);
       if (keys) {
         node.setAttribute("acceltext", keys);
+      }
+      if (icon) {
+        node.classList.add("menuitem-iconic", "menuitem-with-favicon");
+        node.setAttribute("image", icon);
+      }
+      if (now) {
+        node.setAttribute("default", "true");
       }
       if (off) {
         node.setAttribute("disabled", "true");

@@ -109,6 +109,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Closed by mistake?** A dashed outline stays behind for 5 seconds with a **Restore** button, then goes poof. Change or turn it off in Settings.
 - **No pile-ups.** Drop or grow a page onto another and they slide apart.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
+- **Step through your pages.** `‹` and `›` on the toolbar go to the previous or next page. Click `2 / 7` between them for the full list.
 - **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
 - **Find.** One box searches open pages, notes, groups and commands.
 - **It remembers.** Your layout comes back with your tabs after a restart.
@@ -154,6 +155,7 @@ These work anywhere, even while you use a page:
 |---|---|
 | `Ctrl+Shift+Space` | see everything, and back |
 | `Ctrl+Shift+L` | find |
+| `Ctrl+PageUp` / `Ctrl+PageDown` | previous / next page |
 | `Ctrl+Shift+T` | reopen the last closed tab |
 | `W` | add a note to a page |
 
