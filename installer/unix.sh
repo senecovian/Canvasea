@@ -134,8 +134,6 @@ checksum() {
 
 download() {
   command -v curl >/dev/null 2>&1 || fail 'Please install curl first.'
-  product=firefox-latest-ssl
-  if [ "$channel" = esr ]; then product=firefox-esr-latest-ssl; fi
   if [ "$os" = Darwin ]; then
     target=osx
   else
@@ -145,7 +143,7 @@ download() {
       *) fail "Unsupported processor: $(uname -m)" ;;
     esac
   fi
-  source=$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://download.mozilla.org/?product=$product&os=$target&lang=en-US")
+  source=$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://download.mozilla.org/?product=firefox-latest-ssl&os=$target&lang=en-US")
   path=${source#*/pub/firefox/releases/}
   [ "$path" != "$source" ] || fail 'Unknown Firefox download address.'
   version=${path%%/*}
@@ -172,13 +170,12 @@ download() {
   [ -d "$new" ] || fail 'Unpacking Firefox failed.'
   rm -rf "$copy"
   mv "$new" "$copy"
-  printf '%s\n' "$channel" > "$dest/channel"
+  echo latest > "$dest/channel"
   rm -rf "$tmp"
 }
 
 write_launcher() {
   profile="$dest/Profile"
-  if [ "$channel" = esr ]; then profile="$dest/Profile-esr"; fi
   if [ "$os" = Darwin ]; then
     mkdir -p "$launcher/Contents/MacOS"
     printf '#!/bin/sh\nexec open -n "%s" --args --profile "%s"\n' "$copy" "$profile" > "$launcher/Contents/MacOS/canvasfox"
@@ -215,7 +212,8 @@ install_copy() {
   assert_closed
   fetch_source
   move_old_install
-  if [ ! -f "$home/omni.ja" ] || [ "$(cat "$dest/channel" 2>/dev/null || true)" != "$channel" ]; then download; fi
+  if [ ! -f "$home/omni.ja" ] || [ "$(cat "$dest/channel" 2>/dev/null || true)" != latest ]; then download; fi
+  if [ -d "$dest/Profile-esr" ] && [ ! -d "$dest/Profile" ]; then mv "$dest/Profile-esr" "$dest/Profile"; fi
   add_canvasfox "$home"
   write_launcher
 }
@@ -285,8 +283,7 @@ find_installed() {
   elif [ -f "$old_home/omni.ja" ]; then
     copy_root=$old copy_version=$(version_of "$old_home")
   fi
-  copy_channel=latest
-  if [ -n "$copy_root" ] && [ "$(cat "$copy_root/channel" 2>/dev/null || true)" = esr ]; then copy_channel=esr; fi
+  if [ -n "$copy_root" ] && [ "$(cat "$copy_root/channel" 2>/dev/null || true)" = esr ]; then copy_version="$copy_version on ESR"; fi
   added_to=$({ cat "$dest/applied.txt" "$old/applied.txt" 2>/dev/null || true; printf '%s\n' "$firefox_dir"; find_firefox; echo; } | sort -u | while IFS= read -r dir; do
     if [ -n "$dir" ] && { [ -f "$dir/canvasfox.cfg" ] || [ -f "$dir/canvasea.cfg" ]; }; then printf '%s\n' "$dir"; fi
   done)
@@ -297,7 +294,7 @@ show_installed() {
   current=yes
   printf '\nFound Canvasfox on this computer:\n'
   if [ -n "$copy_root" ]; then
-    echo "  $copy_version (separate copy, Firefox $copy_channel)"
+    echo "  $copy_version (separate copy)"
     [ "$copy_version" = "$newest" ] || current=
   fi
   while IFS= read -r dir <&3; do
@@ -312,7 +309,6 @@ LIST
 
 update_installed() {
   if [ -n "$copy_root" ]; then
-    channel=$copy_channel
     install_copy
   fi
   while IFS= read -r target <&4; do
@@ -325,7 +321,6 @@ LIST
 }
 
 mode=${1:-}
-channel=
 firefox_dir=
 case $mode in
   '' | update | check)
@@ -336,7 +331,7 @@ case $mode in
         first='Update it'
         if [ -n "$newest" ]; then first="Update to $newest (recommended)"; fi
         if [ -n "$current" ]; then first='Reinstall it (already up to date)'; fi
-        choose 'What do you want to do?' "$first" 'Something else (install, switch Firefox version, remove)' 'Close'
+        choose 'What do you want to do?' "$first" 'Something else (install or remove)' 'Close'
         case $reply in 1) mode=update ;; 3) exit 0 ;; esac
       fi
     elif [ -n "$mode" ]; then
@@ -346,7 +341,7 @@ case $mode in
 esac
 case $mode in
   update | check) ;;
-  new) channel=${2:-} ;;
+  new) ;;
   existing | remove) firefox_dir=${2:-} ;;
   '')
     choose 'Canvasfox' 'Install a separate copy of Firefox with Canvasfox (recommended)' 'Add Canvasfox to the Firefox you already have' 'Remove Canvasfox'
@@ -360,16 +355,10 @@ case $mode in
       3) mode=remove ;;
     esac
     ;;
-  *) fail 'Usage: [new [latest|esr] | existing [firefox-folder] | remove [firefox-folder] | update | check]' ;;
+  *) fail 'Usage: [new | existing [firefox-folder] | remove [firefox-folder] | update | check]' ;;
 esac
-if [ "$mode" = new ] && [ -z "$channel" ]; then
-  choose 'Which Firefox?' 'ESR (recommended, changes less often)' 'Latest (newest features)'
-  if [ "$reply" = 2 ]; then channel=latest; else channel=esr; fi
-fi
 case $mode in
-  new)
-    case $channel in latest | esr) install_copy ;; *) fail 'Channel must be latest or esr.' ;; esac
-    ;;
+  new) install_copy ;;
   existing) add_to_existing ;;
   remove) remove_all ;;
   update) update_installed ;;

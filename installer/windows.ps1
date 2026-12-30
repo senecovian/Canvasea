@@ -136,13 +136,12 @@ function Move-OldInstall {
 }
 
 function Get-Firefox {
-  $product = @{ latest = 'firefox-latest-ssl'; esr = 'firefox-esr-latest-ssl' }[$Channel]
   $temp = Join-Path $env:TEMP "canvasfox-$(Get-Random)"
   New-Item -ItemType Directory -Force $temp | Out-Null
   try {
     Write-Host 'Downloading Firefox from Mozilla...'
     $setup = Join-Path $temp 'firefox-setup.exe'
-    $download = Invoke-WebRequest "https://download.mozilla.org/?product=$product&os=win64&lang=en-US" -OutFile $setup -UseBasicParsing -PassThru
+    $download = Invoke-WebRequest "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US" -OutFile $setup -UseBasicParsing -PassThru
     Write-Host 'Checking the download...'
     $signature = Get-AuthenticodeSignature $setup
     if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Mozilla Corporation') {
@@ -163,7 +162,7 @@ function Get-Firefox {
     New-Item -ItemType Directory -Force $dest | Out-Null
     if (Test-Path $app) { Remove-Item -Recurse -Force $app }
     Move-Item "$temp\out\core" $app
-    Set-Content $marker $Channel -Encoding ascii
+    Set-Content $marker 'latest' -Encoding ascii
   } finally {
     Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
   }
@@ -186,8 +185,8 @@ function Get-Newest {
 function Find-Installed {
   $root = if (Test-Firefox $app) { $dest } elseif (Test-Firefox "$old\firefox") { $old }
   if ($root) {
-    $kind = if ((Test-Path "$root\channel") -and "$(Get-Content "$root\channel" -TotalCount 1)".Trim() -eq 'esr') { 'esr' } else { 'latest' }
-    [pscustomobject]@{ Copy = $true; Channel = $kind; Version = Get-Version "$root\firefox"; Label = "separate copy, Firefox $kind" }
+    $esr = if ((Test-Path "$root\channel") -and "$(Get-Content "$root\channel" -TotalCount 1)".Trim() -eq 'esr') { ' on ESR' }
+    [pscustomobject]@{ Copy = $true; Version = "$(Get-Version "$root\firefox")$esr"; Label = 'separate copy' }
   }
   $dirs = @($FirefoxDir) + @($applied, "$old\applied.txt" | Where-Object { Test-Path $_ } | ForEach-Object { Get-Content $_ }) + @(Find-Firefox)
   foreach ($dir in $dirs | Where-Object { $_ } | Select-Object -Unique) {
@@ -197,16 +196,16 @@ function Find-Installed {
   }
 }
 
-function Show-Open($root, $kind) {
-  if ($Ui) { Write-Host "@open|$root\firefox\firefox.exe|$root\$(if ($kind -eq 'esr') { 'Profile-esr' } else { 'Profile' })" }
+function Show-Open($root) {
+  if ($Ui) { Write-Host "@open|$root\firefox\firefox.exe|$root\Profile" }
 }
 
 function Show-ForUi($items, $newest) {
   if ($newest) { Write-Host "@newest|$newest" }
   foreach ($item in $items) {
     if ($item.Copy) {
-      Write-Host "@copy|$($item.Version)|$($item.Channel)"
-      if (Test-Firefox $app) { Show-Open $dest $item.Channel }
+      Write-Host "@copy|$($item.Version)|latest"
+      if (Test-Firefox $app) { Show-Open $dest }
     } else { Write-Host "@added|$($item.Version)|$($item.Dir)" }
   }
   $own = Find-Firefox
@@ -222,7 +221,6 @@ function Show-Installed($items, $newest) {
 function Update-Installed($items) {
   foreach ($item in $items) {
     if ($item.Copy) {
-      $script:Channel = $item.Channel
       Install-Copy
     } else {
       $script:FirefoxDir = $item.Dir
@@ -249,7 +247,7 @@ function Install-Copy {
   Assert-Closed
   Get-Source | Out-Null
   Move-OldInstall
-  if (-not (Test-Firefox $app) -or -not (Test-Path $marker) -or (Get-Content $marker) -ne $Channel) { Get-Firefox }
+  if (-not (Test-Firefox $app) -or -not (Test-Path $marker) -or (Get-Content $marker) -ne 'latest') { Get-Firefox }
   Add-Canvasfox $app
   Remove-Item "$app\private_browsing.exe" -Force -ErrorAction SilentlyContinue
   Remove-Strays
@@ -258,7 +256,8 @@ function Install-Copy {
   $icon = "$(Get-Source)\installer\canvasfox.ico"
   Copy-Item $icon "$icons\main-window.ico" -Force
   Copy-Item $icon "$dest\Canvasfox.ico" -Force
-  $profileDir = Join-Path $dest $(if ($Channel -eq 'esr') { 'Profile-esr' } else { 'Profile' })
+  $profileDir = Join-Path $dest 'Profile'
+  if (-not (Test-Path $profileDir) -and (Test-Path "$dest\Profile-esr")) { Move-Item "$dest\Profile-esr" $profileDir }
   $shell = New-Object -ComObject WScript.Shell
   foreach ($path in $shortcuts | Where-Object { -not $env:CANVASFOX_NO_SHORTCUTS }) {
     $link = $shell.CreateShortcut($path)
@@ -268,7 +267,7 @@ function Install-Copy {
     $link.IconLocation = "$dest\Canvasfox.ico"
     $link.Save()
   }
-  Show-Open $dest $Channel
+  Show-Open $dest
   Write-Host 'Done. Open Canvasfox from the desktop or Start menu.'
 }
 
@@ -343,7 +342,7 @@ elseif ($installed) {
   if (-not $Mode) {
     $current = $newest -and -not ($installed | Where-Object { $_.Version -ne $newest })
     $first = if ($current) { 'Reinstall it (already up to date)' } elseif ($newest) { "Update to $newest (recommended)" } else { 'Update it' }
-    $picked = Read-Choice 'What do you want to do?' $first, 'Something else (install, switch Firefox version, remove)', 'Close'
+    $picked = Read-Choice 'What do you want to do?' $first, 'Something else (install or remove)', 'Close'
     if ($picked -eq 1) { $Mode = 'update' }
     if ($picked -eq 3) { Remove-Temp; exit 0 }
   }
@@ -353,10 +352,6 @@ if (-not $Mode) {
   $picked = Read-Choice 'Canvasfox' 'Install a separate copy of Firefox with Canvasfox (recommended)', 'Add Canvasfox to the Firefox you already have', 'Remove Canvasfox'
   $Mode = ('new', 'existing', 'remove')[$picked - 1]
   if ($Mode -eq 'existing' -and (Read-Choice 'This changes every profile of that Firefox.' 'Continue', 'Cancel') -ne 1) { exit 0 }
-}
-if ($Mode -eq 'new' -and -not $Channel) {
-  $picked = Read-Choice 'Which Firefox?' 'ESR (recommended, changes less often)', 'Latest (newest features)'
-  $Channel = ('esr', 'latest')[$picked - 1]
 }
 switch ($Mode) {
   'new' { Install-Copy }

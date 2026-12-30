@@ -1,7 +1,7 @@
 # ARCH
 
 ## Product
-Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases; updates come from `main`.
+Official Firefox (latest; ESR does not work, director) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases; updates come from `main`.
 
 ## Boot
 `loader/autoconfig.js` -> `loader/canvasfox.cfg`: registers the chrome manifest, applies `canvasfox.js` as default prefs, on each window runs `Canvasfox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasfox.disabled` -> tabs restored.
@@ -64,9 +64,9 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `canvasfox.js` | default prefs (override firefox.js) |
 
 ## Install scripts
-`installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`, `update` (everything found), `check`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu. An existing install (separate copy, `applied.txt`, found Firefox, old Canvasea) is shown with installed and newest version, update first.
+`installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new`, `existing [dir]`, `remove [dir]`, `update` (everything found), `check`; Windows uses `-Mode -FirefoxDir` (`-Channel` accepted and ignored: released setup exes pass it); none = menu. An existing install (separate copy, `applied.txt`, found Firefox, old Canvasea) is shown with installed and newest version, update first.
 They download `main` as a zip and copy `src/` + `loader/` from it, so script and product update independently (`CANVASFOX_SOURCE` = a checkout instead, `CANVASFOX_ARCHIVE` = a local zip). Layout contract: `src/`, `loader/canvasfox.cfg`, `loader/autoconfig.js`, `installer/canvasfox.ico`.
-`new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvasfox`, `~/.local/share/canvasfox` or `~/Library/Application Support/Canvasfox`; profiles `Profile`, `Profile-esr`.
+`new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvasfox`, `~/.local/share/canvasfox` or `~/Library/Application Support/Canvasfox`; profile `Profile`. An old ESR copy shows as `<version> on ESR` (so it offers Update), gets latest Firefox and its `Profile-esr` renamed to `Profile`.
 `existing`: refuses foreign autoconfig, Snap/Flatpak; records dirs in `applied.txt`.
 Old name (`Canvasea`): folder and profiles are moved, files and shortcuts removed. Tab values and prefs are migrated by `bridge/persist.mjs` and the loader.
 

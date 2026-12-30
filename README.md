@@ -83,8 +83,7 @@ On macOS, run `sh installer/macos.command` instead of the last line.
 
 | choice | what it does |
 |---|---|
-| **Separate copy** (default) | Gives Canvasfox its own Firefox ESR, Mozilla's slower-moving version, with its own profile. The Firefox you use now is not touched. |
-| **Latest Firefox** | The same, with the newest Firefox. It has its own profile, so bookmarks and tabs do not carry over when you switch. |
+| **Separate copy** (default) | Gives Canvasfox its own Firefox, downloaded from Mozilla, and its own profile. The Firefox you use now is not touched. |
 | **Add to my own Firefox** | Puts Canvasfox into the Firefox you already have, in every profile. May ask for admin rights. |
 | **Remove** | Undoes any of these. It asks before deleting Canvasfox's bookmarks, history and passwords. |
 
@@ -224,7 +223,8 @@ Something else? [Open an issue](https://github.com/senecovian/Canvasfox/issues).
 
 ## Limitations
 
-- Tested on Windows with the latest Firefox. ESR (the default), Linux and macOS are untested.
+- Firefox ESR does not work yet. Setup installs the latest Firefox.
+- Tested on Windows only. Linux and macOS are untested.
 - It relies on Firefox internals, so a new Firefox version can break it until Canvasfox is updated.
 - Many live pages at once can stutter.
 - Firefox no longer remembers a zoom level per site. This also applies if you add Canvasfox to your own Firefox.

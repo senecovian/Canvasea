@@ -30,7 +30,7 @@ class Setup
     readonly TextBlock heading, message;
     readonly ProgressBar progress;
     readonly StackPanel buttons;
-    string temp, source, newest, copy, channel, firefox, error;
+    string temp, source, newest, copy, firefox, error;
     string[] open;
     readonly List<string> added = new List<string>();
     Process running;
@@ -105,7 +105,7 @@ class Setup
             Fail("Could not download Canvasfox. Check your internet connection.\n" + problem.Message, async () => await Start(removing));
             return;
         }
-        newest = copy = channel = firefox = null;
+        newest = copy = firefox = null;
         open = null;
         added.Clear();
         message.Text = "Looking for Canvasfox on this computer\u2026";
@@ -167,7 +167,7 @@ class Setup
         switch (part[0])
         {
             case "newest": newest = part[1]; break;
-            case "copy": copy = part[1]; channel = part[2]; break;
+            case "copy": copy = part[1]; break;
             case "added": added.Add(part[1]); break;
             case "firefox": firefox = part[1]; break;
             case "open": open = part.Skip(1).ToArray(); break;
@@ -204,7 +204,7 @@ class Setup
         if (versions.Count == 0)
         {
             Show("Install Canvasfox", "Your tabs on an infinite canvas.\nIt comes with its own copy of Firefox, so the Firefox you use now stays as it is.");
-            Add("Install", () => Do("Installing Canvasfox", "-Mode new -Channel esr"), true);
+            Add("Install", () => Do("Installing Canvasfox", "-Mode new"), true);
         }
         else if (versions.All(v => v == newest))
         {
@@ -224,14 +224,7 @@ class Setup
     {
         Show("More options", "Pick one, or go back.");
         if (copy != null || added.Count > 0) Add("Reinstall Canvasfox", () => Do("Reinstalling Canvasfox", "-Mode update"));
-        if (copy == null && added.Count > 0) Add("Install a separate copy", () => Do("Installing Canvasfox", "-Mode new -Channel esr"));
-        if (copy == null) Add("Install with the latest Firefox (newest features)", () => Do("Installing Canvasfox", "-Mode new -Channel latest"));
-        else
-        {
-            var other = channel == "esr" ? "latest" : "esr";
-            var name = other == "esr" ? "Firefox ESR" : "the latest Firefox";
-            Add("Switch to " + name, () => Confirm("Switch to " + name + "?", "It uses a separate profile, so your bookmarks and tabs do not carry over. They come back if you switch back.", "Switch", "Switching Firefox", "-Mode new -Channel " + other));
-        }
+        if (copy == null && added.Count > 0) Add("Install a separate copy", () => Do("Installing Canvasfox", "-Mode new"));
         if (firefox != null) Add("Add Canvasfox to my own Firefox", () => Confirm("Change your own Firefox?", "Canvasfox will show in every profile of " + firefox + ". You can remove it here later.", "Add it", "Adding Canvasfox", "-Mode existing"));
         if (copy != null || added.Count > 0) Add("Remove Canvasfox", ConfirmRemove);
         Add("Back", Home);
