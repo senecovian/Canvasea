@@ -17,6 +17,14 @@ $added = 'canvasea', 'canvasea.new', 'canvasea.cfg', 'defaults\pref\canvasea-aut
 $shortcuts = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop') |
   ForEach-Object { Join-Path $_ 'Canvasea.lnk' }
 
+function Read-Choice($question, $options) {
+  Write-Host "`n$question"
+  for ($i = 0; $i -lt $options.Count; $i++) { Write-Host "  $($i + 1)) $($options[$i])" }
+  do { $answer = "$(Read-Host 'Type a number and press Enter')".Trim() }
+  until ($answer -match '^[1-9]$' -and [int]$answer -le $options.Count)
+  [int]$answer
+}
+
 function Test-Firefox($dir) { $dir -and (Test-Path (Join-Path $dir 'omni.ja')) }
 
 function Clear-Canvasea($dir) {
@@ -79,8 +87,7 @@ function Get-Running {
 
 function Assert-Closed {
   while (Get-Running) {
-    Write-Host 'Canvasea is still running.' -ForegroundColor Yellow
-    if ((Read-Host 'Close it and press Enter, or type k to end it') -eq 'k') {
+    if ((Read-Choice 'Canvasea is still running.' 'I closed it, continue', 'Close it for me') -eq 2) {
       Get-Running | Stop-Process -Force -ErrorAction SilentlyContinue
       Start-Sleep -Seconds 1
     }
@@ -173,7 +180,7 @@ function Remove-All {
   }
   Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasea' -ErrorAction SilentlyContinue
   $profiles = Get-ChildItem $dest -Directory -Filter 'Profile*' -ErrorAction SilentlyContinue
-  if ($profiles -and (Read-Host 'Also delete Canvasea bookmarks, history and passwords? [y/N]') -eq 'y') {
+  if ($profiles -and (Read-Choice 'Your Canvasea bookmarks, history and passwords:' 'Keep them', 'Delete them') -eq 2) {
     $profiles | Remove-Item -Recurse -Force
   }
   Write-Host 'Canvasea removed.'
@@ -195,15 +202,13 @@ if ($Elevated) {
 }
 
 if (-not $Mode) {
-  Write-Host "Canvasea`n 1) Install a separate copy of Firefox with Canvasea (recommended)`n 2) Add Canvasea to the Firefox you already have`n 3) Remove Canvasea"
-  $choice = Read-Host 'Choose [1]'
-  $picked = @{ '' = 'new'; '1' = 'new'; '2' = 'existing'; '3' = 'remove' }[$choice]
-  if (-not $picked) { throw 'Unknown choice.' }
-  $Mode = $picked
-  if ($Mode -eq 'existing' -and (Read-Host 'This changes every profile of that Firefox. Continue? [y/N]') -ne 'y') { exit 0 }
+  $picked = Read-Choice 'Canvasea' 'Install a separate copy of Firefox with Canvasea (recommended)', 'Add Canvasea to the Firefox you already have', 'Remove Canvasea'
+  $Mode = ('new', 'existing', 'remove')[$picked - 1]
+  if ($Mode -eq 'existing' -and (Read-Choice 'This changes every profile of that Firefox.' 'Continue', 'Cancel') -ne 1) { exit 0 }
 }
 if ($Mode -eq 'new' -and -not $Channel) {
-  $Channel = if ((Read-Host 'Latest Firefox or ESR? [L/e]') -eq 'e') { 'esr' } else { 'latest' }
+  $picked = Read-Choice 'Which Firefox?' 'Latest (recommended)', 'ESR (changes less often)'
+  $Channel = ('latest', 'esr')[$picked - 1]
 }
 switch ($Mode) {
   'new' { Install-Copy }

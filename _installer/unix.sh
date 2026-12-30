@@ -25,7 +25,23 @@ esac
 
 fail() { echo "$1" >&2; exit 1; }
 
-ask() { printf '%s ' "$1"; read -r reply || reply=; }
+ask() { printf '%s ' "$1"; read -r reply || fail 'Nothing was entered.'; }
+
+choose() {
+  printf '\n%s\n' "$1"
+  shift
+  count=0
+  for option do
+    count=$((count + 1))
+    printf '  %s) %s\n' "$count" "$option"
+  done
+  while :; do
+    ask 'Type a number and press Enter:'
+    case $reply in
+      [1-9]) if [ "$reply" -le "$count" ]; then return; fi ;;
+    esac
+  done
+}
 
 use_sudo() { if [ -w "$1" ]; then SUDO=; else SUDO=sudo; fi; }
 
@@ -73,9 +89,8 @@ find_firefox() {
 
 assert_closed() {
   while pgrep -f "$copy/" >/dev/null 2>&1; do
-    printf 'Canvasea is still running. Close it and press Enter, or type k to end it: '
-    read -r reply || fail 'Close Canvasea and run this again.'
-    if [ "$reply" = k ]; then
+    choose 'Canvasea is still running.' 'I closed it, continue' 'Close it for me'
+    if [ "$reply" = 2 ]; then
       pkill -f "$copy/" || true
       sleep 1
     fi
@@ -202,8 +217,8 @@ remove_all() {
   assert_closed
   rm -rf "$copy" "$launcher" "$dest/channel" "$dest/applied.txt" "$dest/icon.svg"
   if [ -d "$dest/Profile" ] || [ -d "$dest/Profile-esr" ]; then
-    ask 'Also delete Canvasea bookmarks, history and passwords? [y/N]'
-    if [ "$reply" = y ]; then rm -rf "$dest/Profile" "$dest/Profile-esr"; fi
+    choose 'Your Canvasea bookmarks, history and passwords:' 'Keep them' 'Delete them'
+    if [ "$reply" = 2 ]; then rm -rf "$dest/Profile" "$dest/Profile-esr"; fi
   fi
   rmdir "$dest" 2>/dev/null || true
   echo 'Canvasea removed.'
@@ -216,24 +231,22 @@ case $mode in
   new) channel=${2:-} ;;
   existing | remove) firefox_dir=${2:-} ;;
   '')
-    printf 'Canvasea\n 1) Install a separate copy of Firefox with Canvasea (recommended)\n 2) Add Canvasea to the Firefox you already have\n 3) Remove Canvasea\n'
-    ask 'Choose [1]:'
+    choose 'Canvasea' 'Install a separate copy of Firefox with Canvasea (recommended)' 'Add Canvasea to the Firefox you already have' 'Remove Canvasea'
     case $reply in
-      '' | 1) mode=new ;;
+      1) mode=new ;;
       2)
         mode=existing
-        ask 'This changes every profile of that Firefox. Continue? [y/N]'
-        [ "$reply" = y ] || exit 0
+        choose 'This changes every profile of that Firefox.' 'Continue' 'Cancel'
+        [ "$reply" = 1 ] || exit 0
         ;;
       3) mode=remove ;;
-      *) fail 'Unknown choice.' ;;
     esac
     ;;
   *) fail 'Usage: [new [latest|esr] | existing [firefox-folder] | remove [firefox-folder]]' ;;
 esac
 if [ "$mode" = new ] && [ -z "$channel" ]; then
-  ask 'Latest Firefox or ESR? [L/e]'
-  if [ "$reply" = e ]; then channel=esr; else channel=latest; fi
+  choose 'Which Firefox?' 'Latest (recommended)' 'ESR (changes less often)'
+  if [ "$reply" = 2 ]; then channel=esr; else channel=latest; fi
 fi
 case $mode in
   new)
