@@ -18,6 +18,22 @@ const get = async url => {
   return response;
 };
 
+async function unlock(path) {
+  if (!(await IOUtils.exists(path))) {
+    return;
+  }
+  const folder = (await IOUtils.stat(path)).type === "directory";
+  await IOUtils.setPermissions(path, folder ? 0o755 : 0o644, false);
+  for (const child of folder ? await IOUtils.getChildren(path) : []) {
+    await unlock(child);
+  }
+}
+
+const discard = async path => {
+  await unlock(path);
+  await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
+};
+
 async function extract(zip, app, staging) {
   const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
   reader.open(new FileUtils.File(zip));
@@ -32,7 +48,9 @@ async function extract(zip, app, staging) {
     const write = async (entry, ...names) => {
       const target = PathUtils.join(...names);
       await IOUtils.makeDirectory(PathUtils.parent(target));
+      await unlock(target);
       reader.extract(entry, new FileUtils.File(target));
+      await IOUtils.setPermissions(target, 0o644, false);
     };
     for (const [entry, path] of code) {
       await write(entry, staging, ...path.split("/").slice(1));
@@ -54,7 +72,7 @@ export async function installUpdate(current, app, source = SOURCE) {
   const staging = PathUtils.join(app, "canvasfox.download");
   const ready = PathUtils.join(app, "canvasfox.new");
   try {
-    await IOUtils.remove(staging, { recursive: true, ignoreAbsent: true });
+    await discard(staging);
     await IOUtils.makeDirectory(staging);
   } catch {
     return { version, blocked: true };
@@ -66,7 +84,7 @@ export async function installUpdate(current, app, source = SOURCE) {
   } finally {
     await IOUtils.remove(zip);
   }
-  await IOUtils.remove(ready, { recursive: true, ignoreAbsent: true });
+  await discard(ready);
   await IOUtils.move(staging, ready);
   await IOUtils.writeUTF8(PathUtils.join(app, "browser", ".purgecaches"), "");
   Services.appinfo.invalidateCachesOnRestart();

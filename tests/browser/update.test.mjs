@@ -41,6 +41,15 @@ describe("self update", () => {
       add("loader/canvasfox.cfg", PathUtils.join(app, "canvasfox.cfg"));
       add("loader/autoconfig.js", PathUtils.join(app, "defaults", "pref", "canvasfox-autoconfig.js"));
       writer.close();
+      const bytes = await IOUtils.read(zip);
+      const view = new DataView(bytes.buffer);
+      for (let i = 0; i < bytes.length - 46; i++) {
+        if (view.getUint32(i, true) === 0x02014b50) {
+          view.setUint8(i + 5, 0);
+          view.setUint32(i + 38, 0, true);
+        }
+      }
+      await IOUtils.write(zip, bytes);
       const version = PathUtils.join(dir, "version.txt");
       await IOUtils.writeUTF8(version, "9.0.0\n");
       const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip) };
@@ -83,5 +92,24 @@ describe("self update", () => {
       };
     });
     assert.deepEqual(after, { applied: true, left: false, running: true });
+    const again = await browser.run(async () => {
+      const { installUpdate } = ChromeUtils.importESModule("chrome://canvasfox/content/bridge/update.mjs", { global: "current" });
+      const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
+      const dir = PathUtils.join(PathUtils.profileDir, "fake-release");
+      const source = { version: PathUtils.toFileURI(PathUtils.join(dir, "version.txt")), archive: PathUtils.toFileURI(PathUtils.join(dir, "release.zip")) };
+      const leftover = PathUtils.join(app, "canvasfox.download", "old.mjs");
+      await IOUtils.writeUTF8(leftover, "old");
+      await IOUtils.setPermissions(leftover, 0o444, false);
+      await IOUtils.remove(PathUtils.join(app, "canvasfox", "marker.txt"));
+      return installUpdate("0.3.0", app, source);
+    });
+    assert.deepEqual(again, { version: "9.0.0" });
+    await browser.restart();
+    const last = await browser.run(async () => {
+      const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
+      const has = (...path) => IOUtils.exists(PathUtils.join(app, ...path));
+      return [await has("canvasfox", "marker.txt"), await has("canvasfox", "old.mjs")];
+    });
+    assert.deepEqual(last, [true, false]);
   });
 });
