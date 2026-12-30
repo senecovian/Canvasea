@@ -22,7 +22,7 @@
 > ### This is a vibecoded experiment
 > Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla.
 
-https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
+https://github.com/user-attachments/assets/eb84af39-79bb-4e9a-940e-7a329fc68726
 
 Every tab is a live page that stays where you put it. Zoom in and you are browsing. Zoom out and you see everything you have open, how you got there, and what you wrote about it.
 
