@@ -15,6 +15,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | `node tools/test.mjs` | all canvas tests, headless, in 3 parallel copies of the installed Firefox, about 30 s. One test: `node --test --test-name-pattern="..." tests/browser/canvas.test.mjs` |
 | `node --test tests/browser/update.test.mjs` | self update, same way |
 | `node tools/run.mjs` | visible throwaway Canvasfox |
+| `$env:CANVASFOX_SOURCE = "$PWD"; installer\windows.cmd -Mode update` | director only: puts this checkout, logo included, into the installed copy |
 | `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |
 | `node tools/setup.mjs` | `installer/CanvasfoxSetup.exe` from `installer/setup/` (Windows only, its built-in C# compiler). Rerun after editing those files or the icon |
 | `node tools/shots.mjs` | README images `docs/*.webp` (committed) from live sites, needs internet. Look at them before committing. Not `browse.webp`: the director's own screenshot |

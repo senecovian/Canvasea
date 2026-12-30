@@ -1,4 +1,4 @@
-<p align="center"><img src="src/icon.svg" width="180" alt="Canvasfox logo: a fox curled around a painted canvas"></p>
+<p align="center"><img src="src/icon.svg" width="180" alt="Canvasfox logo: a fox curled around a dark canvas with a dot grid"></p>
 
 <h1 align="center">Canvasfox</h1>
 
