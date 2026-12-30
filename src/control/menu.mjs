@@ -82,10 +82,25 @@ export function createMenu(app) {
 
   const pageList = () => app.list.map(i => [i.title, () => app.camera.focus(i.id), false, null, { icon: i.icon, now: i.id === tabs.selectedId() }]);
 
+  let dropped = null;
+  let again = false;
+  const live = () => dropped.popup.state !== "closed" || win.performance.now() - dropped.hid < 100;
+  win.addEventListener("mousedown", event => (again = !!dropped?.el.contains(event.target) && live()), true);
+
   const drop = (id, items) => {
     const { host, hud } = stage;
-    const popup = openMenu(win, items, null, { el: hud.button(id), position: app.settings.toolbarPlace === "top" ? "after_start" : "before_start" });
+    const el = hud.button(id);
+    if (again && dropped.el === el) {
+      const { popup } = dropped;
+      again = false;
+      dropped = null;
+      popup.hidePopup();
+      return popup;
+    }
+    const popup = openMenu(win, items, null, { el, position: app.settings.toolbarPlace === "top" ? "after_start" : "before_start" });
+    const mine = (dropped = { el, popup, hid: -Infinity });
     host.classList.add("cv-more");
+    popup.addEventListener("popuphiding", event => event.target === popup && (mine.hid = win.performance.now()));
     popup.addEventListener("popuphidden", event => event.target === popup && host.classList.remove("cv-more"));
     return popup;
   };
