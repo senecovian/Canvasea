@@ -15,6 +15,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | `node --test tests/browser/canvas.test.mjs` | headless tests on a throwaway copy of the installed Firefox, under a minute |
 | `node --test tests/browser/update.test.mjs` | self update, same way |
 | `node tools/run.mjs` | visible throwaway Canvasfox |
+| `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |
 | `node tools/shots.mjs` | README images `docs/*.png` (committed). Rerun after visual changes |
 
 ## Rules

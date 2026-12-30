@@ -60,7 +60,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/look.css` `css/popups.css` | backgrounds, grid, guides, map, toast; help and find |
 | `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
-| `icon.svg` | Linux launcher icon |
+| `icon.svg` | the logo: source of the Windows icon, Linux launcher icon, README |
 | `canvasfox.js` | default prefs (override firefox.js) |
 
 ## Install scripts
@@ -74,7 +74,7 @@ Old name (`Canvasea`): folder and profiles are moved, files and shortcuts remove
 At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvasfox.new` and writes the loader files. The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer.
 Release = bump `src/version.txt` and push. No checksum or signature: trust is HTTPS + the GitHub account.
 
-`installer/canvasfox.ico` is committed; regenerate after editing `SHAPES`: `node -e 'import("./tools/icon.mjs").then(m=>require("fs").writeFileSync("installer/canvasfox.ico",m.ico()))'`. Set as window icon by root `icon="main-window"`.
+`installer/canvasfox.ico` is committed; after editing `src/icon.svg` run `node tools/icon.mjs` (draws it in the test Firefox). Only the installer copies it, self update does not. Set as window icon by root `icon="main-window"`.
 Linux and macOS: never run.
 
 ## Tools

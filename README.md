@@ -1,3 +1,5 @@
+<p align="center"><img src="src/icon.svg" width="180" alt="Canvasfox logo: a fox curled around a painted canvas"></p>
+
 # Canvasfox
 
 > [!CAUTION]
