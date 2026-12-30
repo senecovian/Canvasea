@@ -107,6 +107,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 
 - **Real pages, not thumbnails.** Click, type and scroll in a page right where it sits.
 - **Starts in the overview.** Everything you have open, sized to fill the window.
+- **Light or dark canvas.** Pick one in Settings, or follow your system.
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which.
@@ -188,6 +189,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 
 | setting | choices (**default**) |
 |---|---|
+| Theme | **System**, Light, Dark |
 | Background | **Mint**, Paper, Sand, Sky, Slate |
 | Grid | **Dots**, Lines, None |
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |

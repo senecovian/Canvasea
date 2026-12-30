@@ -13,20 +13,18 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  #tabbrowser-tabbox {
-    &[cv-backdrop="paper"] {
-      --cv-bg: linear-gradient(#1b1b1d, #161617);
-    }
-    &[cv-backdrop="sand"] {
-      --cv-bg: linear-gradient(160deg, #211d18, #1a1714);
-    }
-    &[cv-backdrop="sky"] {
-      --cv-bg: linear-gradient(160deg, #141c2b, #101723);
-    }
-    &[cv-backdrop="slate"] {
-      --cv-bg: linear-gradient(160deg, #2a2f37, #23272e);
-    }
+#tabbrowser-tabbox[cv-dark] {
+  &[cv-backdrop="paper"] {
+    --cv-bg: linear-gradient(#1b1b1d, #161617);
+  }
+  &[cv-backdrop="sand"] {
+    --cv-bg: linear-gradient(160deg, #211d18, #1a1714);
+  }
+  &[cv-backdrop="sky"] {
+    --cv-bg: linear-gradient(160deg, #141c2b, #101723);
+  }
+  &[cv-backdrop="slate"] {
+    --cv-bg: linear-gradient(160deg, #2a2f37, #23272e);
   }
 }
 

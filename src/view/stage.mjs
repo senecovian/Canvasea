@@ -35,6 +35,10 @@ export function createStage(doc, host) {
   host.prepend(under);
   host.append(over);
   let popup = null;
+  const system = doc.defaultView.matchMedia("(prefers-color-scheme: dark)");
+  let theme = "auto";
+  const shade = () => host.toggleAttribute("cv-dark", theme === "dark" || (theme === "auto" && system.matches));
+  system.addEventListener("change", shade);
 
   return {
     host,
@@ -71,7 +75,10 @@ export function createStage(doc, host) {
       const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
-    setLook({ backdrop, grid, accent }) {
+    dark: () => host.hasAttribute("cv-dark"),
+    setLook({ backdrop, grid, accent, theme: chosen }) {
+      theme = chosen;
+      shade();
       host.setAttribute("cv-backdrop", backdrop);
       host.setAttribute("cv-grid", grid);
       host.style.setProperty("--cv-accent", accent);

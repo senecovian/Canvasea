@@ -15,17 +15,25 @@
   color: var(--cv-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  #tabbrowser-tabbox {
-    --cv-bg: linear-gradient(160deg, #17191f, #121a1a);
-    --cv-grid: rgb(255 255 255 / 0.1);
-    --cv-surface: #252528;
-    --cv-raised: #5a5a60;
-    --cv-glass: rgb(44 44 48 / 0.9);
-    --cv-text: #f5f5f7;
-    --cv-dim: #a1a1a8;
-    --cv-line: rgb(255 255 255 / 0.12);
-    --cv-link: #6fc3a5;
-    --cv-shadow: 0 2px 8px rgb(0 0 0 / 0.45), 0 18px 48px rgb(0 0 0 / 0.5);
+#canvasfox,
+#canvasfox-top {
+  color-scheme: light;
+}
+
+#tabbrowser-tabbox[cv-dark] {
+  --cv-bg: linear-gradient(160deg, #17191f, #121a1a);
+  --cv-grid: rgb(255 255 255 / 0.1);
+  --cv-surface: #252528;
+  --cv-raised: #5a5a60;
+  --cv-glass: rgb(44 44 48 / 0.9);
+  --cv-text: #f5f5f7;
+  --cv-dim: #a1a1a8;
+  --cv-line: rgb(255 255 255 / 0.12);
+  --cv-link: #6fc3a5;
+  --cv-shadow: 0 2px 8px rgb(0 0 0 / 0.45), 0 18px 48px rgb(0 0 0 / 0.5);
+
+  #canvasfox,
+  #canvasfox-top {
+    color-scheme: dark;
   }
 }

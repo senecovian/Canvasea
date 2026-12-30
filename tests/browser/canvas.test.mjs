@@ -760,6 +760,25 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { normal: [0, true], secret: [0, true] });
   });
 
+  it("follows its own Light or Dark theme whatever the system uses", async () => {
+    const r = await browser.run(async () => {
+      const read = async theme => {
+        Services.prefs.setStringPref("canvasfox.theme", theme);
+        await new Promise(done => setTimeout(done, 100));
+        const style = getComputedStyle(app.stage.host);
+        return [app.stage.dark(), style.getPropertyValue("--cv-text").trim(), getComputedStyle(app.stage.under).colorScheme];
+      };
+      Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1);
+      const light = await read("light");
+      Services.prefs.setIntPref("ui.systemUsesDarkTheme", 0);
+      const dark = await read("dark");
+      Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
+      Services.prefs.clearUserPref("canvasfox.theme");
+      return { light, dark };
+    });
+    assert.deepEqual(r, { light: [false, "#1d1d1f", "light"], dark: [true, "#f5f5f7", "dark"] });
+  });
+
   it("calls itself Canvasfox and shows its own logo", async () => {
     const r = await browser.run(async () => {
       const [about] = new Localization(["branding/brand.ftl", "browser/aboutDialog.ftl"], true).formatMessagesSync([{ id: "aboutDialog-title" }]);

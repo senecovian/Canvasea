@@ -28,11 +28,11 @@ export function createNotes(app, first) {
       camera: model.camera,
       size: stage.size(),
       dpr: win.devicePixelRatio,
-      dark: dark.matches,
+      dark: stage.dark(),
       accent: app.settings.accent,
     });
 
-  const drawNote = note => views.get(note.id).draw(note, model.camera.k * win.devicePixelRatio, app.ink.live(note.id), dark.matches);
+  const drawNote = note => views.get(note.id).draw(note, model.camera.k * win.devicePixelRatio, app.ink.live(note.id), stage.dark());
 
   const layout = () => {
     for (const [id, view] of views) {
