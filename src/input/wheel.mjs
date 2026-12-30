@@ -2,6 +2,7 @@ import { clamp } from "../core/geometry.mjs";
 
 const RELEASE_MS = 1500;
 const MOVED_PX = 4;
+const GESTURE_MS = 400;
 const LINE = { zoom: 16, pan: 36 };
 
 export function attachWheel(app) {
@@ -9,6 +10,7 @@ export function attachWheel(app) {
   const { host } = stage;
   let held = null;
   let timer = 0;
+  let gesture = null;
 
   const release = () => {
     held = null;
@@ -40,11 +42,12 @@ export function attachWheel(app) {
       const { target } = spot;
       const zooming = event.ctrlKey || event.metaKey;
       const sideways = event.altKey && !zooming;
-      if (!zooming && !sideways && (target.closest(".cv-panel") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight))) {
+      const panning = !zooming && gesture && win.performance.now() - gesture.at < GESTURE_MS && Math.hypot(spot.clientX - gesture.x, spot.clientY - gesture.y) <= MOVED_PX;
+      if (!zooming && !sideways && !panning && (target.closest(".cv-panel") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight))) {
         return;
       }
       app.altUsed ||= sideways;
-      if (!zooming && !sideways && !app.spaceHeld) {
+      if (!zooming && !sideways && !app.spaceHeld && !panning) {
         if (host.classList.contains("cv-through")) {
           win.clearTimeout(timer);
           timer = win.setTimeout(release, RELEASE_MS);
@@ -63,6 +66,7 @@ export function attachWheel(app) {
       event.preventDefault();
       event.stopPropagation();
       release();
+      gesture = zooming ? null : { at: win.performance.now(), x: spot.clientX, y: spot.clientY };
       const lines = event.deltaMode === win.WheelEvent.DOM_DELTA_LINE;
       if (zooming || (!sideways && !app.spaceHeld && app.settings.wheel === "zoom")) {
         app.camera.zoom(Math.exp(-clamp(event.deltaY * (lines ? LINE.zoom : 1), -60, 60) * 0.004), stage.local(spot));

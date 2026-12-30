@@ -126,6 +126,36 @@
   stroke-width: 1.6px;
 }
 
+.cv-tags {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.cv-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: var(--cv-surface);
+  box-shadow: 0 0 0 1px var(--cv-line), 0 2px 6px rgb(0 0 0 / 0.12);
+  color: var(--cv-text);
+  font-size: 12px;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 .cv-notes {
   position: absolute;
   inset: 0;

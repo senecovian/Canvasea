@@ -1,6 +1,8 @@
-import { linkPath } from "../core/view.mjs";
+import { linkMid, linkPath } from "../core/view.mjs";
+import { h, setText } from "./dom.mjs";
 
 const NS = "http://www.w3.org/2000/svg";
+const TAG = { min: 130, max: 220, spill: 70, lift: 8 };
 
 export function createLinks(doc) {
   const make = (tag, attrs) => {
@@ -17,17 +19,34 @@ export function createLinks(doc) {
   const paths = make("g", {});
   const el = make("svg", { class: "cv-links" });
   el.append(defs, paths);
+  const tags = h(doc, "div", { class: "cv-tags" });
+
+  const match = (parent, count, create) => {
+    while (parent.childElementCount < count) {
+      parent.append(create());
+    }
+    while (parent.childElementCount > count) {
+      parent.lastChild.remove();
+    }
+  };
 
   return {
     el,
-    draw(pairs) {
-      while (paths.childElementCount < pairs.length) {
-        paths.append(make("path", { class: "cv-link", "marker-end": "url(#cv-arrow)" }));
-      }
-      while (paths.childElementCount > pairs.length) {
-        paths.lastChild.remove();
-      }
-      pairs.forEach(([from, to], i) => paths.children[i].setAttribute("d", linkPath(from, to)));
+    tags,
+    draw(pairs, names = []) {
+      match(paths, pairs.length, () => make("path", { class: "cv-link", "marker-end": "url(#cv-arrow)" }));
+      match(tags, pairs.length, () => h(doc, "div", { class: "cv-tag", hidden: "" }));
+      pairs.forEach(([from, to], i) => {
+        paths.children[i].setAttribute("d", linkPath(from, to));
+        const tag = tags.children[i];
+        tag.hidden = !names[i];
+        if (names[i]) {
+          const { x, y, gap } = linkMid(from, to);
+          setText(tag, names[i]);
+          tag.style.translate = gap === Infinity ? `calc(${x}px - 50%) calc(${y}px - 50%)` : `calc(${x}px - 50%) calc(${y - TAG.lift}px - 100%)`;
+          tag.style.maxWidth = `${Math.min(TAG.max, Math.max(TAG.min, gap + TAG.spill))}px`;
+        }
+      });
     },
   };
 }

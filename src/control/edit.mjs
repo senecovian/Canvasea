@@ -95,9 +95,18 @@ export function createEdit(app) {
       const list = items.all().filter(i => !model.selection.size || model.selection.has(i.id));
       const info = new Map(app.list.map(i => [i.id, i]));
       const pages = list.filter(i => i.kind === "page" && info.has(i.id)).map(i => info.get(i.id));
-      const found = list.filter(i => i.kind === "note").map(i => ({ text: notes.get(i.id).text, group: i.group }));
+      const found = list.filter(i => i.kind === "note").map(i => ({ text: notes.get(i.id).text, source: notes.get(i.id).source, group: i.group }));
       copyText(toMarkdown({ pages, notes: found, groups: tabs.groups() }));
       stage.toast.show(`Copied ${[...count(pages.length, "link"), ...count(found.filter(n => n.text.trim()).length, "note")].join(" and ") || "nothing"} as Markdown`);
+    },
+    openSource(id) {
+      const { url } = notes.get(id).source;
+      const open = app.list.find(i => i.url === url);
+      if (open) {
+        app.camera.focus(open.id);
+      } else {
+        tabs.openUrl(url);
+      }
     },
     async paste(point) {
       edit.insert(await readClipboard(win), point);
@@ -115,7 +124,9 @@ export function createEdit(app) {
         tabs.openUrl(words);
       } else if (words) {
         const lines = words.split("\n").reduce((sum, line) => sum + Math.ceil((line.length + 1) / 56), 0);
-        notes.create({ point: at, text: words, h: Math.min(900, Math.max(NOTE.h / 2, NOTE.head + 24 + lines * 24)) });
+        const source = app.sources.find(words, Date.now());
+        const height = NOTE.head + (source ? 52 : 24) + lines * 24;
+        notes.create({ point: at, text: words, source, h: Math.min(900, Math.max(NOTE.h / 2, height)) });
       }
     },
     async addPicture(blob, point) {

@@ -5,6 +5,7 @@ import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { restored, saveRect } from "./bridge/persist.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
+import { watchSources } from "./bridge/source.mjs";
 import { loadKeys, loadSettings, watchKeys } from "./bridge/settings.mjs";
 import { keymap, keysOf } from "./core/keys.mjs";
 import { createStage } from "./view/stage.mjs";
@@ -46,6 +47,7 @@ export function createApp(win, board) {
     anchor: null,
   };
   const { model, tabs, stage } = app;
+  app.sources = watchSources(win, tabs.idOf);
   app.rest = app.settings.zoom / 100;
   app.applyTabBar = () => {
     applyTabBar(app.settings.tabs);

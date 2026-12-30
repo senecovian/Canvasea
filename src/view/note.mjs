@@ -1,5 +1,5 @@
 import { autoInk, isEmpty, lineStep, NOTE } from "../core/notes.mjs";
-import { h } from "./dom.mjs";
+import { h, setText } from "./dom.mjs";
 import { paint } from "./paint.mjs";
 
 export function createNoteView(doc, id, imageUrl) {
@@ -10,7 +10,8 @@ export function createNoteView(doc, id, imageUrl) {
   const ink = h(doc, "canvas", { class: "cv-note-ink" });
   const paper = h(doc, "div", { class: "cv-note-paper" }, picture, text, ink);
   const size = h(doc, "div", { class: "cv-note-size" });
-  const el = h(doc, "div", { class: "cv-note", tabindex: "-1", "data-note": id }, head, paper, size);
+  const source = h(doc, "button", { class: "cv-note-source", hidden: "" });
+  const el = h(doc, "div", { class: "cv-note", tabindex: "-1", "data-note": id }, head, paper, source, size);
   let drawn = [];
   let shown = null;
 
@@ -33,6 +34,12 @@ export function createNoteView(doc, id, imageUrl) {
       text.style.color = note.color ?? "";
       text.placeholder = note.image || note.strokes.length ? "" : "Type here, or pick a pen";
       el.classList.toggle("cv-blank", isEmpty(note));
+      source.hidden = !note.source;
+      el.classList.toggle("cv-sourced", !!note.source);
+      if (note.source) {
+        setText(source, note.source.title);
+        source.title = note.source.url;
+      }
       if (text.value !== note.text) {
         text.value = note.text;
       }

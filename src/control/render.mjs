@@ -24,6 +24,7 @@ export function createRender(app) {
     rect.fit ??= !stored;
     rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     rect.from ??= parent?.uid ?? null;
+    rect.via ??= parent ? app.sources.take(opener, Date.now()) : null;
     model.cards.set(id, { ...rect, z: ++model.z });
     saveRect(tab, rect);
   };
@@ -73,7 +74,7 @@ export function createRender(app) {
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
     stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });
-    stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]));
+    stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]), app.browsing ? [] : linked.map(c => c.via));
   };
 
   app.render = () => {

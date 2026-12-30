@@ -143,6 +143,8 @@ export function attachPointer(app) {
       app.commands.pageZoom(Number(card.dataset.id), Number(zoom));
     } else if (target.closest(".cv-close")) {
       app.commands.deleteItems([Number(card.dataset.id)]);
+    } else if (target.closest(".cv-note-source")) {
+      app.commands.openSource(target.closest(".cv-note").dataset.note);
     } else if (target.closest(".cv-note-delete")) {
       app.commands.deleteItems([target.closest(".cv-note").dataset.note]);
     } else if (target.closest(".cv-dot")) {

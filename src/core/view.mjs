@@ -52,22 +52,23 @@ export function liveSet(cam, cards, vw, vh, selected, limit = LIVE_LIMIT) {
   return new Set(cards.has(selected) ? [selected, ...near] : near);
 }
 
-export function linkPath(a, b) {
+function linkEnds(a, b) {
   const across = Math.abs(b.x + b.w / 2 - a.x - a.w / 2) / (a.w + b.w) >= Math.abs(b.y + b.h / 2 - a.y - a.h / 2) / (a.h + b.h);
   if (across) {
     const right = b.x > a.x;
-    const x1 = right ? a.x + a.w : a.x;
-    const x2 = right ? b.x : b.x + b.w;
-    const y1 = a.y + a.h / 2;
-    const y2 = b.y + b.h / 2;
-    const mid = (x1 + x2) / 2;
-    return `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+    return { across, x1: right ? a.x + a.w : a.x, y1: a.y + a.h / 2, x2: right ? b.x : b.x + b.w, y2: b.y + b.h / 2 };
   }
   const down = b.y > a.y;
-  const x1 = a.x + a.w / 2;
-  const x2 = b.x + b.w / 2;
-  const y1 = down ? a.y + a.h : a.y;
-  const y2 = down ? b.y : b.y + b.h;
-  const mid = (y1 + y2) / 2;
-  return `M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
+  return { across, x1: a.x + a.w / 2, y1: down ? a.y + a.h : a.y, x2: b.x + b.w / 2, y2: down ? b.y : b.y + b.h };
+}
+
+export function linkPath(a, b) {
+  const { across, x1, y1, x2, y2 } = linkEnds(a, b);
+  const mid = across ? (x1 + x2) / 2 : (y1 + y2) / 2;
+  return across ? `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}` : `M${x1} ${y1}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
+}
+
+export function linkMid(a, b) {
+  const { across, x1, y1, x2, y2 } = linkEnds(a, b);
+  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, gap: across ? Math.abs(x2 - x1) : Infinity };
 }

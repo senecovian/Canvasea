@@ -110,7 +110,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 - **Light or dark canvas.** Pick one in Settings, or follow your system.
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
-- **A trail of links.** Arrows show which page led to which.
+- **A trail of links.** Arrows show which page led to which, and zoomed out they show the link you clicked.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
 - **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
 - **Find.** One box searches open pages, notes, groups and commands.
@@ -120,7 +120,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 
 - **Type or paint on a note.** Pen, highlighter, eraser, lines, arrows and shapes, in ten colours and four widths.
 - **Or straight on the canvas.** Turn on **Draw** and use the empty space.
-- **Paste or drop things in.** Pictures and text become notes, and links open as pages.
+- **Paste or drop things in.** Pictures and text become notes, and links open as pages. Text copied or dragged from a page keeps a link back to it.
 - **Take it with you.** Save a note as an image, or copy your links and notes as Markdown.
 
 ### Arrange

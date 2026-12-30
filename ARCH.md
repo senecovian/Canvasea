@@ -33,6 +33,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/panels.mjs` | show/park a tab panel on the canvas, docshell activation |
 | `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering |
 | `bridge/persist.mjs` | SessionStore tab values |
+| `bridge/source.mjs` `bridge/SourceChild.sys.mjs` `bridge/SourceParent.sys.mjs` `core/sources.mjs` | window actor: text of the link that opened a tab (card `via`, arrow label), page a copied or dragged selection came from (note `source`) |
 | `bridge/settings.mjs` | `canvasfox.*` prefs: load, save, watch |
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
@@ -103,7 +104,7 @@ Linux and macOS: never run.
 - Reset settings leaves `updates` as the user set it.
 - Map (`minimap`): only when zoomed out and something is off screen.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
-- Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
+- Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores. A pan keeps panning over pages until a 400ms pause or pointer move.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Tab id: session-local int from `bridge/tabs.mjs`.

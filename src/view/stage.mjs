@@ -29,7 +29,7 @@ export function createStage(doc, host) {
   const map = createMinimap(doc);
   const toast = createToast(doc);
   const popups = { settings: panel, help, find: finder };
-  const over = h(doc, "div", { id: "canvasfox-top" }, cards, notes, guides, map.el, toast.el, panel.el, help.el, finder.el, hud.el);
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, notes, guides, map.el, toast.el, panel.el, help.el, finder.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);

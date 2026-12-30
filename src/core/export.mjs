@@ -6,7 +6,7 @@ export function toMarkdown({ pages, notes, groups }) {
   const sections = [];
   const add = (heading, items) => items.length && sections.push(`${heading ? `## ${heading}\n\n` : ""}${items.join("\n")}`);
   const written = notes.filter(n => n.text.trim());
-  const quote = n => `\n${n.text.trim()}\n`;
+  const quote = n => `\n${n.text.trim()}\n${n.source ? `\n${link(n.source).slice(2)}\n` : ""}`;
   add("", pages.filter(p => !p.group).map(link));
   for (const group of groups) {
     add(escape(group.label || "Untitled"), [...pages.filter(p => p.group === group.id).map(link), ...written.filter(n => n.group === group.id).map(quote)]);

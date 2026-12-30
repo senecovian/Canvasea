@@ -814,4 +814,70 @@ describe("canvasfox on official Firefox", () => {
     });
     assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true, overview: true });
   });
+
+  it("labels an arrow with the clicked link and keeps where a clipping came from", async () => {
+    const r = await browser.run(async () => {
+      const guard = "security.data_uri.block_toplevel_data_uri_navigations";
+      Services.prefs.setBoolPref(guard, false);
+      const html = '<title>Hub</title><body style="margin:0"><a href="data:text/html,<title>Child</title>" style="display:block;width:400px;height:200px;font-size:40px">Read the tide table</a><button style="width:400px;height:100px" onclick="getSelection().selectAllChildren(document.querySelector(\'a\'));document.execCommand(\'copy\')">copy</button>';
+      const hub = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => hub.label === "Hub", "hub");
+      gBrowser.selectedTab = hub;
+      app.render();
+      await app.camera.focus(app.tabs.idOf(hub), 0.8);
+      await frames();
+      const ctrl = { button: 0, clickCount: 1, modifiers: Ci.nsIDOMWindowUtils.MODIFIER_CONTROL };
+      for (const type of ["mousedown", "mouseup"]) {
+        window.synthesizeMouseEvent(type, ...at(hub.linkedBrowser, 60, 40), { ...ctrl, buttons: type === "mouseup" ? 0 : 1 }, { isDOMEventSynthesized: true });
+      }
+      const child = await waitFor(() => gBrowser.tabs.find(t => t.label === "Child"), "child tab");
+      app.render();
+      const via = app.model.cards.get(app.tabs.idOf(child)).via;
+      app.camera.overview();
+      await frames();
+      app.render();
+      const tag = [...app.stage.links.tags.children].find(t => !t.hidden)?.textContent;
+
+      gBrowser.selectedTab = hub;
+      await app.camera.focus(app.tabs.idOf(hub), 0.8);
+      await frames();
+      click(hub.linkedBrowser, 60, 240);
+      await sleep(500);
+      await app.commands.paste({ x: 100, y: 100 });
+      const note = app.notes.all().at(-1);
+      app.notes.layout();
+      const foot = document.querySelector(`[data-note="${note.id}"] .cv-note-source`);
+      const out = { via, tag, text: note.text, source: note.source?.title, foot: foot.hidden ? null : foot.textContent };
+      app.notes.erase([note.id]);
+      Services.prefs.clearUserPref(guard);
+      return out;
+    });
+    assert.deepEqual(r, { via: "Read the tide table", tag: "Read the tide table", text: "Read the tide table", source: "Hub", foot: "Hub" });
+  });
+
+  it("keeps panning when a page slides under the pointer", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Glide", "#def");
+      gBrowser.selectedTab = tab;
+      app.render();
+      await app.camera.focus(app.tabs.idOf(tab), 0.3);
+      await frames();
+      const box = panelOf(tab).getBoundingClientRect();
+      const x = box.x + box.width / 2;
+      const y = box.y - 30;
+      const roll = () => window.windowUtils.sendWheelEvent(x, y, 0, 60, 0, 0, 0, 0, 1, 0);
+      const seen = [app.model.camera.y];
+      for (let i = 0; i < 2; i++) {
+        roll();
+        await frames();
+        seen.push(app.model.camera.y);
+      }
+      await sleep(700);
+      roll();
+      await sleep(300);
+      seen.push(app.model.camera.y);
+      return [seen[1] < seen[0], seen[2] < seen[1], seen[3] === seen[2]];
+    });
+    assert.deepEqual(r, [true, true, true]);
+  });
 });

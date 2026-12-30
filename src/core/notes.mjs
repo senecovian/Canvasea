@@ -9,7 +9,7 @@ export const LIGHT_INK = "#f5f5f7";
 export const SHEET = "sheet";
 const HISTORY = 100;
 
-export const createNote = (id, props) => ({ id, w: NOTE.w, h: NOTE.h, z: 1, paper: "yellow", pattern: "plain", font: FONTS[0], text: "", color: null, image: null, strokes: [], ...props });
+export const createNote = (id, props) => ({ id, w: NOTE.w, h: NOTE.h, z: 1, paper: "yellow", pattern: "plain", font: FONTS[0], text: "", color: null, image: null, source: null, strokes: [], ...props });
 
 export const lineStep = note => (note.font ?? FONTS[0]) * 1.5;
 
