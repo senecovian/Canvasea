@@ -5,3 +5,4 @@ obj-*/
 setup.log
 /shots/
 release/
+.firefox/

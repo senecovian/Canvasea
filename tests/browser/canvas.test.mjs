@@ -1,0 +1,179 @@
+import { after, before, beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { launch, prepare } from "../../tools/browser.mjs";
+
+const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
+const prefs = { "ui.prefersReducedMotion": 1, canvasea_hint: 3 };
+
+describe("canvasea on official Firefox", () => {
+  let browser;
+  before(async () => {
+    browser = await launch(prepare(), { prefs, helpers });
+    await browser.run(() => waitFor(() => app, "app ready"));
+  }, { timeout: 180000 });
+  after(() => browser?.close());
+  beforeEach(() =>
+    browser.run(async () => {
+      while (gBrowser.tabs.length > 1) {
+        gBrowser.removeTab(gBrowser.tabs.at(-1), { animate: false });
+      }
+      app.model.selection.clear();
+      app.render();
+      await app.camera.focus(app.tabs.selectedId());
+    })
+  );
+
+  it("shows live full-size pages at 80%", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("One", "#fee");
+      app.render();
+      await app.camera.focus(app.tabs.idOf(tab));
+      await frames();
+      const page = panelOf(tab).getBoundingClientRect();
+      const view = gBrowser.tabbox.getBoundingClientRect();
+      const cards = [...app.model.cards.values()];
+      const overlap = cards.some((a, i) => cards.slice(i + 1).some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
+      const k = app.model.camera.k;
+      app.commands.actual();
+      const full = app.model.camera.k;
+      app.camera.zoom(0.6);
+      return { cards: app.cards.size, overlap, k, full, width: page.width / view.width, left: (page.x - view.x) / view.width, live: panelOf(tab).classList.contains("cv-page") && gBrowser.canvasBrowsers.has(tab.linkedBrowser) };
+    });
+    assert.deepEqual([r.cards, r.overlap, r.k, r.full, r.live], [2, false, 0.8, 1, true]);
+    assert.ok(Math.abs(r.width - 0.8) < 0.01 && Math.abs(r.left - 0.1) < 0.01, JSON.stringify(r));
+  });
+
+  it("takes clicks and ctrl+wheel over a page", async () => {
+    await browser.run(async () => {
+      const first = gBrowser.selectedTab;
+      const tab = await addPage("Two", "#efe");
+      app.render();
+      app.model.cards.get(app.tabs.idOf(tab)).x = app.model.cards.get(app.tabs.idOf(first)).x + 1500;
+      app.render();
+      app.camera.set({ ...app.model.camera, k: 0.55 });
+      const view = gBrowser.tabbox.getBoundingClientRect();
+      app.camera.set({ ...app.model.camera, x: app.model.camera.x - (panelOf(tab).getBoundingClientRect().x - view.x) + 40 });
+      await frames();
+      click(tab.linkedBrowser, 60, 60);
+      await waitFor(() => gBrowser.selectedTab === tab, "click selects the page");
+      const k = app.model.camera.k;
+      wheel(tab.linkedBrowser, -40, true);
+      await waitFor(() => app.model.camera.k > k, "ctrl+wheel zooms the canvas");
+    });
+  });
+
+  it("scrolls pages at any zoom", async () => {
+    await browser.run(async () => {
+      const tab = await addPage("Scroll", "#eef");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      for (const k of [0.8, 0.3]) {
+        await app.camera.focus(id, k);
+        await frames();
+        const before = { ...app.model.camera };
+        const from = tab.label;
+        wheel(k < 0.45 ? app.cards.get(id).shield : tab.linkedBrowser, 200);
+        await waitFor(() => tab.label !== from && tab.label !== "y0", `page scrolls at ${k}`);
+        if (JSON.stringify(app.model.camera) !== JSON.stringify(before)) {
+          throw new Error(`canvas moved at ${k}`);
+        }
+      }
+    });
+  });
+
+  it("groups, tidies, links and closes", async () => {
+    const r = await browser.run(async () => {
+      const a = await addPage("A", "#fdd");
+      const b = await addPage("B", "#dfd", a);
+      app.render();
+      const ids = [a, b].map(t => app.tabs.idOf(t));
+      const linked = app.model.cards.get(ids[1]).from === app.model.cards.get(ids[0]).uid;
+      const arrows = app.stage.links.el.querySelectorAll(".cv-link").length;
+      app.model.selection = new Set(ids);
+      app.commands.group();
+      const grouped = !!a.group && a.group === b.group;
+      app.commands.tidy();
+      app.commands.ungroup();
+      app.model.selection = new Set(ids);
+      app.commands.closeSelected();
+      return { linked, arrows, grouped, tabs: gBrowser.tabs.length };
+    });
+    assert.deepEqual(r, { linked: true, arrows: 1, grouped: true, tabs: 1 });
+  });
+
+  it("moves, resizes and saves a page", async () => {
+    const r = await browser.run(async () => {
+      const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
+      const tab = await addPage("Drag", "#ffd");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const card = app.model.cards.get(id);
+      await app.camera.focus(id);
+      app.camera.set({ k: 0.6, x: 60 - card.x * 0.6, y: 60 - card.y * 0.6 });
+      await frames();
+      const before = { ...card };
+      const drag = (el, dx, dy) => {
+        mouse(el, "mousedown", 8, 8);
+        const [x, y] = at(el, 8, 8);
+        window.synthesizeMouseEvent("mousemove", x + dx, y + dy, { buttons: 1 }, { isDOMEventSynthesized: true });
+        window.synthesizeMouseEvent("mouseup", x + dx, y + dy, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
+      };
+      drag(app.cards.get(id).head, 90, 45);
+      await frames();
+      drag(app.cards.get(id).size, -60, -40);
+      const now = app.model.cards.get(id);
+      const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvasea"));
+      return { moved: now.x > before.x, narrower: now.w < before.w, saved: Math.abs(stored.x - now.x) < 0.01 };
+    });
+    assert.deepEqual(r, { moved: true, narrower: true, saved: true });
+  });
+
+  it("applies settings live", async () => {
+    await browser.run(async () => {
+      Services.prefs.setIntPref("canvasea.zoom", 90);
+      await waitFor(() => app.model.camera.k === 0.9, "page zoom applied");
+      app.commands.settings();
+      app.stage.panel.el.querySelector(`[data-set="toolbar"][data-value='"hide"']`).click();
+      await waitFor(() => gBrowser.tabbox.classList.contains("cv-tuck"), "toolbar tucked");
+      app.commands.settings();
+      Services.prefs.clearUserPref("canvasea.toolbar");
+      Services.prefs.clearUserPref("canvasea.zoom");
+      await waitFor(() => app.settings.zoom === 80, "zoom restored");
+    });
+  });
+
+  it("hides the tab strip and labels pages when zoomed out", async () => {
+    const r = await browser.run(async () => {
+      const strip = () => getComputedStyle(document.querySelector("#TabsToolbar-customization-target")).visibility;
+      const label = () => getComputedStyle(document.querySelector(".cv-label")).display;
+      await sleep(300);
+      const near = [strip(), label()];
+      app.camera.zoom(0.2 / app.model.camera.k);
+      await sleep(300);
+      return { near, far: [strip(), label()] };
+    });
+    assert.deepEqual(r, { near: ["visible", "none"], far: ["hidden", "flex"] });
+  });
+
+  it("restores layout and groups after a restart", { timeout: 180000 }, async () => {
+    await browser.run(async () => {
+      const tabs = [await addPage("Alpha", "#fee"), await addPage("Beta", "#efe")];
+      app.render();
+      const ids = tabs.map(t => app.tabs.idOf(t));
+      Object.assign(app.model.cards.get(ids[0]), { x: 1234, y: -567, w: 500, h: 333, fit: false });
+      app.save([ids[0]]);
+      app.tabs.rename(app.tabs.group(ids), "Work");
+      app.render();
+    });
+    await browser.restart();
+    const r = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      const tab = await waitFor(() => gBrowser.tabs.find(t => t.label === "Alpha"), "tab restored");
+      app.render();
+      const card = app.model.cards.get(app.tabs.idOf(tab));
+      return { rect: [card.x, card.y, card.w, card.h].map(Math.round), group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length };
+    });
+    assert.deepEqual(r, { rect: [1234, -567, 500, 333], group: "Work", all: true });
+  });
+});
