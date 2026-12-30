@@ -106,7 +106,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Room around the page.** Pages open at 85%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which, and zoomed out they show the link you clicked.
 - **Note on a page.** Press `W` or **Note…** above a page to write why it is there.
-- **Closed by mistake?** A dashed outline stays behind for 5 seconds with a **Restore** button, then goes poof. Change or turn it off in Settings.
+- **Closed by mistake?** A dashed outline stays behind for 1 second with a **Restore** button, then goes poof. Change or turn it off in Settings.
 - **No pile-ups.** Drop or grow a page onto another and they slide apart.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
 - **Step through your pages.** `‹` and `›` on the toolbar go to the previous or next page. Click `2 / 7` between them for the full list.

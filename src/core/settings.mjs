@@ -20,7 +20,7 @@ export const SETTINGS = [
   { key: "toolbarSize", section: "Toolbar", label: "Size", fallback: "medium", options: [["small", "Small"], ["medium", "Medium"], ["large", "Large"]] },
   { key: "toolbarHidden", section: "Toolbar", label: "Buttons", fallback: "closeAll,help", parts: CHOICES },
   { key: "live", section: "Browser", label: "Live pages", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
-  { key: "ghost", section: "Browser", label: "Restore after closing", fallback: 5, count: { max: 86400, unit: "seconds, 0 = off" } },
+  { key: "ghost", section: "Browser", label: "Restore after closing", fallback: 1, count: { max: 86400, unit: "seconds, 0 = off" } },
   { key: "undoBar", section: "Browser", label: "Undo message", fallback: false, options: ON },
   { key: "updates", section: "Browser", label: "Auto update", fallback: true, options: ON },
   { key: "channel", section: "Browser", label: "Update channel", fallback: "stable", options: [["stable", "Stable"], ["nightly", "Nightly"]] },

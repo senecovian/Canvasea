@@ -1074,7 +1074,7 @@ describe("canvasfox on official Firefox", () => {
   it("leaves a restorable ghost that expires after a page is closed", { timeout: 60000 }, async () => {
     const r = await browser.run(async () => {
       Services.prefs.clearUserPref("canvasfox.ghost");
-      await waitFor(() => app.settings.ghost === 5, "five seconds by default");
+      await waitFor(() => app.settings.ghost === 1, "one second by default");
       app.commands.settings();
       await frames();
       const middle = el => el.getBoundingClientRect().x + el.getBoundingClientRect().width / 2;
