@@ -25,7 +25,7 @@
 > - **Kept apart.** By default it gets its own copy and profile, so the Firefox you use now is not touched.
 > - **Open source.** You can read every line.
 
-https://github.com/user-attachments/assets/eb84af39-79bb-4e9a-940e-7a329fc68726
+<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/5a3a8856-3f6b-45bf-9dfb-e2a4f7e1356c" />
 
 Every tab is a live page that stays where you put it. Zoom in and you are browsing. Zoom out and you see everything you have open, how you got there, and what you wrote about it.
 
