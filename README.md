@@ -4,6 +4,8 @@
 
 <p align="center"><b>Your Firefox tabs on an infinite canvas, with notes and drawings beside them.</b></p>
 
+<p align="center"><a href="https://github.com/senecovian/Canvasfox/releases/download/v1.0.1/CanvasfoxSetup.exe"><img src="docs/download.svg" width="232" alt="Download Canvasfox for Windows"></a><br><sub>Open source. <a href="#linux-and-macos-experimental">Linux and macOS</a></sub></p>
+
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#first-steps">First steps</a> ·
@@ -49,11 +51,12 @@ Canvasfox is not a fork or a new engine. It is a layer that runs on top of offic
 
 ### Windows
 
-1. Download **[CanvasfoxSetup.exe](https://github.com/senecovian/Canvasfox/raw/refs/heads/main/installer/CanvasfoxSetup.exe)** and open it.
-2. The file is unsigned, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
-3. Click **Install**, then **Open Canvasfox** when it is done.
+1. Download **[CanvasfoxSetup.exe](https://github.com/senecovian/Canvasfox/releases/download/v1.0.1/CanvasfoxSetup.exe)** and open it.
+2. Click **Install**, then **Open Canvasfox** when it is done.
 
-You need 64-bit Windows and an internet connection, but no admin rights. The same file also updates, reinstalls or removes Canvasfox later.
+Setup downloads Firefox from Mozilla and Canvasfox from this repository, and installs them for your user account only. Open it again later to update, reinstall or remove Canvasfox. It needs 64-bit Windows.
+
+**If Windows shows a warning:** the setup file is not code-signed, so Windows does not recognise its publisher. You can read [its source code](installer/setup/Setup.cs) and [the script it runs](installer/windows.ps1) first. To continue, choose **More info** > **Run anyway**.
 
 ### Linux and macOS (experimental)
 
