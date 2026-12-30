@@ -23,7 +23,7 @@ export function createCard(doc, id) {
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", icon, title, site, zoom, close);
+  const head = part("cv-head", icon, title, zoom, site, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });

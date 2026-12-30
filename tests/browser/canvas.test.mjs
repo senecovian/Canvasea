@@ -206,6 +206,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const z = () => Math.round(tab.linkedBrowser.fullZoom * 100);
       const button = step => app.cards.get(id).head.querySelector(`[data-zoom="${step}"]`);
+      const beside = button(0).parentElement.previousElementSibling.className;
       const auto = z();
       tab.linkedBrowser.loadURI(Services.io.newURI("data:text/html,<title>Next</title>next"), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
       await waitFor(() => tab.label === "Next", "navigated");
@@ -220,9 +221,9 @@ describe("canvasfox on official Firefox", () => {
       const bigger = [z(), button(0).textContent];
       button(0).click();
       await frames();
-      return { auto, navigated, full, bigger, reset: z(), others: Math.round(gBrowser.tabs[0].linkedBrowser.fullZoom * 100) };
+      return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(gBrowser.tabs[0].linkedBrowser.fullZoom * 100) };
     });
-    assert.deepEqual(r, { auto: 125, navigated: 125, full: 100, bigger: [143, "143%"], reset: 125, others: 125 });
+    assert.deepEqual(r, { beside: "cv-title", auto: 125, navigated: 125, full: 100, bigger: [143, "143%"], reset: 125, others: 125 });
   });
 
   it("closes every tab on the second click", async () => {
