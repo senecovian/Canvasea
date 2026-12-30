@@ -52,7 +52,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 There is no setup file. The installer script downloads the latest Canvasfox each time it runs.
 
-**1. Get the script:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
+**1. Get the script:** `git clone https://github.com/senecovian/Canvasfox`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
 
 **2. Run the script for your system** from that folder:
 

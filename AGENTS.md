@@ -2,7 +2,7 @@
 Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, agents write all code.
 
 ## Layout
-- Product name Canvasfox; repo still `senecovian/Canvasea`. Old name survives only in migration code.
+- Product and repo `senecovian/Canvasfox`. The old name Canvasea survives only in migration code.
 - `src/` the product, copied as is into Firefox. `core/` pure, `bridge/` Firefox APIs, `view/` DOM, `control/` behaviour, `input/` events.
 - `loader/` autoconfig files that load `src/`. `installer/` user-run install scripts (Windows, Linux, macOS).
 - `tools/` checks, Firefox test copy, screenshots. `tests/unit/` pure tests. `tests/browser/` tests in real Firefox.
@@ -24,5 +24,5 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
 - Shipping a change: bump `src/version.txt`, or installed copies never update.
-- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows, no releases: `installer/` and self update both read `main`.
+- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasfox) only when the director asks. No GitHub workflows, no releases: `installer/` and self update both read `main`.
 - Stop only Firefox processes you started (the copy under `.firefox/`). Never touch the director's own browser or profiles.

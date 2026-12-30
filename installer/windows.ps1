@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = 'senecovian/Canvasea'
+$repo = 'senecovian/Canvasfox'
 $dest = Join-Path $env:LOCALAPPDATA 'Canvasfox'
 $old = Join-Path $env:LOCALAPPDATA 'Canvasea'
 $temp = $null

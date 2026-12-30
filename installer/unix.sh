@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo=senecovian/Canvasea
+repo=senecovian/Canvasfox
 source_dir=${CANVASFOX_SOURCE:-}
 os=$(uname -s)
 data=${XDG_DATA_HOME:-$HOME/.local/share}

@@ -1,6 +1,6 @@
 import { newer } from "../core/version.mjs";
 
-const REPO = "senecovian/Canvasea";
+const REPO = "senecovian/Canvasfox";
 const SOURCE = {
   version: `https://raw.githubusercontent.com/${REPO}/main/src/version.txt`,
   archive: `https://codeload.github.com/${REPO}/zip/refs/heads/main`,
