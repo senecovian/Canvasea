@@ -2,6 +2,7 @@
 Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, agents write all code.
 
 ## Layout
+- Product name Canvafox; repo still `senecovian/Canvasea`. Old name survives only in migration code.
 - `src/` the product, copied as is into Firefox. `core/` pure, `bridge/` Firefox APIs, `view/` DOM, `control/` behaviour, `input/` events.
 - `loader/` autoconfig files that load `src/`. `installer/` user-run install scripts (Windows, Linux, macOS).
 - `tools/` checks, Firefox test copy, screenshots. `tests/unit/` pure tests. `tests/browser/` tests in real Firefox.
@@ -12,6 +13,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 |---|---|
 | `node tools/check.mjs` | static invariants + unit tests, seconds. Run after every edit |
 | `node --test tests/browser/canvas.test.mjs` | headless tests on a throwaway copy of the installed Firefox, under a minute |
+| `node --test tests/browser/update.test.mjs` | self update, same way |
 | `node tools/run.mjs` | visible throwaway Canvafox |
 | `node tools/shots.mjs` | README images `docs/*.png` (committed). Rerun after visual changes |
 

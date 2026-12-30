@@ -49,6 +49,30 @@ try {
     await app.camera.focus(app.tabs.idOf(window.cvTabs[0]), 0.8);
   });
   await shot("focus.png");
+  await browser.run(async () => {
+    const app = ChromeUtils.importESModule("chrome://canvafox/content/Canvafox.sys.mjs").Canvafox.get(window);
+    await app.notes.ready;
+    app.commands.newNote();
+    const id = app.notes.active;
+    app.notes.move(id, { w: 560, h: 420 });
+    app.notes.type(id, "Low tide is 06:12\nBring boots and the hand lens");
+    const draw = (name, ink, size, points) => {
+      app.notes.act("tool", name);
+      app.notes.act("ink", ink);
+      app.notes.act("size", size);
+      app.notes.begin(id, ...points[0], 0.5);
+      points.slice(1).forEach(p => app.notes.extend(...p, 0.5));
+      app.notes.end();
+    };
+    draw("marker", "#ffc53d", 4, [[16, 20], [170, 20]]);
+    draw("pen", "#0a84ff", 4, Array.from({ length: 60 }, (_, i) => [30 + i * 8, 250 + 28 * Math.sin(i / 6)]));
+    draw("pen", "#30a46c", 4, Array.from({ length: 60 }, (_, i) => [30 + i * 8, 300 + 22 * Math.sin(i / 7 + 1)]));
+    draw("ellipse", "#e5484d", 4, [[300, 190], [420, 275]]);
+    draw("arrow", "#e5484d", 4, [[470, 130], [400, 200]]);
+    app.notes.act("tool", "pen");
+    await app.notes.focus(id);
+  });
+  await shot("notes.png");
 } finally {
   await browser.close();
 }

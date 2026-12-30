@@ -1,7 +1,7 @@
 # ARCH
 
 ## Product
-Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases, no self-update.
+Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases; updates come from `main`.
 
 ## Boot
 `loader/autoconfig.js` -> `loader/canvafox.cfg`: registers the chrome manifest, applies `canvafox.js` as default prefs, on each window runs `Canvafox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvafox.disabled` -> tabs restored.

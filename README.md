@@ -27,11 +27,18 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
     <td align="center"><sub>Up close, with neighbouring pages in reach</sub></td>
     <td align="center"><sub>Zoomed out: a research trail and a named group</sub></td>
   </tr>
+  <tr>
+    <td colspan="2"><img src="docs/notes.png" alt="A note with text and a drawing, with the painting tools above it"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><sub>Notes you can type and paint on</sub></td>
+  </tr>
 </table>
 
 ## Features
 
-- **Looks like Firefox until you zoom out.** Your tab strip stays while you browse and steps aside on the canvas. Three short hints show you around the first time.
+- **No tab bar.** The canvas holds your tabs. Prefer a tab strip? Set **Tab bar** to Auto or Show.
+- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten inks, six papers, undo, and save as an image.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
 - **Text stays readable.** Each page zooms in to make up for the canvas zoom out, so at 80% it opens at 125%. The `−` and `+` above a page change just that page; click the number to reset.
@@ -43,9 +50,9 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Install
 
-There is no setup file. The scripts in [`installer`](installer) run from a copy of this repository.
+There is no setup file. The installer script downloads the latest Canvafox each time it runs.
 
-**1. Get the files:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
+**1. Get the script:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
 
 **2. Run the script for your system** from that folder:
 
@@ -71,6 +78,10 @@ To bring bookmarks and passwords into a separate copy, open the ☰ menu, then *
 
 If you added Canvafox to your own Firefox, open `about:config` in that profile, set `canvafox.disabled` to `true` and restart.
 
+### Coming from Canvasea
+
+Run the script and pick the separate copy. Your profile, bookmarks and canvas layout move over to Canvafox.
+
 ### Good to know
 
 - **Windows** is the tested platform. **Linux and macOS are experimental** and have not been tried yet.
@@ -89,6 +100,9 @@ If you added Canvafox to your own Firefox, open `about:config` in that profile, 
 | Fly to a page | double-click its title, or click it when zoomed far out |
 | Move / resize a page | drag its title / its bottom-right corner |
 | New tab | `Ctrl+T`, or double-click empty canvas |
+| New note | **Note** on the toolbar |
+| Undo / redo on a note | `Ctrl+Z` / `Ctrl+Y` |
+| Delete a note | the ✕ on it (twice if it has content) |
 | Close a page | the ✕ above it |
 | Close every tab | **Close all** on the toolbar, then click again to confirm (pinned tabs stay) |
 | Zoom one page | `−` / `+` above it |
@@ -104,6 +118,7 @@ If you added Canvafox to your own Firefox, open `about:config` in that profile, 
 | `F` | see everything |
 | `0` | page zoom / full size |
 | `N` | new tab |
+| `M` | new note |
 | `Delete` | close selected |
 | `Esc` | clear selection, or return to the current page |
 
@@ -111,18 +126,22 @@ If you added Canvafox to your own Firefox, open `about:config` in that profile, 
 
 Found on the toolbar at the bottom:
 
+- Tab bar: Hide (default), Auto (shows while browsing) or Show
 - Page zoom (70 to 100%)
 - Number of live pages
 - Scrolling empty canvas pans or zooms
 - Toolbar hiding
 - Link arrows
+- Auto update
 
 At full size the toolbar tucks into the bottom edge. Hover the grip to bring it back.
 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvafox does not update itself.** To update, get the newest files (`git pull`) and run the script again.
+- **Canvafox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings.
+- If you added Canvafox to a Firefox you cannot write to (such as in Program Files), it tells you to run the script again.
+- Updates are not signed. They run with full browser access, so you are trusting this GitHub account.
 - **If a Firefox update removes the canvas**, run the script again.
 - **If a Firefox update breaks something**, Canvafox is built to step aside and give you normal tabs with a notice.
 
@@ -145,8 +164,14 @@ node --test tests/browser/canvas.test.mjs
 ```
 
 ```powershell
+node --test tests/browser/update.test.mjs
+```
+
+```powershell
 node tools/run.mjs
 ```
+
+Set `CANVAFOX_SOURCE` to a checkout to install from it instead of downloading.
 
 ## Limitations
 
