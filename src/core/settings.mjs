@@ -12,6 +12,7 @@ export const SETTINGS = [
   { key: "minimap", section: "Canvas", label: "Map when zoomed out", fallback: true, options: ON },
   { key: "arrows", section: "Canvas", label: "Link arrows", fallback: true, options: ON },
   { key: "live", section: "Browser", label: "Live pages", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
+  { key: "undoBar", section: "Browser", label: "Undo message", fallback: false, options: ON },
   { key: "updates", section: "Browser", label: "Auto update", fallback: true, options: ON },
 ];
 

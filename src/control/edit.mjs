@@ -58,7 +58,7 @@ export function createEdit(app) {
       const reopen = pages.length ? closePages(pages) : null;
       model.selection.clear();
       app.render();
-      if (rest.length || reopen) {
+      if (app.settings.undoBar && (rest.length || reopen)) {
         const what = [...count(pages.length, "tab"), ...count(noteCount, "note"), ...count(rest.length - noteCount, "drawing")].join(", ");
         stage.toast.show(rest.length ? `Deleted ${what}` : `Closed ${what}`, "Undo", () => {
           if (rest.length) {

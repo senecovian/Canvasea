@@ -116,7 +116,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 
 - **Pages, notes and drawings work together.** Select, move, duplicate and delete them at once, with guides to line them up.
 - **Tidy** puts everything in order in one click.
-- **Undo** covers moves, notes and drawings, and brings back closed tabs.
+- **Undo** covers moves, notes and drawings. `Ctrl+Shift+T` brings back a closed tab.
 
 ## Controls
 
@@ -138,12 +138,13 @@ These are the ones worth knowing. Press `?` on the canvas for the full list, and
 
 ### Keyboard
 
-These two work anywhere, even while you use a page:
+These work anywhere, even while you use a page:
 
 | key | does |
 |---|---|
 | `Ctrl+Shift+Space` | see everything, and back |
 | `Ctrl+Shift+L` | find |
+| `Ctrl+Shift+T` | reopen the last closed tab |
 
 These work after you click empty canvas:
 
@@ -188,6 +189,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | Map when zoomed out | **On**, Off |
 | Link arrows | **On**, Off |
 | Live pages | 4, **10**, 20 |
+| Undo message (after closing or deleting) | On, **Off** |
 | Auto update | **On**, Off |
 
 **Live pages** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.

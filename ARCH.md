@@ -105,7 +105,7 @@ Linux and macOS: never run.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
 - Selection holds pages (int ids), notes and strokes (string ids). Everything that moves, creates or deletes notes, strokes or rects goes through `history`; a note's own ink has its own undo. Window refit clears history.
-- Deleting is one step with an Undo toast; tabs come back through SessionStore, which lists a closed tab a moment late, so Undo retries.
+- Deleting is one step. The Undo toast shows only with setting `undoBar` (off by default, director: it got in the way); `reopenTab` brings back the last closed tab. Tabs come back through SessionStore, which lists a closed tab a moment late, so Undo retries.
 - Notes: world rect like a card, drawn above pages in `.cv-notes`; strokes are vectors in paper px. `clear` paper = text on the canvas, removed when left empty. `image` = file name in profile folder `canvasfox-images/` (a blob URL in private windows); unused files go at the next start.
 - Boards: `canvasfox-notes.json` v2 `{boards}`; window value `canvasfox-board` picks one, the first window falls back to the latest. Private windows never write. Saves are debounced, serialized, with `.bak`; a damaged file is renamed, never overwritten. Notes of closed windows return through Find.
 - Strokes are cached per `points` array: replace a stroke to change it, never edit points in place after it is committed.

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -486,6 +486,23 @@ describe("canvasfox on official Firefox", () => {
       return { moved, undone, redone, untidied, closed, place: Math.round(again.x - x) };
     });
     assert.deepEqual(r, { moved: 300, undone: true, redone: 300, untidied: 300, closed: 1, place: 300 });
+  });
+
+  it("shows no undo message by default, and reopens a closed tab on request", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.clearUserPref("canvasfox.undoBar");
+      const id = app.tabs.idOf(await addPage("Quiet", "#eef"));
+      app.render();
+      app.commands.deleteItems([id]);
+      const hidden = app.stage.toast.el.hidden;
+      const closed = gBrowser.tabs.length;
+      await waitFor(() => SessionStore.getClosedTabDataForWindow(window).some(t => t.title === "Quiet"), "tab recorded");
+      app.commands.reopenTab();
+      await waitFor(() => gBrowser.tabs.some(t => t.label === "Quiet"), "tab reopened");
+      Services.prefs.setBoolPref("canvasfox.undoBar", true);
+      return { hidden, closed };
+    });
+    assert.deepEqual(r, { hidden: true, closed: 1 });
   });
 
   it("selects and moves pages, notes and drawings together", async () => {

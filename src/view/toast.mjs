@@ -1,6 +1,7 @@
 import { h, setText } from "./dom.mjs";
 
-const SHOW_MS = 8000;
+const SHOW_MS = 3000;
+const ACTION_MS = 6000;
 
 export function createToast(doc) {
   const win = doc.defaultView;
@@ -26,7 +27,7 @@ export function createToast(doc) {
     close,
     show(message, label, action) {
       win.clearTimeout(timer);
-      timer = win.setTimeout(close, SHOW_MS);
+      timer = win.setTimeout(close, action ? ACTION_MS : SHOW_MS);
       setText(text, message);
       setText(button, label ?? "");
       button.hidden = !action;

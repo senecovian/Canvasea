@@ -44,6 +44,7 @@ export function createCommands(app) {
     draw: () => app.paint.setDrawing(!app.paint.drawing),
     undo: () => history.undo(),
     redo: () => history.redo(),
+    reopenTab: () => tabs.reopen(tabs.closedIds().slice(0, 1)),
     closeAll() {
       const doomed = app.list.filter(i => !i.tab.pinned).map(i => i.id);
       if (!armed) {

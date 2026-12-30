@@ -60,6 +60,7 @@ export function createMenu(app) {
     null,
     ["Undo", () => commands.undo(), !app.history.canUndo],
     ["Redo", () => commands.redo(), !app.history.canRedo],
+    ["Reopen closed tab", () => commands.reopenTab(), !tabs.closedIds().length],
     ["Select everything", () => commands.selectAll()],
     ["Tidy", () => commands.tidy()],
     ["See everything", () => commands.overview()],
