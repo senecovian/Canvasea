@@ -131,6 +131,9 @@ export function attachPointer(app) {
 
   host.addEventListener("click", event => {
     const { target } = event;
+    if (!ours(target)) {
+      return;
+    }
     const cmd = target.closest("[data-cmd]")?.dataset.cmd;
     const zoom = target.closest("[data-zoom]")?.dataset.zoom;
     const card = target.closest("[data-id]");

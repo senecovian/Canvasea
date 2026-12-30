@@ -31,7 +31,7 @@ export function attachSync(app) {
   });
 
   const press = event => {
-    const tab = panels.tabFor(event.target);
+    const tab = panels.tabFor(panels.locate(event).target);
     if (tab) {
       pressing = true;
       app.select(tabs.idOf(tab));

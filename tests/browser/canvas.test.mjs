@@ -505,6 +505,47 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { hidden: true, closed: 1 });
   });
 
+  it("lets Firefox's own pages scroll, zoom at the pointer and take clicks", async () => {
+    const r = await browser.run(async () => {
+      const first = app.tabs.selectedId();
+      const tab = gBrowser.addTab("about:preferences", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      const doc = () => tab.linkedBrowser.contentDocument;
+      await waitFor(() => doc()?.readyState === "complete" && doc().documentURI.startsWith("about:preferences"), "settings page");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const scroller = await waitFor(() => [doc().scrollingElement, ...doc().querySelectorAll("*")].find(e => e.scrollHeight > e.clientHeight + 50 && /auto|scroll/.test(doc().defaultView.getComputedStyle(e).overflowY)), "scrollable area");
+      await frames();
+      const before = { ...app.model.camera };
+      wheel(tab.linkedBrowser, 200);
+      await waitFor(() => scroller.scrollTop > 0, "settings page scrolled").catch(() => null);
+      const scrolled = scroller.scrollTop > 0;
+      const still = app.model.camera.x === before.x && app.model.camera.y === before.y;
+      const box = gBrowser.tabbox.getBoundingClientRect();
+      const [px, py] = at(tab.linkedBrowser);
+      const world = c => [(px - box.x - c.x) / c.k, (py - box.y - c.y) / c.k];
+      const from = world(app.model.camera);
+      wheel(tab.linkedBrowser, 40, true);
+      await waitFor(() => app.model.camera.k < before.k, "zoomed out");
+      await frames();
+      const to = world(app.model.camera);
+      const anchored = Math.hypot(to[0] - from[0], to[1] - from[1]) < 8;
+      await app.camera.focus(id);
+      const view = { ...app.model.camera };
+      app.select(first);
+      await frames();
+      app.camera.set(view);
+      await frames();
+      const other = app.tabs.selectedId() === first;
+      click(tab.linkedBrowser);
+      await frames();
+      const picked = other && app.tabs.selectedId() === id;
+      gBrowser.removeTab(tab, { animate: false });
+      return { scrolled, still, anchored, picked };
+    });
+    assert.deepEqual(r, { scrolled: true, still: true, anchored: true, picked: true });
+  });
+
   it("selects and moves pages, notes and drawings together", async () => {
     const r = await browser.run(async () => {
       const page = app.tabs.selectedId();

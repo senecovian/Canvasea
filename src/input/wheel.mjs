@@ -36,7 +36,8 @@ export function attachWheel(app) {
   host.addEventListener(
     "wheel",
     event => {
-      const { target } = event;
+      const spot = app.panels.locate(event);
+      const { target } = spot;
       const zooming = event.ctrlKey || event.metaKey;
       const sideways = event.altKey && !zooming;
       if (!zooming && !sideways && (target.closest(".cv-panel") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight))) {
@@ -64,7 +65,7 @@ export function attachWheel(app) {
       release();
       const lines = event.deltaMode === win.WheelEvent.DOM_DELTA_LINE;
       if (zooming || (!sideways && !app.spaceHeld && app.settings.wheel === "zoom")) {
-        app.camera.zoom(Math.exp(-clamp(event.deltaY * (lines ? LINE.zoom : 1), -60, 60) * 0.004), stage.local(event));
+        app.camera.zoom(Math.exp(-clamp(event.deltaY * (lines ? LINE.zoom : 1), -60, 60) * 0.004), stage.local(spot));
         return;
       }
       const unit = lines ? LINE.pan : 1;
@@ -77,7 +78,8 @@ export function attachWheel(app) {
   host.addEventListener(
     "mousemove",
     event => {
-      if (held && Math.hypot(event.clientX - held.x, event.clientY - held.y) > MOVED_PX) {
+      const spot = held && app.panels.locate(event);
+      if (held && Math.hypot(spot.clientX - held.x, spot.clientY - held.y) > MOVED_PX) {
         release();
       }
     },

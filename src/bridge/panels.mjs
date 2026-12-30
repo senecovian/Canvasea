@@ -6,7 +6,21 @@ export function createPanels(win) {
   const pdf = browser => browser.contentPrincipal?.originNoSuffix === "resource://pdf.js";
   const panelOf = tab => (tab.linkedPanel ? doc.getElementById(tab.linkedPanel) : null);
 
+  const locate = ({ target, clientX: x, clientY: y }) => {
+    while ((target.ownerDocument ?? target) !== doc) {
+      const view = (target.ownerDocument ?? target).defaultView;
+      const frame = view.browsingContext.embedderElement;
+      const box = frame.getBoundingClientRect();
+      const scale = box.width / view.innerWidth;
+      x = box.x + x * scale;
+      y = box.y + y * scale;
+      target = frame;
+    }
+    return { target, clientX: x, clientY: y };
+  };
+
   return {
+    locate,
     reset: tab => applied.delete(tab.linkedBrowser),
     show(tab, box, size, k, z, zoom) {
       const panel = panelOf(tab);
