@@ -820,10 +820,21 @@ describe("canvasfox on official Firefox", () => {
     const r = await browser.run(async () => {
       Services.prefs.clearUserPref("canvasfox.ghost");
       await waitFor(() => app.settings.ghost === 5, "five seconds by default");
+      app.commands.settings();
+      await frames();
+      const middle = el => el.getBoundingClientRect().x + el.getBoundingClientRect().width / 2;
+      const off = Math.abs(middle(app.stage.panel.el) - middle(app.stage.hud.el.querySelector('[data-cmd="settings"]')));
+      const edge = app.stage.host.getBoundingClientRect().right - app.stage.panel.el.getBoundingClientRect().right;
+      if (off > 1.5 && Math.abs(edge - 10) > 1.5) {
+        throw new Error(`settings not on its button: ${off} ${edge}`);
+      }
+      app.commands.settings();
       const field = app.stage.panel.el.querySelector('[data-num="ghost"]');
       field.value = "42";
       field.dispatchEvent(new Event("input", { bubbles: true }));
       await waitFor(() => app.settings.ghost === 42, "any number of seconds");
+      app.stage.panel.el.querySelector('button[data-num="ghost"][data-by="1"]').click();
+      await waitFor(() => app.settings.ghost === 43, "one more");
       Services.prefs.setIntPref("canvasfox.ghost", 8);
       const hub = await addPage("Root", "#fee");
       const leaf = await addPage("Leaf", "#efe", hub);

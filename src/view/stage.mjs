@@ -10,6 +10,7 @@ import { createSheet } from "./sheet.mjs";
 import { createToast } from "./toast.mjs";
 
 const SHEET = "chrome://canvasfox/content/css/index.css";
+const EDGE = 10;
 
 export function createStage(doc, host) {
   const layer = name => h(doc, "div", { class: `cv-${name}` });
@@ -41,6 +42,17 @@ export function createStage(doc, host) {
   let theme = "auto";
   const shade = () => host.toggleAttribute("cv-dark", theme === "dark" || (theme === "auto" && system.matches));
   system.addEventListener("change", shade);
+  const anchor = () => {
+    if (popup !== "settings") {
+      return;
+    }
+    const box = host.getBoundingClientRect();
+    const button = hud.el.querySelector('[data-cmd="settings"]').getBoundingClientRect();
+    const width = panel.el.offsetWidth;
+    const left = button.x + button.width / 2 - box.x - width / 2;
+    panel.el.style.left = `${Math.round(Math.max(EDGE, Math.min(left, box.width - width - EDGE)))}px`;
+  };
+  doc.defaultView.addEventListener("resize", anchor);
 
   return {
     host,
@@ -69,6 +81,7 @@ export function createStage(doc, host) {
         el.hidden = key !== popup;
       }
       host.classList.toggle("cv-open", !!popup);
+      anchor();
       return popup === name;
     },
     size() {

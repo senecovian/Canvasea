@@ -22,6 +22,11 @@
   }
 }
 
+.cv-panel.cv-settings {
+  right: auto;
+  margin: 0;
+}
+
 .cv-panel section {
   display: grid;
   gap: 8px;
@@ -109,16 +114,43 @@
   gap: 8px;
   color: var(--cv-dim);
   font-weight: 400;
+}
+
+.cv-stepper {
+  color: var(--cv-text);
+
+  button {
+    min-width: 32px;
+    padding: 0;
+    background: center / 12px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+
+    &:hover {
+      background-color: var(--cv-raised);
+    }
+
+    &[data-by="-1"] {
+      background-image: url("chrome://global/skin/icons/minus.svg");
+    }
+
+    &[data-by="1"] {
+      background-image: url("chrome://global/skin/icons/plus.svg");
+    }
+  }
 
   input {
-    width: 72px;
-    height: 28px;
-    padding: 0 8px;
+    appearance: textfield;
+    width: 52px;
+    height: 26px;
+    padding: 0;
     border: 0;
     border-radius: 8px;
-    background: var(--cv-line);
-    color: var(--cv-text);
+    background: transparent;
+    color: inherit;
     font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
     user-select: text;
 
     &:focus-visible {

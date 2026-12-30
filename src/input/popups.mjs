@@ -27,7 +27,10 @@ export function attachPopups(app) {
 
   panel.el.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (button?.dataset.set) {
+    if (button?.dataset.num) {
+      const key = button.dataset.num;
+      saveSetting(key, valid(key, Math.max(0, app.settings[key] + Number(button.dataset.by))));
+    } else if (button?.dataset.set) {
       saveSetting(button.dataset.set, JSON.parse(button.dataset.value));
     } else if (button?.dataset.link) {
       links[button.dataset.link]();

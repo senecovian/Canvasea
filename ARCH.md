@@ -55,7 +55,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
 | `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
-| `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel, hint box |
+| `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (opened above its button by `stage.show`), hint box |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `view/dom.mjs` | `h`, `place`, `setText` |
 | `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize |

@@ -16,8 +16,12 @@ export function createSettingsPanel(doc) {
     }
     return button;
   };
-  const field = ({ key, label, count: { max, unit } }) =>
-    h(doc, "div", { class: "cv-row" }, h(doc, "span", {}, label), h(doc, "label", { class: "cv-count" }, h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label }), unit));
+  const nudge = (key, by, text) => h(doc, "button", { "data-num": key, "data-by": by, title: text, "aria-label": text });
+  const field = ({ key, label, count: { max, unit } }) => {
+    const input = h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label });
+    const stepper = h(doc, "div", { class: "cv-seg cv-stepper" }, nudge(key, -1, "Less"), input, nudge(key, 1, "More"));
+    return h(doc, "div", { class: "cv-row" }, h(doc, "span", {}, label), h(doc, "div", { class: "cv-count" }, unit, stepper));
+  };
   const row = setting => (setting.count ? field(setting) : choices(setting));
   const choices = ({ key, label, options, swatch }) =>
     h(
@@ -35,7 +39,7 @@ export function createSettingsPanel(doc) {
   return {
     el,
     update(settings) {
-      for (const input of el.querySelectorAll("[data-num]")) {
+      for (const input of el.querySelectorAll("input[data-num]")) {
         if (input !== doc.activeElement) {
           input.value = settings[input.dataset.num];
         }
