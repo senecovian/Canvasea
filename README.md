@@ -34,6 +34,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 - **Looks like Firefox until you zoom out.** Your tab strip stays while you browse and steps aside on the canvas. Three short hints show you around the first time.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
+- **Text stays readable.** Each page zooms in to make up for the canvas zoom out, so at 80% it opens at 125%. The `−` and `+` above a page change just that page; click the number to reset.
 - **Links leave a trail.** Open a link in a new tab and it lands beside its parent, joined by an arrow.
 - **Groups you can see.** Firefox's own tab groups, drawn as frames you can name, colour and drag.
 - **Your layout comes back** with your tabs after a restart.
@@ -89,6 +90,8 @@ If you added Canvasea to your own Firefox, open `about:config` in that profile, 
 | Move / resize a page | drag its title / its bottom-right corner |
 | New tab | `Ctrl+T`, or double-click empty canvas |
 | Close a page | the ✕ above it |
+| Close every tab | **Close all** on the toolbar, then click again to confirm (pinned tabs stay) |
+| Zoom one page | `−` / `+` above it |
 | Select several | `Shift`+drag a box, or `Shift`+click titles |
 | Rename / recolour a group | double-click its name / click its dot |
 
@@ -129,19 +132,26 @@ If you installed with an earlier `CanvaseaSetup` file, run the script and pick t
 
 Firefox's startup configuration feature loads about 2,000 lines of plain JavaScript and CSS, with no dependencies and no bundler. Every line was written by AI agents under human direction. Start with [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
 
-To develop and run the browser tests you need Node.js, Git and [MozillaBuild](https://wiki.mozilla.org/MozillaBuild) in `C:\mozilla-build`. No C++ is compiled.
+You need Node.js, Git and an installed Firefox. There is nothing to build.
 
 ```powershell
-node tools/cv.mjs setup
+node tools/check.mjs
+```
+
+The browser tests run on a throwaway copy of that Firefox, with a temporary profile:
+
+```powershell
+node --test tests/browser/canvas.test.mjs
 ```
 
 ```powershell
-node tools/cv.mjs test
+node tools/run.mjs
 ```
 
 ## Limitations
 
 - Only tested on Windows.
+- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvasea to your own Firefox.
 - Very large sets of pages can stutter.
 - Canvasea relies on Firefox internals, so a new Firefox version can need a Canvasea update.
 

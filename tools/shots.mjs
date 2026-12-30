@@ -6,7 +6,7 @@ const urls = readdirSync(pages)
   .sort()
   .map(name => `data:text/html;charset=utf-8,${encodeURIComponent(readFileSync(new URL(name, pages), "utf8"))}`);
 
-const browser = await launch(prepare(), { prefs: { canvasea_hint: 3, "ui.systemUsesDarkTheme": 0 } });
+const browser = await launch(prepare(), { prefs: { canvasea_hint: 3, "canvasea.zoom": 100, "ui.systemUsesDarkTheme": 0 } });
 
 const shot = async name => {
   await new Promise(r => setTimeout(r, 2500));
@@ -46,7 +46,7 @@ try {
   await shot("overview.png");
   await browser.run(async () => {
     const app = ChromeUtils.importESModule("chrome://canvasea/content/Canvasea.sys.mjs").Canvasea.get(window);
-    await app.camera.focus(app.tabs.idOf(window.cvTabs[0]));
+    await app.camera.focus(app.tabs.idOf(window.cvTabs[0]), 0.8);
   });
   await shot("focus.png");
 } finally {

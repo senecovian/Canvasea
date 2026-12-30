@@ -80,6 +80,7 @@ Linux and macOS: never run.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas
+- Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvasea.zoom` 100. A real window paints correctly.
 - Chrome scripts need `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` (set by `tools/browser.mjs`).
 - Content is reached only through the chrome side: test pages report `scrollY` in `document.title`.
 - A card with `fit` is resized with the window; set `fit: false` when a test sets its size.
