@@ -73,9 +73,17 @@ function Find-Firefox {
   $found | Where-Object { $_ -ne $app -and (Test-Firefox $_) } | Select-Object -First 1
 }
 
+function Get-Running {
+  Get-Process firefox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app\*" }
+}
+
 function Assert-Closed {
-  if (Get-Process firefox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app\*" }) {
-    throw 'Close Canvasea and run this again.'
+  while (Get-Running) {
+    Write-Host 'Canvasea is still running.' -ForegroundColor Yellow
+    if ((Read-Host 'Close it and press Enter, or type k to end it') -eq 'k') {
+      Get-Running | Stop-Process -Force -ErrorAction SilentlyContinue
+      Start-Sleep -Seconds 1
+    }
   }
 }
 
@@ -169,6 +177,11 @@ function Remove-All {
     $profiles | Remove-Item -Recurse -Force
   }
   Write-Host 'Canvasea removed.'
+}
+
+trap {
+  Write-Host $_.Exception.Message -ForegroundColor Red
+  exit 1
 }
 
 if ($Elevated) {

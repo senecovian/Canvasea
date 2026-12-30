@@ -72,7 +72,14 @@ find_firefox() {
 }
 
 assert_closed() {
-  if pgrep -f "$copy/" >/dev/null 2>&1; then fail 'Close Canvasea and run this again.'; fi
+  while pgrep -f "$copy/" >/dev/null 2>&1; do
+    printf 'Canvasea is still running. Close it and press Enter, or type k to end it: '
+    read -r reply || fail 'Close Canvasea and run this again.'
+    if [ "$reply" = k ]; then
+      pkill -f "$copy/" || true
+      sleep 1
+    fi
+  done
 }
 
 checksum() {
