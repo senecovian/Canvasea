@@ -1,11 +1,11 @@
-import { createApp } from "chrome://canvafox/content/app.mjs";
-import { hookTabbrowser } from "chrome://canvafox/content/bridge/hook.mjs";
-import { restored } from "chrome://canvafox/content/bridge/persist.mjs";
-import { loadSettings } from "chrome://canvafox/content/bridge/settings.mjs";
-import { update } from "chrome://canvafox/content/bridge/update.mjs";
+import { createApp } from "chrome://canvasfox/content/app.mjs";
+import { hookTabbrowser } from "chrome://canvasfox/content/bridge/hook.mjs";
+import { restored } from "chrome://canvasfox/content/bridge/persist.mjs";
+import { loadSettings } from "chrome://canvasfox/content/bridge/settings.mjs";
+import { update } from "chrome://canvasfox/content/bridge/update.mjs";
 
 const apps = new WeakMap();
-const BUTTON = "canvafox-button";
+const BUTTON = "canvasfox-button";
 let widget = false;
 
 function createButton({ CustomizableUI }) {
@@ -19,11 +19,11 @@ function createButton({ CustomizableUI }) {
     tooltiptext: "Canvas overview (Ctrl+Shift+Space)",
     defaultArea: CustomizableUI.AREA_NAVBAR,
     onCommand: event => apps.get(event.target.ownerGlobal)?.camera.toggle(),
-    onCreated: node => (node.style.listStyleImage = 'url("chrome://canvafox/content/icon.svg")'),
+    onCreated: node => (node.style.listStyleImage = 'url("chrome://canvasfox/content/icon.svg")'),
   });
 }
 
-export const Canvafox = {
+export const Canvasfox = {
   get: win => apps.get(win),
   async init(win) {
     const root = win.document.documentElement;

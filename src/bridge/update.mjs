@@ -11,7 +11,7 @@ let checked = false;
 const get = async url => {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok && response.status !== 0) {
-    throw new Error(`Canvafox update: ${response.status} ${url}`);
+    throw new Error(`Canvasfox update: ${response.status} ${url}`);
   }
   return response;
 };
@@ -20,12 +20,12 @@ async function extract(zip, app, staging) {
   const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
   reader.open(new FileUtils.File(zip));
   try {
-    const loader = { "loader/canvafox.cfg": ["canvafox.cfg"], "loader/autoconfig.js": ["defaults", "pref", "canvafox-autoconfig.js"] };
+    const loader = { "loader/canvasfox.cfg": ["canvasfox.cfg"], "loader/autoconfig.js": ["defaults", "pref", "canvasfox-autoconfig.js"] };
     const files = [...reader.findEntries("*")].filter(e => !e.endsWith("/")).map(e => [e, e.slice(e.indexOf("/") + 1)]);
     const code = files.filter(([, path]) => path.startsWith("src/"));
     const boot = files.filter(([, path]) => loader[path]);
     if (!code.length || boot.length !== 2) {
-      throw new Error("Canvafox update: unexpected archive");
+      throw new Error("Canvasfox update: unexpected archive");
     }
     const write = async (entry, ...names) => {
       const target = PathUtils.join(...names);
@@ -35,7 +35,7 @@ async function extract(zip, app, staging) {
     for (const [entry, path] of code) {
       await write(entry, staging, ...path.split("/").slice(1));
     }
-    await IOUtils.writeUTF8(PathUtils.join(staging, "chrome.manifest"), "content canvafox ./\n");
+    await IOUtils.writeUTF8(PathUtils.join(staging, "chrome.manifest"), "content canvasfox ./\n");
     for (const [entry, path] of boot) {
       await write(entry, app, ...loader[path]);
     }
@@ -49,15 +49,15 @@ export async function installUpdate(current, app, source = SOURCE) {
   if (!newer(version, current)) {
     return null;
   }
-  const staging = PathUtils.join(app, "canvafox.download");
-  const ready = PathUtils.join(app, "canvafox.new");
+  const staging = PathUtils.join(app, "canvasfox.download");
+  const ready = PathUtils.join(app, "canvasfox.new");
   try {
     await IOUtils.remove(staging, { recursive: true, ignoreAbsent: true });
     await IOUtils.makeDirectory(staging);
   } catch {
     return { version, blocked: true };
   }
-  const zip = PathUtils.join(PathUtils.tempDir, "canvafox-update.zip");
+  const zip = PathUtils.join(PathUtils.tempDir, "canvasfox-update.zip");
   await IOUtils.write(zip, new Uint8Array(await (await get(source.archive)).arrayBuffer()));
   try {
     await extract(zip, app, staging);
@@ -76,12 +76,12 @@ export async function update(win) {
     return;
   }
   checked = true;
-  const current = await (await get("chrome://canvafox/content/version.txt")).text();
+  const current = await (await get("chrome://canvasfox/content/version.txt")).text();
   const result = await installUpdate(current, Services.dirsvc.get("GreD", Ci.nsIFile).path);
   if (result) {
     const label = result.blocked
-      ? `Canvafox ${result.version} is out. Run the installer again to get it.`
-      : `Canvafox ${result.version} is ready. Restart to use it.`;
-    win.gNotificationBox?.appendNotification("canvafox-update", { label, priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM });
+      ? `Canvasfox ${result.version} is out. Run the installer again to get it.`
+      : `Canvasfox ${result.version} is ready. Restart to use it.`;
+    win.gNotificationBox?.appendNotification("canvasfox-update", { label, priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM });
   }
 }

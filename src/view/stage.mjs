@@ -4,21 +4,21 @@ import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 
-const SHEET = "chrome://canvafox/content/css/index.css";
+const SHEET = "chrome://canvasfox/content/css/index.css";
 
 export function createStage(doc, host) {
   const groups = h(doc, "div", { class: "cv-groups" });
   const frames = h(doc, "div", { class: "cv-frames" });
   const links = createLinks(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
-  const under = h(doc, "div", { id: "canvafox", tabindex: "0" }, groups, links.el, frames, marquee);
+  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, links.el, frames, marquee);
   const cards = h(doc, "div", { class: "cv-cards" });
   const notes = h(doc, "div", { class: "cv-notes" });
   const hud = createHud(doc);
   const panel = createSettingsPanel(doc);
-  const over = h(doc, "div", { id: "canvafox-top" }, cards, notes, panel.el, hud.el);
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, notes, panel.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
-  doc.documentElement.setAttribute("canvafox", "");
+  doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
   host.append(over);
 

@@ -6,7 +6,7 @@ const urls = readdirSync(pages)
   .sort()
   .map(name => `data:text/html;charset=utf-8,${encodeURIComponent(readFileSync(new URL(name, pages), "utf8"))}`);
 
-const browser = await launch(prepare(), { prefs: { canvafox_hint: 3, "canvafox.updates": false, "canvafox.zoom": 100, "ui.systemUsesDarkTheme": 0 } });
+const browser = await launch(prepare(), { prefs: { canvasfox_hint: 3, "canvasfox.updates": false, "canvasfox.zoom": 100, "ui.systemUsesDarkTheme": 0 } });
 
 const shot = async name => {
   await new Promise(r => setTimeout(r, 2500));
@@ -26,7 +26,7 @@ try {
     const stars = add(urls[3], guide);
     window.cvTabs = [guide, tides, map, stars, add(urls[4]), add(urls[5])];
     await new Promise(r => setTimeout(r, 3000));
-    const app = ChromeUtils.importESModule("chrome://canvafox/content/Canvafox.sys.mjs").Canvafox.get(window);
+    const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
     app.render();
     const ids = window.cvTabs.map(t => app.tabs.idOf(t));
     const { w, h } = app.model.cards.get(ids[0]);
@@ -45,12 +45,12 @@ try {
   }, urls);
   await shot("overview.png");
   await browser.run(async () => {
-    const app = ChromeUtils.importESModule("chrome://canvafox/content/Canvafox.sys.mjs").Canvafox.get(window);
+    const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
     await app.camera.focus(app.tabs.idOf(window.cvTabs[0]), 0.8);
   });
   await shot("focus.png");
   await browser.run(async () => {
-    const app = ChromeUtils.importESModule("chrome://canvafox/content/Canvafox.sys.mjs").Canvafox.get(window);
+    const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
     await app.notes.ready;
     app.commands.newNote();
     const id = app.notes.active;

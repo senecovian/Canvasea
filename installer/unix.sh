@@ -2,27 +2,27 @@
 set -eu
 
 repo=senecovian/Canvasea
-source_dir=${CANVAFOX_SOURCE:-}
+source_dir=${CANVASFOX_SOURCE:-}
 os=$(uname -s)
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 SUDO=
 
 case $os in
   Darwin)
-    dest="$HOME/Library/Application Support/Canvafox"
+    dest="$HOME/Library/Application Support/Canvasfox"
     old="$HOME/Library/Application Support/Canvasea"
     old_launcher="$HOME/Applications/Canvasea.app"
     copy="$dest/Firefox.app"
     home="$copy/Contents/Resources"
-    launcher="$HOME/Applications/Canvafox.app"
+    launcher="$HOME/Applications/Canvasfox.app"
     ;;
   Linux)
-    dest="$data/canvafox"
+    dest="$data/canvasfox"
     old="$data/canvasea"
     old_launcher="$data/applications/canvasea.desktop"
     copy="$dest/firefox"
     home="$copy"
-    launcher="$data/applications/canvafox.desktop"
+    launcher="$data/applications/canvasfox.desktop"
     ;;
   *) echo "Unsupported system: $os" >&2; exit 1 ;;
 esac
@@ -49,10 +49,10 @@ choose() {
 
 use_sudo() { if [ -w "$1" ]; then SUDO=; else SUDO=sudo; fi; }
 
-clear_canvafox() {
+clear_canvasfox() {
   [ -f "$1/omni.ja" ] || return 0
   use_sudo "$1"
-  $SUDO rm -rf "$1/canvafox" "$1/canvafox.new" "$1/canvafox.download" "$1/canvafox.cfg" "$1/defaults/pref/canvafox-autoconfig.js" "$1/browser/.purgecaches" \
+  $SUDO rm -rf "$1/canvasfox" "$1/canvasfox.new" "$1/canvasfox.download" "$1/canvasfox.cfg" "$1/defaults/pref/canvasfox-autoconfig.js" "$1/browser/.purgecaches" \
     "$1/canvasea" "$1/canvasea.new" "$1/canvasea.cfg" "$1/defaults/pref/canvasea-autoconfig.js"
 }
 
@@ -62,31 +62,31 @@ fetch_source() {
   command -v unzip >/dev/null 2>&1 || fail 'Please install unzip first.'
   fetched=$(mktemp -d)
   trap 'rm -rf "$fetched"' EXIT
-  zip=${CANVAFOX_ARCHIVE:-}
+  zip=${CANVASFOX_ARCHIVE:-}
   if [ -z "$zip" ]; then
-    echo 'Downloading the latest Canvafox...'
-    zip="$fetched/canvafox.zip"
+    echo 'Downloading the latest Canvasfox...'
+    zip="$fetched/canvasfox.zip"
     curl -fsSL -o "$zip" "https://codeload.github.com/$repo/zip/refs/heads/main"
   fi
   unzip -q "$zip" -d "$fetched/out"
   for dir in "$fetched"/out/*/; do source_dir=${dir%/}; done
-  [ -f "$source_dir/loader/canvafox.cfg" ] || fail 'The download does not contain Canvafox.'
+  [ -f "$source_dir/loader/canvasfox.cfg" ] || fail 'The download does not contain Canvasfox.'
 }
 
-add_canvafox() {
+add_canvasfox() {
   fetch_source
   stage=$(mktemp -d)
   mkdir -p "$stage/defaults/pref"
-  cp -R "$source_dir/src" "$stage/canvafox"
-  printf 'content canvafox ./\n' > "$stage/canvafox/chrome.manifest"
-  cp "$source_dir/loader/canvafox.cfg" "$stage/canvafox.cfg"
-  cp "$source_dir/loader/autoconfig.js" "$stage/defaults/pref/canvafox-autoconfig.js"
-  clear_canvafox "$1"
+  cp -R "$source_dir/src" "$stage/canvasfox"
+  printf 'content canvasfox ./\n' > "$stage/canvasfox/chrome.manifest"
+  cp "$source_dir/loader/canvasfox.cfg" "$stage/canvasfox.cfg"
+  cp "$source_dir/loader/autoconfig.js" "$stage/defaults/pref/canvasfox-autoconfig.js"
+  clear_canvasfox "$1"
   use_sudo "$1"
-  $SUDO cp -R "$stage/canvafox" "$stage/canvafox.cfg" "$1/"
+  $SUDO cp -R "$stage/canvasfox" "$stage/canvasfox.cfg" "$1/"
   $SUDO mkdir -p "$1/defaults/pref"
-  $SUDO cp "$stage/defaults/pref/canvafox-autoconfig.js" "$1/defaults/pref/"
-  $SUDO chmod -R a+rX "$1/canvafox" "$1/canvafox.cfg" "$1/defaults/pref/canvafox-autoconfig.js"
+  $SUDO cp "$stage/defaults/pref/canvasfox-autoconfig.js" "$1/defaults/pref/"
+  $SUDO chmod -R a+rX "$1/canvasfox" "$1/canvasfox.cfg" "$1/defaults/pref/canvasfox-autoconfig.js"
   $SUDO touch "$1/browser/.purgecaches"
   rm -rf "$stage"
 }
@@ -108,7 +108,7 @@ find_firefox() {
 
 assert_closed() {
   while pgrep -f "$copy/" >/dev/null 2>&1 || pgrep -f "$old/firefox" >/dev/null 2>&1; do
-    choose 'Canvafox is still running.' 'I closed it, continue' 'Close it for me'
+    choose 'Canvasfox is still running.' 'I closed it, continue' 'Close it for me'
     if [ "$reply" = 2 ]; then
       pkill -f "$copy/" || true
       pkill -f "$old/firefox" || true
@@ -180,41 +180,42 @@ write_launcher() {
   if [ "$channel" = esr ]; then profile="$dest/Profile-esr"; fi
   if [ "$os" = Darwin ]; then
     mkdir -p "$launcher/Contents/MacOS"
-    printf '#!/bin/sh\nexec open -n "%s" --args --profile "%s"\n' "$copy" "$profile" > "$launcher/Contents/MacOS/canvafox"
-    chmod +x "$launcher/Contents/MacOS/canvafox"
+    printf '#!/bin/sh\nexec open -n "%s" --args --profile "%s"\n' "$copy" "$profile" > "$launcher/Contents/MacOS/canvasfox"
+    chmod +x "$launcher/Contents/MacOS/canvasfox"
     cat > "$launcher/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>canvafox</string>
-<key>CFBundleIdentifier</key><string>io.github.senecovian.canvafox</string>
-<key>CFBundleName</key><string>Canvafox</string>
+<key>CFBundleExecutable</key><string>canvasfox</string>
+<key>CFBundleIdentifier</key><string>io.github.senecovian.canvasfox</string>
+<key>CFBundleName</key><string>Canvasfox</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-    echo "Done. Open Canvafox from $launcher."
+    echo "Done. Open Canvasfox from $launcher."
   else
     mkdir -p "$(dirname "$launcher")"
     cp "$source_dir/src/icon.svg" "$dest/icon.svg"
     cat > "$launcher" <<ENTRY
 [Desktop Entry]
 Type=Application
-Name=Canvafox
-Exec="$copy/firefox" --profile "$profile" --class Canvafox %u
+Name=Canvasfox
+Exec="$copy/firefox" --profile "$profile" --class Canvasfox %u
 Icon=$dest/icon.svg
-StartupWMClass=Canvafox
+StartupWMClass=Canvasfox
 Categories=Network;WebBrowser;
 ENTRY
-    echo "Done. Open Canvafox from your app menu, or run: \"$copy/firefox\" --profile \"$profile\""
+    echo "Done. Open Canvasfox from your app menu, or run: \"$copy/firefox\" --profile \"$profile\""
   fi
 }
 
 install_copy() {
   assert_closed
+  fetch_source
   move_old_install
   if [ ! -f "$home/omni.ja" ] || [ "$(cat "$dest/channel" 2>/dev/null || true)" != "$channel" ]; then download; fi
-  add_canvafox "$home"
+  add_canvasfox "$home"
   write_launcher
 }
 
@@ -227,34 +228,34 @@ add_to_existing() {
   if [ -f "$dir/Contents/Resources/omni.ja" ]; then dir="$dir/Contents/Resources"; fi
   [ -f "$dir/omni.ja" ] || fail "No Firefox in $dir. Snap and Flatpak versions cannot be changed; use the separate copy."
   case $dir in /snap/* | /var/lib/flatpak/*) fail 'Snap and Flatpak versions cannot be changed; use the separate copy.' ;; esac
-  if grep -ls 'general\.config\.filename' "$dir"/defaults/pref/*.js 2>/dev/null | grep -Eqv '(canvafox|canvasea)-autoconfig\.js$'; then
+  if grep -ls 'general\.config\.filename' "$dir"/defaults/pref/*.js 2>/dev/null | grep -Eqv '(canvasfox|canvasea)-autoconfig\.js$'; then
     fail 'That Firefox already loads another startup configuration. Use the separate copy.'
   fi
-  add_canvafox "$dir"
+  add_canvasfox "$dir"
   mkdir -p "$dest"
   grep -qxF "$dir" "$dest/applied.txt" 2>/dev/null || printf '%s\n' "$dir" >> "$dest/applied.txt"
-  echo "Done. Restart Firefox. Canvafox was added to $dir."
+  echo "Done. Restart Firefox. Canvasfox was added to $dir."
 }
 
 remove_all() {
   assert_closed
   move_old_install
-  { cat "$dest/applied.txt" 2>/dev/null || true; printf '%s\n' "$firefox_dir"; find_firefox; echo; } | sort -u > "${TMPDIR:-/tmp}/canvafox-targets.$$"
+  { cat "$dest/applied.txt" 2>/dev/null || true; printf '%s\n' "$firefox_dir"; find_firefox; echo; } | sort -u > "${TMPDIR:-/tmp}/canvasfox-targets.$$"
   while IFS= read -r dir <&3; do
-    if [ -n "$dir" ] && { [ -f "$dir/canvafox.cfg" ] || [ -f "$dir/canvasea.cfg" ]; }; then
-      clear_canvafox "$dir"
+    if [ -n "$dir" ] && { [ -f "$dir/canvasfox.cfg" ] || [ -f "$dir/canvasea.cfg" ]; }; then
+      clear_canvasfox "$dir"
       echo "Removed from $dir. Restart Firefox."
     fi
-  done 3< "${TMPDIR:-/tmp}/canvafox-targets.$$"
-  rm -f "${TMPDIR:-/tmp}/canvafox-targets.$$"
+  done 3< "${TMPDIR:-/tmp}/canvasfox-targets.$$"
+  rm -f "${TMPDIR:-/tmp}/canvasfox-targets.$$"
   assert_closed
   rm -rf "$copy" "$launcher" "$dest/channel" "$dest/applied.txt" "$dest/icon.svg"
   if [ -d "$dest/Profile" ] || [ -d "$dest/Profile-esr" ]; then
-    choose 'Your Canvafox bookmarks, history and passwords:' 'Keep them' 'Delete them'
+    choose 'Your Canvasfox bookmarks, history and passwords:' 'Keep them' 'Delete them'
     if [ "$reply" = 2 ]; then rm -rf "$dest/Profile" "$dest/Profile-esr"; fi
   fi
   rmdir "$dest" 2>/dev/null || true
-  echo 'Canvafox removed.'
+  echo 'Canvasfox removed.'
 }
 
 mode=${1:-}
@@ -264,7 +265,7 @@ case $mode in
   new) channel=${2:-} ;;
   existing | remove) firefox_dir=${2:-} ;;
   '')
-    choose 'Canvafox' 'Install a separate copy of Firefox with Canvafox (recommended)' 'Add Canvafox to the Firefox you already have' 'Remove Canvafox'
+    choose 'Canvasfox' 'Install a separate copy of Firefox with Canvasfox (recommended)' 'Add Canvasfox to the Firefox you already have' 'Remove Canvasfox'
     case $reply in
       1) mode=new ;;
       2)

@@ -1,4 +1,4 @@
-const MARK = "canvafox_tabbar";
+const MARK = "canvasfox_tabbar";
 const HIDDEN = [
   ["sidebar.revamp", "setBoolPref", true],
   ["sidebar.verticalTabs", "setBoolPref", true],

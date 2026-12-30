@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvafox-test-downloads"), "ui.prefersReducedMotion": 1, canvafox_hint: 3, "canvafox.updates": false };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 3, "canvasfox.updates": false };
 
-describe("canvafox on official Firefox", () => {
+describe("canvasfox on official Firefox", () => {
   let browser;
   before(async () => {
     browser = await launch(prepare(), { prefs, helpers });
@@ -125,7 +125,7 @@ describe("canvafox on official Firefox", () => {
       await frames();
       drag(app.cards.get(id).size, -60, -40);
       const now = app.model.cards.get(id);
-      const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvafox"));
+      const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvasfox"));
       return { moved: now.x > before.x, narrower: now.w < before.w, saved: Math.abs(stored.x - now.x) < 0.01 };
     });
     assert.deepEqual(r, { moved: true, narrower: true, saved: true });
@@ -133,14 +133,14 @@ describe("canvafox on official Firefox", () => {
 
   it("applies settings live", async () => {
     await browser.run(async () => {
-      Services.prefs.setIntPref("canvafox.zoom", 90);
+      Services.prefs.setIntPref("canvasfox.zoom", 90);
       await waitFor(() => app.model.camera.k === 0.9, "page zoom applied");
       app.commands.settings();
       app.stage.panel.el.querySelector(`[data-set="toolbar"][data-value='"hide"']`).click();
       await waitFor(() => gBrowser.tabbox.classList.contains("cv-tuck"), "toolbar tucked");
       app.commands.settings();
-      Services.prefs.clearUserPref("canvafox.toolbar");
-      Services.prefs.clearUserPref("canvafox.zoom");
+      Services.prefs.clearUserPref("canvasfox.toolbar");
+      Services.prefs.clearUserPref("canvasfox.zoom");
       await waitFor(() => app.settings.zoom === 80, "zoom restored");
     });
   });
@@ -165,7 +165,7 @@ describe("canvafox on official Firefox", () => {
     const r = await browser.run(async () => {
       const shown = () => !!gBrowser.selectedTab.checkVisibility({ visibilityProperty: true });
       const mode = async value => {
-        Services.prefs.setStringPref("canvafox.tabs", value);
+        Services.prefs.setStringPref("canvasfox.tabs", value);
         await waitFor(() => app.settings.tabs === value, value);
         await sleep(600);
       };
@@ -180,7 +180,7 @@ describe("canvafox on official Firefox", () => {
       await sleep(400);
       const nearAuto = shown();
       await mode("hide");
-      Services.prefs.clearUserPref("canvafox.tabs");
+      Services.prefs.clearUserPref("canvasfox.tabs");
       return { hidden, zoomedShow, zoomedAuto, nearAuto, again: shown() };
     });
     assert.deepEqual(r, { hidden: false, zoomedShow: true, zoomedAuto: false, nearAuto: true, again: false });

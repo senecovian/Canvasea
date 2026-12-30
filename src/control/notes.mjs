@@ -163,7 +163,7 @@ export function createNotes(app) {
         change(active, (note, history) => note.strokes.length && commit(note, history, []));
       } else if (value === "save" && store.get(active)) {
         const path = await saveImage(exportCanvas(doc, store.get(active)));
-        win.gNotificationBox?.appendNotification("canvafox-saved", { label: `Note saved to ${path}`, priority: win.gNotificationBox.PRIORITY_INFO_LOW });
+        win.gNotificationBox?.appendNotification("canvasfox-saved", { label: `Note saved to ${path}`, priority: win.gNotificationBox.PRIORITY_INFO_LOW });
         return path;
       }
       layout();

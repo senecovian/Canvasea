@@ -2,7 +2,7 @@ const { SessionStore } = ChromeUtils.importESModule(
   "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs"
 );
 
-const KEY = "canvafox";
+const KEY = "canvasfox";
 const OLD_KEY = "canvasea";
 
 const parse = text => {

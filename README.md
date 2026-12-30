@@ -1,14 +1,14 @@
-# Canvafox
+# Canvasfox
 
 > [!CAUTION]
 > ### This is a vibecoded experiment
-> Canvafox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
+> Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
 
-<img width="1282" height="929" alt="Canvafox" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
+<img width="1282" height="929" alt="Canvasfox" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
-Canvafox puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
+Canvasfox puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
 
-It is not a new browser engine or a fork you have to wait on: Canvafox is a layer on top of an official, unmodified Firefox.
+It is not a new browser engine or a fork you have to wait on: Canvasfox is a layer on top of an official, unmodified Firefox.
 
 **[Demo](#demo)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Install](#install)** · **[Controls](#controls)** · **[Settings](#settings)** · **[Updates](#updates)** · **[Development](#development)** · **[Limitations](#limitations)** · **[License](#license)**
 
@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 <table>
   <tr>
     <td width="50%"><img src="docs/focus.png" alt="A live page up close, with its neighbours in reach"></td>
-    <td width="50%"><img src="docs/overview.png" alt="A research trail and a named group on the Canvafox canvas"></td>
+    <td width="50%"><img src="docs/overview.png" alt="A research trail and a named group on the Canvasfox canvas"></td>
   </tr>
   <tr>
     <td align="center"><sub>Up close, with neighbouring pages in reach</sub></td>
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Install
 
-There is no setup file. The installer script downloads the latest Canvafox each time it runs.
+There is no setup file. The installer script downloads the latest Canvasfox each time it runs.
 
 **1. Get the script:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
 
@@ -66,9 +66,9 @@ There is no setup file. The installer script downloads the latest Canvafox each 
 
 | choice | what happens |
 |---|---|
-| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvafox's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
-| **Add to my Firefox** | Adds Canvafox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
-| **Remove** | Undoes either of the above. It asks before deleting Canvafox's bookmarks, history and passwords. |
+| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvasfox's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
+| **Add to my Firefox** | Adds Canvasfox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
+| **Remove** | Undoes either of the above. It asks before deleting Canvasfox's bookmarks, history and passwords. |
 
 The separate copy is checked against Mozilla's SHA-256 checksum before use (and Mozilla's signature on Windows).
 
@@ -76,11 +76,11 @@ To bring bookmarks and passwords into a separate copy, open the ☰ menu, then *
 
 ### Turning it off for one profile
 
-If you added Canvafox to your own Firefox, open `about:config` in that profile, set `canvafox.disabled` to `true` and restart.
+If you added Canvasfox to your own Firefox, open `about:config` in that profile, set `canvasfox.disabled` to `true` and restart.
 
 ### Coming from Canvasea
 
-Run the script and pick the separate copy. Your profile, bookmarks and canvas layout move over to Canvafox.
+Run the script and pick the separate copy. Your profile, bookmarks and canvas layout move over to Canvasfox.
 
 ### Good to know
 
@@ -139,13 +139,13 @@ At full size the toolbar tucks into the bottom edge. Hover the grip to bring it 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvafox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings.
-- If you added Canvafox to a Firefox you cannot write to (such as in Program Files), it tells you to run the script again.
+- **Canvasfox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings.
+- If you added Canvasfox to a Firefox you cannot write to (such as in Program Files), it tells you to run the script again.
 - Updates are not signed. They run with full browser access, so you are trusting this GitHub account.
 - **If a Firefox update removes the canvas**, run the script again.
-- **If a Firefox update breaks something**, Canvafox is built to step aside and give you normal tabs with a notice.
+- **If a Firefox update breaks something**, Canvasfox is built to step aside and give you normal tabs with a notice.
 
-If you installed with an earlier `CanvafoxSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
+If you installed with an earlier `CanvasfoxSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
 
 ## Development
 
@@ -171,14 +171,14 @@ node --test tests/browser/update.test.mjs
 node tools/run.mjs
 ```
 
-Set `CANVAFOX_SOURCE` to a checkout to install from it instead of downloading.
+Set `CANVASFOX_SOURCE` to a checkout to install from it instead of downloading.
 
 ## Limitations
 
 - Only tested on Windows.
-- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvafox to your own Firefox.
+- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvasfox to your own Firefox.
 - Very large sets of pages can stutter.
-- Canvafox relies on Firefox internals, so a new Firefox version can need a Canvafox update.
+- Canvasfox relies on Firefox internals, so a new Firefox version can need a Canvasfox update.
 
 ## License
 
@@ -186,4 +186,4 @@ Set `CANVAFOX_SOURCE` to a checkout to install from it instead of downloading.
 
 ---
 
-Canvafox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
+Canvasfox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.

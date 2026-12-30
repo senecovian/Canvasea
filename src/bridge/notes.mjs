@@ -1,6 +1,6 @@
 import { createHistory, parseNotes } from "../core/notes.mjs";
 
-const FILE = "canvafox-notes.json";
+const FILE = "canvasfox-notes.json";
 const TYPING_MS = 400;
 let store = null;
 
@@ -70,7 +70,7 @@ export async function saveImage(canvas) {
   const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
   const folder = await Downloads.getPreferredDownloadsDirectory();
   await IOUtils.makeDirectory(folder);
-  const path = await IOUtils.createUniqueFile(folder, "canvafox-note.png", 0o644);
+  const path = await IOUtils.createUniqueFile(folder, "canvasfox-note.png", 0o644);
   await IOUtils.write(path, new Uint8Array(await blob.arrayBuffer()));
   return path;
 }

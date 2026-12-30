@@ -124,7 +124,7 @@ export function attachPointer(app) {
     return pan();
   };
 
-  const ours = target => target.closest("#canvafox, #canvafox-top");
+  const ours = target => target.closest("#canvasfox, #canvasfox-top");
 
   host.addEventListener("dragstart", event => ours(event.target) && event.preventDefault());
 
