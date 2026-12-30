@@ -3,11 +3,14 @@ param(
   [ValidateSet('latest', 'esr')][string]$Channel,
   [string]$FirefoxDir,
   [ValidateSet('add', 'clear')][string]$Elevated,
-  [string]$From
+  [string]$From,
+  [switch]$Ui
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+if ($Ui) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }
 
 $repo = 'senecovian/Canvasfox'
 $dest = Join-Path $env:LOCALAPPDATA 'Canvasfox'
@@ -23,6 +26,12 @@ $shortcuts = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderP
   ForEach-Object { Join-Path $_ 'Canvasfox.lnk' }
 
 function Read-Choice($question, $options) {
+  if ($Ui) {
+    Write-Host "@ask|$question|$($options -join '|')"
+    $answer = [Console]::In.ReadLine()
+    if ($answer -notmatch '^[1-9]$') { throw 'Setup was closed.' }
+    return [int]$answer
+  }
   Write-Host "`n$question"
   for ($i = 0; $i -lt $options.Count; $i++) { Write-Host "  $($i + 1)) $($options[$i])" }
   do { $answer = "$(Read-Host 'Type a number and press Enter')".Trim() }
@@ -188,6 +197,22 @@ function Find-Installed {
   }
 }
 
+function Show-Open($root, $kind) {
+  if ($Ui) { Write-Host "@open|$root\firefox\firefox.exe|$root\$(if ($kind -eq 'esr') { 'Profile-esr' } else { 'Profile' })" }
+}
+
+function Show-ForUi($items, $newest) {
+  if ($newest) { Write-Host "@newest|$newest" }
+  foreach ($item in $items) {
+    if ($item.Copy) {
+      Write-Host "@copy|$($item.Version)|$($item.Channel)"
+      if (Test-Firefox $app) { Show-Open $dest $item.Channel }
+    } else { Write-Host "@added|$($item.Version)|$($item.Dir)" }
+  }
+  $own = Find-Firefox
+  if ($own -and -not ($items | Where-Object { -not $_.Copy -and $_.Dir -eq $own })) { Write-Host "@firefox|$own" }
+}
+
 function Show-Installed($items, $newest) {
   Write-Host "`nFound Canvasfox on this computer:"
   foreach ($item in $items) { Write-Host "  $($item.Version) ($($item.Label))" }
@@ -227,12 +252,14 @@ function Install-Copy {
     $link.IconLocation = "$dest\Canvasfox.ico"
     $link.Save()
   }
+  Show-Open $dest $Channel
   Write-Host 'Done. Open Canvasfox from the desktop or Start menu.'
 }
 
 function Add-ToExisting {
   $dir = $FirefoxDir
   if (-not $dir) { $dir = Find-Firefox }
+  if (-not $dir -and $Ui) { throw 'Firefox was not found on this computer.' }
   if (-not $dir) { $dir = Read-Host 'Firefox was not found. Enter the folder that holds firefox.exe' }
   $dir = "$dir".Trim('"').TrimEnd('\')
   if (-not (Test-Firefox $dir)) { throw "No Firefox in $dir. The Microsoft Store version cannot be changed." }
@@ -258,14 +285,15 @@ function Remove-All {
     }
   }
   Assert-Closed
-  foreach ($path in @($app, $marker, $applied, "$dest\Canvasfox.ico", "$dest\Uninstall.exe") + $shortcuts) {
+  foreach ($path in @($app, $marker, $applied, "$dest\Canvasfox.ico", "$dest\Uninstall.exe", "$dest\CanvasfoxSetup.exe") + @($shortcuts | Where-Object { -not $env:CANVASFOX_NO_SHORTCUTS })) {
     if (Test-Path $path) { Remove-Item -Recurse -Force $path }
   }
-  Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasfox' -ErrorAction SilentlyContinue
+  if (-not $env:CANVASFOX_NO_SHORTCUTS) { Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasfox' -ErrorAction SilentlyContinue }
   $profiles = Get-ChildItem $dest -Directory -Filter 'Profile*' -ErrorAction SilentlyContinue
   if ($profiles -and (Read-Choice 'Your Canvasfox bookmarks, history and passwords:' 'Keep them', 'Delete them') -eq 2) {
     $profiles | Remove-Item -Recurse -Force
   }
+  if ((Test-Path $dest) -and -not (Get-ChildItem $dest -Force)) { Remove-Item $dest -Force }
   Write-Host 'Canvasfox removed.'
 }
 
@@ -275,7 +303,7 @@ function Remove-Temp {
 
 trap {
   Remove-Temp
-  Write-Host $_.Exception.Message -ForegroundColor Red
+  if ($Ui) { Write-Host "@error|$($_.Exception.Message -replace '\s+', ' ')" } else { Write-Host $_.Exception.Message -ForegroundColor Red }
   exit 1
 }
 
@@ -291,7 +319,8 @@ if ($Elevated) {
 
 $installed = @()
 if (-not $Mode -or $Mode -in 'update', 'check') { $installed = @(Find-Installed) }
-if ($installed) {
+if ($Ui -and $Mode -eq 'check') { Show-ForUi $installed (Get-Newest) }
+elseif ($installed) {
   $newest = Get-Newest
   Show-Installed $installed $newest
   if (-not $Mode) {

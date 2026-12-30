@@ -57,25 +57,33 @@ It is not a new browser engine or a fork you have to wait on: Canvasfox is a lay
 
 ## Install
 
-There is no setup file. The installer script downloads the latest Canvasfox each time it runs.
+### Windows
 
-**1. Get the script:** `git clone https://github.com/senecovian/Canvasfox`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
+1. Download **[CanvasfoxSetup.exe](https://github.com/senecovian/Canvasfox/raw/main/installer/CanvasfoxSetup.exe)**.
+2. Open it. It is unsigned, so if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
+3. Click **Install**. When it is done, click **Open Canvasfox**.
 
-**2. Run the script for your system** from that folder:
+It downloads the latest Canvasfox each time, so the same file also updates, repairs or removes it later. You can also find it under Windows **Settings** > **Apps** > **Canvasfox**.
+
+### Linux and macOS
+
+Get the scripts with `git clone https://github.com/senecovian/Canvasfox` (or **Code** > **Download ZIP**), then run this from that folder:
 
 | system | run |
 |---|---|
-| Windows | double-click `installer\windows.cmd` |
 | Linux | `sh installer/linux.sh` |
 | macOS | `sh installer/macos.command` |
 
-**3. Choose what you want:**
+If Canvasfox is already installed, the script shows your version and the newest one, and offers to update it. On Windows, `installer\windows.cmd` does the same in a text window.
+
+### What you can choose
 
 | choice | what happens |
 |---|---|
 | **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvasfox's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
-| **Add to my Firefox** | Adds Canvasfox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
-| **Remove** | Undoes either of the above. It asks before deleting Canvasfox's bookmarks, history and passwords. |
+| **Add to my own Firefox** | Adds Canvasfox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
+| **Update** | Updates every Canvasfox found on the computer. Tabs, notes and bookmarks stay. |
+| **Remove** | Undoes any of the above. It asks before deleting Canvasfox's bookmarks, history and passwords. |
 
 The separate copy is checked against Mozilla's SHA-256 checksum before use (and Mozilla's signature on Windows).
 
@@ -87,7 +95,7 @@ If you added Canvasfox to your own Firefox, open `about:config` in that profile,
 
 ### Coming from Canvasea
 
-Run the script and pick the separate copy. Your profile, bookmarks and canvas layout move over to Canvasfox.
+Run setup and choose **Update**. Your profile, bookmarks and canvas layout move over to Canvasfox.
 
 ### Good to know
 
@@ -158,7 +166,7 @@ Found on the toolbar at the bottom:
 - Scrolling empty canvas pans or zooms
 - Toolbar hiding
 - Link arrows
-- Auto update
+- Auto update, and a check for updates
 - Keyboard shortcuts, import from another browser, and reset
 
 At full size the toolbar tucks into the bottom edge. Hover the grip to bring it back.
@@ -166,13 +174,11 @@ At full size the toolbar tucks into the bottom edge. Hover the grip to bring it 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvasfox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings.
-- If you added Canvasfox to a Firefox you cannot write to (such as in Program Files), it tells you to run the script again.
+- **Canvasfox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings, or look any time with **Check for updates** there.
+- If you added Canvasfox to a Firefox you cannot write to (such as in Program Files), it tells you to run setup again.
 - Updates are not signed. They run with full browser access, so you are trusting this GitHub account.
-- **If a Firefox update removes the canvas**, run the script again.
+- **If a Firefox update removes the canvas**, run setup again.
 - **If a Firefox update breaks something**, Canvasfox is built to step aside and give you normal tabs with a notice.
-
-If you installed with an earlier `CanvasfoxSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
 
 ## Development
 

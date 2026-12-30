@@ -4,7 +4,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 ## Layout
 - Product and repo `senecovian/Canvasfox`. The old name Canvasea survives only in migration code.
 - `src/` the product, copied as is into Firefox. `core/` pure, `bridge/` Firefox APIs, `view/` DOM, `control/` behaviour, `input/` events.
-- `loader/` autoconfig files that load `src/`. `installer/` user-run install scripts (Windows, Linux, macOS).
+- `loader/` autoconfig files that load `src/`. `installer/` user-run install scripts (Windows, Linux, macOS) and `CanvasfoxSetup.exe`, a window over `windows.ps1`.
 - `tools/` checks, Firefox test copy, screenshots. `tests/unit/` pure tests. `tests/browser/` tests in real Firefox.
 - `ARCH.md` module map and contracts. Read it first, then only the files you need.
 
@@ -16,6 +16,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | `node --test tests/browser/update.test.mjs` | self update, same way |
 | `node tools/run.mjs` | visible throwaway Canvasfox |
 | `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |
+| `node tools/setup.mjs` | `installer/CanvasfoxSetup.exe` from `installer/setup/` (Windows only, its built-in C# compiler). Rerun after editing those files or the icon |
 | `node tools/shots.mjs` | README images `docs/*.png` (committed). Rerun after visual changes |
 
 ## Rules

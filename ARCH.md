@@ -64,14 +64,16 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `canvasfox.js` | default prefs (override firefox.js) |
 
 ## Install scripts
-`installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu.
+`installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`, `update` (everything found), `check`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu. An existing install (separate copy, `applied.txt`, found Firefox, old Canvasea) is shown with installed and newest version, update first.
 They download `main` as a zip and copy `src/` + `loader/` from it, so script and product update independently (`CANVASFOX_SOURCE` = a checkout instead, `CANVASFOX_ARCHIVE` = a local zip). Layout contract: `src/`, `loader/canvasfox.cfg`, `loader/autoconfig.js`, `installer/canvasfox.ico`.
 `new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvasfox`, `~/.local/share/canvasfox` or `~/Library/Application Support/Canvasfox`; profiles `Profile`, `Profile-esr`.
 `existing`: refuses foreign autoconfig, Snap/Flatpak; records dirs in `applied.txt`.
 Old name (`Canvasea`): folder and profiles are moved, files and shortcuts removed. Tab values and prefs are migrated by `bridge/persist.mjs` and the loader.
 
+`installer/CanvasfoxSetup.exe` (`installer/setup/`: `Setup.cs`, `window.xaml`, `app.manifest`; built by `node tools/setup.mjs`, committed, a unit test catches a stale build) downloads `main` and runs its `windows.ps1 -Ui`, so installer logic lives only in the script and old exes keep working. Contract, one line each on stdout: `@newest|v`, `@copy|v|channel`, `@added|v|dir`, `@firefox|dir`, `@open|exe|profile`, `@ask|question|option...` (answered by number on stdin), `@error|text`; any other line is progress text. Keep it backward compatible. It copies itself to the install folder for Windows Apps (`/remove`).
+
 ## Self update
-At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvasfox.new` and writes the loader files. The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer.
+At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvasfox.new` and writes the loader files. The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer. `checkUpdate` is the same on demand (Settings, Find), answered in a toast.
 Release = bump `src/version.txt` and push. No checksum or signature: trust is HTTPS + the GitHub account.
 
 `installer/canvasfox.ico` is committed; after editing `src/icon.svg` run `node tools/icon.mjs` (draws it in the test Firefox). Only the installer copies it, self update does not. Set as window icon by root `icon="main-window"`.
