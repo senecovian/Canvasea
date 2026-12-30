@@ -5,6 +5,7 @@ import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { restored, saveRect } from "./bridge/persist.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
+import { hookZoom } from "./bridge/zoom.mjs";
 import { watchSources } from "./bridge/source.mjs";
 import { loadKeys, loadSettings, watchKeys } from "./bridge/settings.mjs";
 import { keymap, keysOf } from "./core/keys.mjs";
@@ -108,6 +109,7 @@ export function createApp(win, board) {
   app.paint = createPaint(app);
   app.commands = createCommands(app);
   app.find = createFind(app);
+  app.zoomPage = hookZoom(win, (tab, step) => app.commands.pageZoom(tabs.idOf(tab), step));
   attachSync(app);
   attachPointer(app);
   app.menu = createMenu(app);

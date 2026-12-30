@@ -74,6 +74,9 @@ export function createCommands(app) {
     pageZoom(id, step) {
       const card = model.cards.get(id);
       const tab = tabs.get(id);
+      if (!card || !tab) {
+        return;
+      }
       const now = app.live.has(id) ? tab.linkedBrowser.fullZoom : pageZoom(card.zoom, app.rest);
       card.zoom = step ? stepZoom(now, step) : null;
       panels.reset(tab);

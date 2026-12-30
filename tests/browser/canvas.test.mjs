@@ -227,6 +227,49 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { beside: "cv-title", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
   });
 
+  it("zooms only the page with Firefox's shortcuts and ctrl+shift+wheel", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Text", "#eff");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      await frames();
+      const camera = JSON.stringify(app.model.camera);
+      const z = () => Math.round(tab.linkedBrowser.fullZoom * 100);
+      const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
+      const press = async key => {
+        tip.beginInputTransactionForTests(window);
+        const ctrl = new KeyboardEvent("", { key: AppConstants.platform === "macosx" ? "Meta" : "Control" });
+        const event = new KeyboardEvent("", { key });
+        tip.keydown(ctrl);
+        tip.keydown(event);
+        tip.keyup(event);
+        tip.keyup(ctrl);
+        await sleep(80);
+        return z();
+      };
+      const turn = async (el, delta) => {
+        const u = window.windowUtils;
+        u.sendWheelEvent(...at(el), 0, delta, 0, 0, u.MODIFIER_CONTROL | u.MODIFIER_SHIFT, 0, Math.sign(delta), 0);
+        await sleep(80);
+        return z();
+      };
+      const steps = [z()];
+      for (const el of [tab.linkedBrowser, app.stage.under]) {
+        el.focus();
+        steps.push(await press("+"), await press("-"), await press("0"));
+      }
+      steps.push(await turn(panelOf(tab), -120), await turn(panelOf(tab), 120), await press("0"));
+      const still = JSON.stringify(app.model.camera) === camera;
+      await app.camera.overview();
+      const wide = app.model.camera.k;
+      const before = app.model.cards.get(id).zoom;
+      await turn(app.cards.get(id).shield, -120);
+      return { steps, still, far: app.model.camera.k === wide && !before && app.model.cards.get(id).zoom > 1 };
+    });
+    assert.deepEqual(r, { steps: [118, 125, 110, 118, 125, 110, 118, 125, 110, 118], still: true, far: true });
+  });
+
   it("closes every tab on the second click", async () => {
     const r = await browser.run(async () => {
       await addPage("A", "#fdd");

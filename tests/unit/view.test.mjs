@@ -65,5 +65,5 @@ test("page zoom makes up for the canvas zoom unless chosen", () => {
   assert.equal(pageZoom(0.9, 0.8), 0.9);
   assert.equal(stepZoom(1.25, 1), 1.43);
   assert.equal(stepZoom(1.25, -1), 1.1);
-  assert.equal(stepZoom(2.4, 1), 2.4);
+  assert.equal(stepZoom(5, 1), 5);
 });

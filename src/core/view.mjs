@@ -16,7 +16,7 @@ export const covered = (rect, z, pages) => pages.some(p => p.z > z && intersects
 
 export const browsing = (k, rest) => k >= rest - 0.001;
 
-export const PAGE_ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.43, 1.7, 2, 2.4];
+export const PAGE_ZOOMS = [0.3, 0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.43, 1.7, 2, 2.4, 3, 4, 5];
 
 export const pageZoom = (chosen, rest) => chosen ?? Math.round(100 / rest) / 100;
 

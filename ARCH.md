@@ -32,6 +32,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/tabs.mjs` | gBrowser tabs + native tab groups |
 | `bridge/panels.mjs` | show/park a tab panel on the canvas, docshell activation |
 | `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering, pauses them while the window is hidden, drops closed ones |
+| `bridge/zoom.mjs` | `FullZoom.enlarge/reduce/reset` (Ctrl and + - 0, app menu, address bar) go to `commands.pageZoom`; PDFs and reader view keep Firefox's own |
 | `bridge/persist.mjs` | SessionStore tab values |
 | `bridge/source.mjs` `bridge/SourceChild.sys.mjs` `bridge/SourceParent.sys.mjs` `core/sources.mjs` | window actor: text of the link that opened a tab (card `via`, arrow label), page a copied or dragged selection came from (note `source`) |
 | `control/ghosts.mjs` `view/ghost.mjs` `core/ghost.mjs` `css/ghost.css` | ghost of a closed page: outline, Restore prompt, countdown, poof |
@@ -93,7 +94,7 @@ Linux and macOS: never run.
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
 - A separate copy must add nothing that looks like Firefox: `canvasfox.js` presets the once-only prefs for the private browsing shortcut, per-user `Firefox.lnk` and launch on login. Firefox still writes `Firefox.lnk` while `private_browsing.exe` exists, so setup (and the test copy) delete it; `Remove-Strays` removes ones already made.
-- Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 85% -> 118%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
+- Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 85% -> 118%), so text reads at normal size. Head buttons, Firefox's zoom shortcuts and Ctrl+Shift+wheel (page under the pointer, else the current one) set `card.zoom` (persisted); the % and Ctrl+0 reset. PDF viewer left alone.
 - HUD "Close all" closes unpinned tabs on the second click within 4 s.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.

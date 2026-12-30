@@ -3,6 +3,7 @@ import { clamp } from "../core/geometry.mjs";
 const RELEASE_MS = 1500;
 const MOVED_PX = 4;
 const GESTURE_MS = 400;
+const NOTCH_PX = 48;
 const LINE = { zoom: 16, pan: 36 };
 
 export function attachWheel(app) {
@@ -11,6 +12,7 @@ export function attachWheel(app) {
   let held = null;
   let timer = 0;
   let gesture = null;
+  let turned = { sum: 0, at: 0 };
 
   const release = () => {
     held = null;
@@ -35,11 +37,30 @@ export function attachWheel(app) {
     win.requestAnimationFrame(() => win.requestAnimationFrame(() => win.setTimeout(send)));
   };
 
+  const zoomPage = (event, target) => {
+    const id = Number(target.closest("[data-id]")?.dataset.id);
+    const tab = app.panels.tabFor(target) ?? app.tabs.get(id) ?? win.gBrowser.selectedTab;
+    const delta = (event.deltaY || event.deltaX) * (event.deltaMode === win.WheelEvent.DOM_DELTA_LINE ? LINE.zoom : 1);
+    const now = win.performance.now();
+    const fresh = now - turned.at > GESTURE_MS || turned.sum * delta < 0;
+    turned = { sum: (fresh ? 0 : turned.sum) + delta, at: now };
+    if (Math.abs(turned.sum) >= NOTCH_PX) {
+      turned.sum = 0;
+      app.zoomPage(tab, -Math.sign(delta));
+    }
+  };
+
   host.addEventListener(
     "wheel",
     event => {
       const spot = app.panels.locate(event);
       const { target } = spot;
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        zoomPage(event, target);
+        return;
+      }
       const zooming = event.ctrlKey || event.metaKey;
       const sideways = event.altKey && !zooming;
       const panning = !zooming && gesture && win.performance.now() - gesture.at < GESTURE_MS && Math.hypot(spot.clientX - gesture.x, spot.clientY - gesture.y) <= MOVED_PX;
@@ -73,8 +94,8 @@ export function attachWheel(app) {
         return;
       }
       const unit = lines ? LINE.pan : 1;
-      const turned = (sideways || event.shiftKey) && !event.deltaX;
-      app.commands.pan((turned ? event.deltaY : event.deltaX) * unit, (turned || sideways ? 0 : event.deltaY) * unit);
+      const across = (sideways || event.shiftKey) && !event.deltaX;
+      app.commands.pan((across ? event.deltaY : event.deltaX) * unit, (across || sideways ? 0 : event.deltaY) * unit);
     },
     { capture: true, passive: false }
   );

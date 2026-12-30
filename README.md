@@ -138,6 +138,8 @@ These are the ones worth knowing. Press `?` on the canvas for the full list, and
 | do | how |
 |---|---|
 | Zoom the canvas | `Ctrl`+wheel |
+| Zoom only the page | `Ctrl`+`Shift`+wheel, or `Ctrl`+`+` / `Ctrl`+`-` |
+| Reset the page's zoom | `Ctrl`+`0` |
 | Move around | scroll or drag empty canvas, middle-drag, or `Space`+drag |
 | Move left and right | `Alt`+wheel, over pages too |
 | Scroll a page | wheel over it, even when zoomed out |

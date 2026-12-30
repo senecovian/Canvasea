@@ -4,7 +4,9 @@ import { TOOLS } from "../core/notes.mjs";
 import { h } from "./dom.mjs";
 
 const MOUSE = [
-  ["Zoom", "Ctrl + scroll"],
+  ["Zoom the canvas", "Ctrl + scroll"],
+  ["Zoom only the page", "Ctrl + Shift + scroll"],
+  ["Page bigger, smaller, reset", "Ctrl with +, \u2212 or 0"],
   ["Move left and right", "Alt + scroll"],
   ["Pan", "Scroll, drag empty canvas, middle-drag or Space + drag"],
   ["Select several", "Shift + drag, or Shift + click"],
