@@ -2,6 +2,7 @@
   --cv-bg: linear-gradient(160deg, #eef5f7, #e0f1e8);
   --cv-grid: rgb(20 60 50 / 0.13);
   --cv-surface: #fff;
+  --cv-raised: #fff;
   --cv-glass: rgb(255 255 255 / 0.86);
   --cv-text: #1d1d1f;
   --cv-dim: #5f6b6e;
@@ -19,6 +20,7 @@
     --cv-bg: linear-gradient(160deg, #17191f, #121a1a);
     --cv-grid: rgb(255 255 255 / 0.1);
     --cv-surface: #252528;
+    --cv-raised: #5a5a60;
     --cv-glass: rgb(44 44 48 / 0.9);
     --cv-text: #f5f5f7;
     --cv-dim: #a1a1a8;

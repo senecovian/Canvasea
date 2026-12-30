@@ -18,11 +18,12 @@ export function createMinimap(doc) {
       return { x: (event.clientX - box.left - scale.x) / scale.k, y: (event.clientY - box.top - scale.y) / scale.k };
     },
     draw(items, view) {
-      el.hidden = !items;
-      if (!items) {
+      const content = items && bounds(items.map(i => i.rect));
+      el.hidden = !content || (content.x >= view.x && content.y >= view.y && content.x + content.w <= view.x + view.w && content.y + content.h <= view.y + view.h);
+      if (el.hidden) {
         return;
       }
-      const all = bounds([...items.map(i => i.rect), view]);
+      const all = bounds([content, view]);
       const k = Math.min((W - PAD * 2) / all.w, (H - PAD * 2) / all.h);
       scale = { k, x: (W - all.w * k) / 2 - all.x * k, y: (H - all.h * k) / 2 - all.y * k };
       const dpr = win.devicePixelRatio;
@@ -33,7 +34,7 @@ export function createMinimap(doc) {
       const colors = { page: style.getPropertyValue("--cv-dim"), note: "#f5c518", ink: style.getPropertyValue("--cv-link"), current: style.getPropertyValue("--cv-accent") };
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const box = r => [r.x * k + scale.x, r.y * k + scale.y, Math.max(2, r.w * k), Math.max(2, r.h * k)];
-      for (const { kind, current, rect } of items) {
+      for (const { kind, current, rect } of [...items.filter(i => i.kind === "ink"), ...items.filter(i => i.kind !== "ink")]) {
         ctx.globalAlpha = kind === "ink" ? 0.5 : 0.85;
         ctx.fillStyle = current ? colors.current : colors[kind];
         ctx.fillRect(...box(rect));

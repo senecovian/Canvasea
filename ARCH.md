@@ -95,6 +95,8 @@ Linux and macOS: never run.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
 - Wheel zoom-in crossing `SNAP_K` 0.55 flies to the page nearest the pointer at 100%; further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
+- Reset settings leaves `updates` as the user set it.
+- Map (`minimap`): only when zoomed out and something is off screen.
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.

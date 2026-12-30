@@ -11,8 +11,7 @@
   overflow: auto;
   padding: 14px 16px;
   border-radius: 18px;
-  background: var(--cv-glass);
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: var(--cv-surface);
   box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
   white-space: nowrap;
   pointer-events: auto;
@@ -92,19 +91,13 @@
     font: inherit;
 
     &[aria-pressed="true"] {
-      background: var(--cv-surface);
+      background: var(--cv-raised);
       box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
     }
 
     &:focus-visible {
       outline: 2px solid var(--cv-accent);
     }
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .cv-seg button[aria-pressed="true"] {
-    background: rgb(255 255 255 / 0.2);
   }
 }
 

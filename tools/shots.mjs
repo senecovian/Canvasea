@@ -93,16 +93,6 @@ try {
     app.find.update();
   });
   await shot("find.png");
-  await browser.run(() => {
-    const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
-    app.commands.settings();
-  });
-  await shot("settings.png");
-  await browser.run(() => {
-    const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
-    app.commands.help();
-  });
-  await shot("help.png");
 } finally {
   await browser.close();
 }

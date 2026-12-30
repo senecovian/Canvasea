@@ -28,24 +28,32 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
     <td align="center"><sub>Zoomed out: a research trail and a named group</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/notes.png" alt="A note with text and a drawing, with the painting tools above it"></td>
+    <td width="50%"><img src="docs/notes.png" alt="A note with text and a drawing, with the painting tools above it"></td>
+    <td width="50%"><img src="docs/find.png" alt="The find box listing pages, a note and commands"></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><sub>Notes you can type and paint on</sub></td>
+    <td align="center"><sub>Notes you can type and paint on</sub></td>
+    <td align="center"><sub>Find any page, note or command</sub></td>
   </tr>
 </table>
 
 ## Features
 
 - **No tab bar.** The canvas holds your tabs. Prefer a tab strip? Set **Tab bar** to Auto or Show.
-- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten colours for ink and text, six papers, undo, and save as an image.
-- **Draw anywhere.** Turn on **Draw** and paint straight onto the empty canvas, behind your pages.
+- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten colours, seven papers, four text sizes, and save as an image.
+- **Draw and write anywhere.** Turn on **Draw** and paint or type straight onto the empty canvas.
+- **Paste or drop anything.** Pictures and text become notes, links open as pages.
+- **Undo.** Moves, tidying, notes and drawings can be undone. Closed tabs come back with one click.
+- **Find.** One box for every open page, note, group and command.
+- **Arrange it together.** Select pages, notes and drawings at once, move them, line them up with guides, duplicate them.
+- **Take it with you.** Copy your links and notes as Markdown.
+- **Make it yours.** Backgrounds, grid, accent colour, and every canvas shortcut can be changed.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
 - **Text stays readable.** Each page zooms in to make up for the canvas zoom out, so at 80% it opens at 125%. The `−` and `+` above a page change just that page; click the number to reset.
 - **Links leave a trail.** Open a link in a new tab and it lands beside its parent, joined by an arrow.
 - **Groups you can see.** Firefox's own tab groups, drawn as frames you can name, colour and drag.
-- **Your layout comes back** with your tabs after a restart.
+- **Your layout comes back** with your tabs after a restart. Each window keeps its own notes and drawings.
 - **Light on your machine.** Up to 10 nearby pages stay live (4 or 20 if you prefer). Distant or very small ones show a still or an icon.
 - **Scrolling goes where you point.** Over a page it scrolls that page, even zoomed out. Over empty canvas it pans.
 
@@ -96,19 +104,23 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | do | how |
 |---|---|
 | Zoom the canvas | `Ctrl`+wheel |
-| Pan | scroll or drag empty canvas, or middle-drag |
+| Pan | scroll or drag empty canvas, middle-drag, or `Space`+drag |
+| Move left and right | `Alt`+wheel, over pages too |
+| Menu for a page, note, group or the canvas | right-click its title, or empty canvas |
+| Find | `Ctrl+Shift+L` anywhere, or `/` on the canvas |
 | See everything, and back | `Ctrl+Shift+Space` |
 | Fly to a page | double-click its title, or click it when zoomed far out |
-| Move / resize a page | drag its title / its bottom-right corner |
+| Move / resize a page or note | drag its title / its bottom-right corner; hold `Alt` to skip lining up |
+| Page size for phone, tablet or laptop | right-click a page title > **Page size** |
 | New tab | `Ctrl+T`, or double-click empty canvas |
 | New note | **Note** on the toolbar |
 | Draw on the canvas | **Draw** on the toolbar, then drag on empty space; `Esc` to stop |
-| Pick a tool on a note or while drawing | `P` pen, `H` highlighter, `E` eraser, `L` line, `A` arrow, `R` rectangle, `O` ellipse, `T` text (notes only) |
+| Pick a tool on a note or while drawing | `P` pen, `H` highlighter, `E` eraser, `L` line, `A` arrow, `R` rectangle, `O` ellipse, `T` text |
 | Brush thinner / thicker | `[` / `]` |
 | Straight 45° lines, squares and circles | hold `Shift` while drawing |
 | Colour a note's text | pick a colour while the text tool is on |
-| Undo / redo on a note or drawing | `Ctrl+Z` / `Ctrl+Y` |
-| Delete a note | its ✕, the trash button on its tools, or `Delete` (twice if it has content) |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
+| Delete a note or drawing | select it and press `Delete`, or use the ✕ on a note; **Undo** appears below |
 | Close a page | the ✕ above it |
 | Close every tab | **Close all** on the toolbar, then click again to confirm (pinned tabs stay) |
 | Zoom one page | `−` / `+` above it |
@@ -116,6 +128,8 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | Rename / recolour a group | double-click its name / click its dot |
 
 ### Keys, after clicking empty canvas
+
+Press `?` for the full list, and click a key there to change it.
 
 | key | action |
 |---|---|
@@ -126,13 +140,20 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | `N` | new tab |
 | `M` | new note |
 | `D` | draw on the canvas |
-| `Delete` | close selected |
+| `Ctrl+V` | paste text, a picture or a link |
+| `Ctrl+D` | duplicate selection |
+| `Ctrl+C` | copy as Markdown (selection, or everything) |
+| `Ctrl+A` | select everything |
+| arrow keys | move the selection, or the canvas |
+| `Delete` | delete or close selection |
 | `Esc` | clear selection, or return to the current page |
 
 ## Settings
 
 Found on the toolbar at the bottom:
 
+- Background, grid and accent colour
+- Snap to line up, and a map when zoomed out
 - Tab bar: Hide (default), Auto (shows while browsing) or Show
 - Page zoom (70 to 100%)
 - Number of live pages
@@ -140,6 +161,7 @@ Found on the toolbar at the bottom:
 - Toolbar hiding
 - Link arrows
 - Auto update
+- Keyboard shortcuts, import from another browser, and reset
 
 At full size the toolbar tucks into the bottom edge. Hover the grip to bring it back.
 
@@ -156,7 +178,7 @@ If you installed with an earlier `CanvasfoxSetup` file, run the script and pick 
 
 ## Development
 
-Firefox's startup configuration feature loads about 2,000 lines of plain JavaScript and CSS, with no dependencies and no bundler. Every line was written by AI agents under human direction. Start with [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
+Firefox's startup configuration feature loads about 6,000 lines of plain JavaScript and CSS, with no dependencies and no bundler. Every line was written by AI agents under human direction. Start with [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
 
 You need Node.js, Git and an installed Firefox. There is nothing to build.
 
@@ -185,6 +207,7 @@ Set `CANVASFOX_SOURCE` to a checkout to install from it instead of downloading.
 - Only tested on Windows.
 - Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvasfox to your own Firefox.
 - Very large sets of pages can stutter.
+- Notes from a private window are gone when it closes.
 - Canvasfox relies on Firefox internals, so a new Firefox version can need a Canvasfox update.
 
 ## License

@@ -603,7 +603,7 @@ describe("canvasfox on official Firefox", () => {
       panel.el.querySelector(`[data-set="accent"][data-value='"#e93d82"']`).click();
       const look = [host.getAttribute("cv-backdrop"), getComputedStyle(under).getPropertyValue("--cv-accent")];
       panel.el.querySelector('[data-link="reset"]').click();
-      const reset = host.getAttribute("cv-backdrop");
+      const reset = [host.getAttribute("cv-backdrop"), app.settings.updates];
       app.commands.settings();
       Services.prefs.clearUserPref("canvasfox_keys");
       const id = app.tabs.selectedId();
@@ -615,7 +615,27 @@ describe("canvasfox on official Firefox", () => {
       const canvas = app.menu.itemsFor(under, point).filter(Boolean).map(([label]) => label);
       return { shown, opened, look, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
     });
-    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: "mint", phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: ["mint", false], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+  });
+
+  it("shows the map only when something is out of view", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Far", "#eef");
+      app.render();
+      Object.assign(app.model.cards.get(app.tabs.idOf(tab)), { x: 9000 });
+      await app.commands.overview();
+      const { map } = app.stage;
+      const fits = map.el.hidden;
+      app.camera.set({ k: 0.3, x: 0, y: 0 });
+      const away = map.el.hidden;
+      const { x } = app.model.camera;
+      mouse(map.el, "mousedown", 150, 60);
+      mouse(map.el, "mouseup", 150, 60);
+      const went = app.model.camera.x < x;
+      await app.camera.focus(app.tabs.selectedId());
+      return { fits, away, went, near: map.el.hidden };
+    });
+    assert.deepEqual(r, { fits: true, away: false, went: true, near: true });
   });
 
   it("gives each window its own notes", async () => {
