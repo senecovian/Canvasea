@@ -16,7 +16,7 @@ export const loadSettings = () =>
 
 export const saveSetting = (key, value) => Services.prefs[`set${KIND[typeof value]}Pref`](PREFIX + key, value);
 
-export const resetSettings = () => SETTINGS.filter(({ key }) => key !== "updates").forEach(({ key }) => Services.prefs.clearUserPref(PREFIX + key));
+export const resetSettings = () => SETTINGS.filter(({ key }) => key !== "updates" && key !== "channel").forEach(({ key }) => Services.prefs.clearUserPref(PREFIX + key));
 
 function watch(win, branch, changed) {
   Services.prefs.addObserver(branch, changed);

@@ -15,6 +15,7 @@ export const SETTINGS = [
   { key: "live", section: "Browser", label: "Live pages", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "undoBar", section: "Browser", label: "Undo message", fallback: false, options: ON },
   { key: "updates", section: "Browser", label: "Auto update", fallback: true, options: ON },
+  { key: "channel", section: "Browser", label: "Update channel", fallback: "stable", options: [["stable", "Stable"], ["nightly", "Nightly"]] },
 ];
 
 export const valid = (key, value) => {

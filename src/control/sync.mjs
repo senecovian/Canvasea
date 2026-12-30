@@ -112,8 +112,11 @@ export function attachSync(app) {
   new win.ResizeObserver(resize).observe(stage.host);
 
   watchSettings(win, next => {
-    const { zoom } = app.settings;
+    const { zoom, channel } = app.settings;
     app.settings = next;
+    if (next.channel !== channel) {
+      app.commands.checkUpdates();
+    }
     stage.panel.update(next);
     app.applyTabBar();
     stage.setLook(next);

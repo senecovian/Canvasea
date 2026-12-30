@@ -1,10 +1,6 @@
-import { newer } from "../core/version.mjs";
+import { channelSource, wanted } from "../core/version.mjs";
+import { loadSettings } from "./settings.mjs";
 
-const REPO = "senecovian/Canvasfox";
-const SOURCE = {
-  version: `https://raw.githubusercontent.com/${REPO}/main/src/version.txt`,
-  archive: `https://codeload.github.com/${REPO}/zip/refs/heads/main`,
-};
 const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
 let checked = false;
 let looking = null;
@@ -64,9 +60,9 @@ async function extract(zip, app, staging) {
   }
 }
 
-export async function installUpdate(current, app, source = SOURCE) {
+export async function installUpdate(current, app, source = channelSource("stable"), { back, reinstall } = {}) {
   const version = (await (await get(source.version)).text()).trim();
-  if (!newer(version, current)) {
+  if (!reinstall && !wanted(version, current, back)) {
     return null;
   }
   const staging = PathUtils.join(app, "canvasfox.download");
@@ -93,19 +89,30 @@ export async function installUpdate(current, app, source = SOURCE) {
 
 export const restart = () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart);
 
-async function look(source) {
+async function look(channel, source, manual) {
   const current = (await (await get("chrome://canvasfox/content/version.txt")).text()).trim();
-  const result = { current, ...(await installUpdate(current, Services.dirsvc.get("GreD", Ci.nsIFile).path, source)) };
+  const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
+  const reinstall = !!ready;
+  if (reinstall) {
+    ready = null;
+    await discard(PathUtils.join(app, "canvasfox.new"));
+  }
+  const options = { back: manual && channel === "stable", reinstall };
+  const result = { current, channel, ...(await installUpdate(current, app, source, options)) };
   ready = result.version && !result.blocked ? result : null;
   return result;
 }
 
-export async function checkUpdate(source) {
-  if (ready) {
+export async function checkUpdate(source, manual) {
+  const { channel } = loadSettings();
+  while (looking && looking.channel !== channel) {
+    await looking.done.catch(() => {});
+  }
+  if (ready?.channel === channel) {
     return ready;
   }
-  looking ??= look(source).finally(() => (looking = null));
-  return looking;
+  looking ??= { channel, done: look(channel, source ?? channelSource(channel), manual).finally(() => (looking = null)) };
+  return looking.done;
 }
 
 export const updateText = ({ current, version, blocked }) =>

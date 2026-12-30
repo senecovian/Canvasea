@@ -200,6 +200,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | Live pages | 4, **10**, 20 |
 | Undo message (after closing or deleting) | On, **Off** |
 | Auto update | **On**, Off |
+| Update channel | **Stable**, Nightly |
 
 **Live pages** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.
 
@@ -207,6 +208,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 
 - **Firefox** gets its updates from Mozilla, as usual.
 - **Canvasfox** looks for a new version in this repository when it starts, downloads it and asks you to restart. **Check for updates** in Settings does the same on demand.
+- **Update channel** picks **Stable** or **Nightly**. Nightly gets changes earlier and may break. Switching back to Stable downloads the stable version again.
 - **New versions are not signed.** They run with full browser access, so you are trusting this GitHub account. Turn off **Auto update** if you would rather decide yourself.
 
 ## Troubleshooting

@@ -68,11 +68,15 @@ describe("self update", () => {
       await IOUtils.writeUTF8(old, "0.0.1\n");
       const current = await said({ ...source, version: PathUtils.toFileURI(old) });
       const found = await said(source);
+      const kept = await installUpdate("9.0.0.1", app, source);
+      const back = await installUpdate("9.0.0.1", app, source, { back: true });
       const result = await installUpdate("0.3.0", app, source);
-      return { same, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
+      return { same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
     });
     assert.deepEqual(r, {
       same: null,
+      kept: null,
+      back: { version: "9.0.0" },
       result: { version: "9.0.0" },
       failed: ["Could not check for updates. Check your connection.", "Try again"],
       found: ["Canvasfox 9.0.0 is ready. Restart to use it.", "Restart now"],
