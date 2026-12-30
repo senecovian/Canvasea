@@ -22,14 +22,11 @@
 > ### This is a vibecoded experiment
 
 > [!NOTE]
-> ### Why this is secure
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
 > - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
 > - **Checked download.** Setup checks Firefox against Mozilla's checksum, and on Windows also its signature.
 > - **Kept apart.** By default it gets its own copy and profile, so the Firefox you use now is not touched.
 > - **Open source.** You can read every line.
->
-> The limit: Canvasfox's own code runs with full browser access, has had no independent audit, and its updates are not signed. You can turn auto-update off in Settings.
 
 https://github.com/user-attachments/assets/eb84af39-79bb-4e9a-940e-7a329fc68726
 
