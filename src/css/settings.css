@@ -23,8 +23,6 @@
 }
 
 .cv-panel.cv-settings {
-  right: auto;
-  margin: 0;
   grid-template-columns: auto auto;
   gap: 16px 32px;
 

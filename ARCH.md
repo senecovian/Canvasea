@@ -57,7 +57,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
 | `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
 | `core/toolbar.mjs` | toolbar buttons, pieces, hidden list, bar height and the room it needs at the top |
-| `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (opened above its button by `stage.show`), hint box |
+| `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (centered), hint box |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `bridge/styles.mjs` `view/look.mjs` | stylesheet loaded synchronously per window; theme, backdrop, grid and accent on `#tabbrowser-tabbox` |
 | `view/dom.mjs` | `h`, `place`, `setText` |

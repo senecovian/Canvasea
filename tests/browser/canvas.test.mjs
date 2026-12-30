@@ -958,10 +958,9 @@ describe("canvasfox on official Firefox", () => {
       app.commands.settings();
       await frames();
       const middle = el => el.getBoundingClientRect().x + el.getBoundingClientRect().width / 2;
-      const off = Math.abs(middle(app.stage.panel.el) - middle(app.stage.hud.el.querySelector('[data-cmd="settings"]')));
-      const edge = app.stage.host.getBoundingClientRect().right - app.stage.panel.el.getBoundingClientRect().right;
-      if (off > 1.5 && Math.abs(edge - 10) > 1.5) {
-        throw new Error(`settings not on its button: ${off} ${edge}`);
+      const off = Math.abs(middle(app.stage.panel.el) - middle(app.stage.host));
+      if (off > 1.5) {
+        throw new Error(`settings not centered: ${off}`);
       }
       const link = name => app.stage.panel.el.querySelector(`[data-link="${name}"]`).getBoundingClientRect();
       const row = app.stage.panel.el.querySelector(".cv-links-row").getBoundingClientRect().right;

@@ -11,8 +11,6 @@ import { createSettingsPanel } from "./settings.mjs";
 import { createSheet } from "./sheet.mjs";
 import { createToast } from "./toast.mjs";
 
-const EDGE = 10;
-
 export function createStage(doc, host) {
   const layer = name => h(doc, "div", { class: `cv-${name}` });
   const groups = layer("groups");
@@ -40,16 +38,6 @@ export function createStage(doc, host) {
   let popup = null;
   let look = null;
   system(doc.defaultView).addEventListener("change", () => dress(host, look));
-  const anchor = () => {
-    if (popup !== "settings") {
-      return;
-    }
-    const box = host.getBoundingClientRect();
-    const button = hud.button("settings").getBoundingClientRect();
-    const width = panel.el.offsetWidth;
-    const left = button.x + button.width / 2 - box.x - width / 2;
-    panel.el.style.left = `${Math.round(Math.max(EDGE, Math.min(left, box.width - width - EDGE)))}px`;
-  };
 
   return {
     host,
@@ -78,7 +66,6 @@ export function createStage(doc, host) {
         el.hidden = key !== popup;
       }
       host.classList.toggle("cv-open", !!popup);
-      anchor();
       return popup === name;
     },
     size() {
@@ -89,10 +76,7 @@ export function createStage(doc, host) {
       const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
-    refit() {
-      hud.fit();
-      anchor();
-    },
+    refit: hud.fit,
     dark: () => host.hasAttribute("cv-dark"),
     setLook(settings) {
       look = settings;
@@ -100,7 +84,6 @@ export function createStage(doc, host) {
       host.setAttribute("cv-bar", look.toolbarPlace);
       host.style.setProperty("--cv-bar", `${barHeight(look)}px`);
       hud.update(look);
-      anchor();
     },
     setCamera({ x, y, k }, toolbar, browsing) {
       doc.documentElement.toggleAttribute("cv-away", !browsing);
