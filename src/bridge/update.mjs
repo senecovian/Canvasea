@@ -7,6 +7,8 @@ const SOURCE = {
 };
 const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
 let checked = false;
+let looking = null;
+let ready = null;
 
 const get = async url => {
   const response = await fetch(url, { cache: "no-store" });
@@ -71,18 +73,38 @@ export async function installUpdate(current, app, source = SOURCE) {
   return { version };
 }
 
+export const restart = () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart);
+
+async function look(source) {
+  const current = (await (await get("chrome://canvasfox/content/version.txt")).text()).trim();
+  const result = { current, ...(await installUpdate(current, Services.dirsvc.get("GreD", Ci.nsIFile).path, source)) };
+  ready = result.version && !result.blocked ? result : null;
+  return result;
+}
+
+export async function checkUpdate(source) {
+  if (ready) {
+    return ready;
+  }
+  looking ??= look(source).finally(() => (looking = null));
+  return looking;
+}
+
+export const updateText = ({ current, version, blocked }) =>
+  !version
+    ? `Canvasfox ${current} is up to date.`
+    : blocked
+      ? `Canvasfox ${version} is out. Run the installer again to get it.`
+      : `Canvasfox ${version} is ready. Restart to use it.`;
+
 export async function update(win) {
   if (checked) {
     return;
   }
   checked = true;
-  const current = await (await get("chrome://canvasfox/content/version.txt")).text();
-  const result = await installUpdate(current, Services.dirsvc.get("GreD", Ci.nsIFile).path);
-  if (result) {
-    const label = result.blocked
-      ? `Canvasfox ${result.version} is out. Run the installer again to get it.`
-      : `Canvasfox ${result.version} is ready. Restart to use it.`;
-    const restart = { label: "Restart now", accessKey: "R", callback: () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart) };
-    win.gNotificationBox?.appendNotification("canvasfox-update", { label, priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked ? [] : [restart]);
+  const result = await checkUpdate();
+  if (result.version) {
+    const button = { label: "Restart now", accessKey: "R", callback: restart };
+    win.gNotificationBox?.appendNotification("canvasfox-update", { label: updateText(result), priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked ? [] : [button]);
   }
 }

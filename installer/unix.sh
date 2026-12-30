@@ -3,6 +3,7 @@ set -eu
 
 repo=senecovian/Canvasfox
 source_dir=${CANVASFOX_SOURCE:-}
+archive=${CANVASFOX_ARCHIVE:-}
 os=$(uname -s)
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 SUDO=
@@ -62,7 +63,7 @@ fetch_source() {
   command -v unzip >/dev/null 2>&1 || fail 'Please install unzip first.'
   fetched=$(mktemp -d)
   trap 'rm -rf "$fetched"' EXIT
-  zip=${CANVASFOX_ARCHIVE:-}
+  zip=$archive
   if [ -z "$zip" ]; then
     echo 'Downloading the latest Canvasfox...'
     zip="$fetched/canvasfox.zip"
@@ -258,10 +259,93 @@ remove_all() {
   echo 'Canvasfox removed.'
 }
 
+version_of() {
+  for name in canvasfox canvasea; do
+    if [ -f "$1/$name/version.txt" ]; then head -n 1 "$1/$name/version.txt"; return; fi
+  done
+  echo 'an early version'
+}
+
+newest_version() {
+  if [ -n "$source_dir$archive" ]; then
+    fetch_source >&2
+    found=$(head -n 1 "$source_dir/src/version.txt")
+  else
+    found=$(curl -fsSL "https://raw.githubusercontent.com/$repo/main/src/version.txt" 2>/dev/null | head -n 1 || true)
+  fi
+  case $found in '' | *[!0-9.]*) newest= ;; *) newest=$found ;; esac
+}
+
+find_installed() {
+  copy_root=
+  old_home="$old/firefox"
+  if [ "$os" = Darwin ]; then old_home="$old/Firefox.app/Contents/Resources"; fi
+  if [ -f "$home/omni.ja" ]; then
+    copy_root=$dest copy_version=$(version_of "$home")
+  elif [ -f "$old_home/omni.ja" ]; then
+    copy_root=$old copy_version=$(version_of "$old_home")
+  fi
+  copy_channel=latest
+  if [ -n "$copy_root" ] && [ "$(cat "$copy_root/channel" 2>/dev/null || true)" = esr ]; then copy_channel=esr; fi
+  added_to=$({ cat "$dest/applied.txt" "$old/applied.txt" 2>/dev/null || true; printf '%s\n' "$firefox_dir"; find_firefox; echo; } | sort -u | while IFS= read -r dir; do
+    if [ -n "$dir" ] && { [ -f "$dir/canvasfox.cfg" ] || [ -f "$dir/canvasea.cfg" ]; }; then printf '%s\n' "$dir"; fi
+  done)
+  [ -n "$copy_root$added_to" ]
+}
+
+show_installed() {
+  current=yes
+  printf '\nFound Canvasfox on this computer:\n'
+  if [ -n "$copy_root" ]; then
+    echo "  $copy_version (separate copy, Firefox $copy_channel)"
+    [ "$copy_version" = "$newest" ] || current=
+  fi
+  while IFS= read -r dir <&3; do
+    [ -n "$dir" ] || continue
+    echo "  $(version_of "$dir") (added to $dir)"
+    [ "$(version_of "$dir")" = "$newest" ] || current=
+  done 3<<LIST
+$added_to
+LIST
+  if [ -n "$newest" ]; then echo "Newest version: $newest"; else echo 'Could not check for the newest version.'; fi
+}
+
+update_installed() {
+  if [ -n "$copy_root" ]; then
+    channel=$copy_channel
+    install_copy
+  fi
+  while IFS= read -r target <&4; do
+    [ -n "$target" ] || continue
+    firefox_dir=$target
+    add_to_existing
+  done 4<<LIST
+$added_to
+LIST
+}
+
 mode=${1:-}
 channel=
 firefox_dir=
 case $mode in
+  '' | update | check)
+    if find_installed; then
+      newest_version
+      show_installed
+      if [ -z "$mode" ]; then
+        first='Update it'
+        if [ -n "$newest" ]; then first="Update to $newest (recommended)"; fi
+        if [ -n "$current" ]; then first='Reinstall it (already up to date)'; fi
+        choose 'What do you want to do?' "$first" 'Something else (install, switch Firefox version, remove)' 'Close'
+        case $reply in 1) mode=update ;; 3) exit 0 ;; esac
+      fi
+    elif [ -n "$mode" ]; then
+      fail 'Canvasfox is not installed yet.'
+    fi
+    ;;
+esac
+case $mode in
+  update | check) ;;
   new) channel=${2:-} ;;
   existing | remove) firefox_dir=${2:-} ;;
   '')
@@ -276,7 +360,7 @@ case $mode in
       3) mode=remove ;;
     esac
     ;;
-  *) fail 'Usage: [new [latest|esr] | existing [firefox-folder] | remove [firefox-folder]]' ;;
+  *) fail 'Usage: [new [latest|esr] | existing [firefox-folder] | remove [firefox-folder] | update | check]' ;;
 esac
 if [ "$mode" = new ] && [ -z "$channel" ]; then
   choose 'Which Firefox?' 'Latest (recommended)' 'ESR (changes less often)'
@@ -288,4 +372,5 @@ case $mode in
     ;;
   existing) add_to_existing ;;
   remove) remove_all ;;
+  update) update_installed ;;
 esac

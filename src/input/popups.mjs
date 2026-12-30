@@ -22,7 +22,7 @@ export function attachPopups(app) {
     app.layout();
   };
 
-  const links = { help: () => stage.show("help"), import: () => openImport(win), reset: resetSettings };
+  const links = { update: () => (close(), app.commands.checkUpdates()), help: () => stage.show("help"), import: () => openImport(win), reset: resetSettings };
 
   panel.el.addEventListener("click", event => {
     const button = event.target.closest("button");

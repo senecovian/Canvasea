@@ -1,5 +1,5 @@
 param(
-  [ValidateSet('new', 'existing', 'remove')][string]$Mode,
+  [ValidateSet('new', 'existing', 'remove', 'update', 'check')][string]$Mode,
   [ValidateSet('latest', 'esr')][string]$Channel,
   [string]$FirefoxDir,
   [ValidateSet('add', 'clear')][string]$Elevated,
@@ -160,6 +160,52 @@ function Get-Firefox {
   }
 }
 
+function Get-Version($dir) {
+  $file = 'canvasfox', 'canvasea' | ForEach-Object { "$dir\$_\version.txt" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($file) { "$(Get-Content $file -TotalCount 1)".Trim() } else { 'an early version' }
+}
+
+function Get-Newest {
+  try {
+    if ($env:CANVASFOX_SOURCE -or $env:CANVASFOX_ARCHIVE) { $text = Get-Content "$(Get-Source)\src\version.txt" -TotalCount 1 }
+    else { $text = (Invoke-WebRequest "https://raw.githubusercontent.com/$repo/main/src/version.txt" -UseBasicParsing).Content }
+    if ("$text".Trim() -match '^\d+(\.\d+)+$') { return "$text".Trim() }
+  } catch { }
+  $null
+}
+
+function Find-Installed {
+  $root = if (Test-Firefox $app) { $dest } elseif (Test-Firefox "$old\firefox") { $old }
+  if ($root) {
+    $kind = if ((Test-Path "$root\channel") -and "$(Get-Content "$root\channel" -TotalCount 1)".Trim() -eq 'esr') { 'esr' } else { 'latest' }
+    [pscustomobject]@{ Copy = $true; Channel = $kind; Version = Get-Version "$root\firefox"; Label = "separate copy, Firefox $kind" }
+  }
+  $dirs = @($FirefoxDir) + @($applied, "$old\applied.txt" | Where-Object { Test-Path $_ } | ForEach-Object { Get-Content $_ }) + @(Find-Firefox)
+  foreach ($dir in $dirs | Where-Object { $_ } | Select-Object -Unique) {
+    if ((Test-Path "$dir\canvasfox.cfg") -or (Test-Path "$dir\canvasea.cfg")) {
+      [pscustomobject]@{ Copy = $false; Dir = $dir; Version = Get-Version $dir; Label = "added to $dir" }
+    }
+  }
+}
+
+function Show-Installed($items, $newest) {
+  Write-Host "`nFound Canvasfox on this computer:"
+  foreach ($item in $items) { Write-Host "  $($item.Version) ($($item.Label))" }
+  Write-Host $(if ($newest) { "Newest version: $newest" } else { 'Could not check for the newest version.' })
+}
+
+function Update-Installed($items) {
+  foreach ($item in $items) {
+    if ($item.Copy) {
+      $script:Channel = $item.Channel
+      Install-Copy
+    } else {
+      $script:FirefoxDir = $item.Dir
+      Add-ToExisting
+    }
+  }
+}
+
 function Install-Copy {
   Assert-Closed
   Get-Source | Out-Null
@@ -243,6 +289,20 @@ if ($Elevated) {
   }
 }
 
+$installed = @()
+if (-not $Mode -or $Mode -in 'update', 'check') { $installed = @(Find-Installed) }
+if ($installed) {
+  $newest = Get-Newest
+  Show-Installed $installed $newest
+  if (-not $Mode) {
+    $current = $newest -and -not ($installed | Where-Object { $_.Version -ne $newest })
+    $first = if ($current) { 'Reinstall it (already up to date)' } elseif ($newest) { "Update to $newest (recommended)" } else { 'Update it' }
+    $picked = Read-Choice 'What do you want to do?' $first, 'Something else (install, switch Firefox version, remove)', 'Close'
+    if ($picked -eq 1) { $Mode = 'update' }
+    if ($picked -eq 3) { Remove-Temp; exit 0 }
+  }
+} elseif ($Mode -in 'update', 'check') { throw 'Canvasfox is not installed yet.' }
+
 if (-not $Mode) {
   $picked = Read-Choice 'Canvasfox' 'Install a separate copy of Firefox with Canvasfox (recommended)', 'Add Canvasfox to the Firefox you already have', 'Remove Canvasfox'
   $Mode = ('new', 'existing', 'remove')[$picked - 1]
@@ -256,5 +316,6 @@ switch ($Mode) {
   'new' { Install-Copy }
   'existing' { Add-ToExisting }
   'remove' { Remove-All }
+  'update' { Update-Installed $installed }
 }
 Remove-Temp

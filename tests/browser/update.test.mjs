@@ -45,10 +45,30 @@ describe("self update", () => {
       await IOUtils.writeUTF8(version, "9.0.0\n");
       const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip) };
       const same = await installUpdate("9.0.0", app, source);
+      const { Canvasfox } = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs");
+      while (!Canvasfox.get(window)) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      const { commands, stage } = Canvasfox.get(window);
+      const said = async from => {
+        await commands.checkUpdates(from);
+        return [...stage.toast.el.children].filter(e => !e.hidden).map(e => e.textContent);
+      };
+      const failed = await said({ ...source, version: `${source.version}.missing` });
+      const old = PathUtils.join(dir, "old.txt");
+      await IOUtils.writeUTF8(old, "0.0.1\n");
+      const current = await said({ ...source, version: PathUtils.toFileURI(old) });
+      const found = await said(source);
       const result = await installUpdate("0.3.0", app, source);
-      return { same, result, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
+      return { same, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
     });
-    assert.deepEqual(r, { same: null, result: { version: "9.0.0" }, staged: true });
+    assert.deepEqual(r, {
+      same: null,
+      result: { version: "9.0.0" },
+      failed: ["Could not check for updates. Check your connection.", "Try again"],
+      found: ["Canvasfox 9.0.0 is ready. Restart to use it.", "Restart now"],
+      current: true,
+      staged: true });
     await browser.restart();
     const after = await browser.run(async () => {
       const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;

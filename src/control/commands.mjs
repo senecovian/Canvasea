@@ -1,4 +1,5 @@
 import { lostNotes, takeLostNotes } from "../bridge/boards.mjs";
+import { checkUpdate, restart, updateText } from "../bridge/update.mjs";
 import { toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
@@ -125,6 +126,17 @@ export function createCommands(app) {
     },
     pan(dx, dy) {
       app.camera.set({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
+    },
+    async checkUpdates(source) {
+      stage.toast.show("Checking for updates\u2026");
+      try {
+        const result = await checkUpdate(source);
+        const ready = result.version && !result.blocked;
+        stage.toast.show(updateText(result), ready ? "Restart now" : null, ready ? restart : null);
+      } catch (error) {
+        console.error(error);
+        stage.toast.show("Could not check for updates. Check your connection.", "Try again", () => commands.checkUpdates(source));
+      }
     },
     lost: () => lostNotes(),
     bringLost: () => commands.bringNotes(takeLostNotes()),

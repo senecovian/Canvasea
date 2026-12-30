@@ -16,6 +16,7 @@ export function createFind(app) {
       ...notes.all().map(note => ({ title: noteTitle(note), more: note.text.replace(/\s+/g, " ").slice(0, 400), kind: "Note", run: () => (notes.activate(note.id), notes.focus(note.id)) })),
       ...tabs.groups().map(g => ({ title: g.label || "Untitled", more: `${g.members.length} pages`, kind: "Group", run: () => app.camera.show(app.items.frames().find(f => f.id === g.id)?.rect) })),
       ...(lost ? [{ title: "Bring back notes from closed windows", more: String(lost), kind: "Command", run: () => app.commands.bringLost() }] : []),
+      { title: "Check for updates", kind: "Command", run: () => app.commands.checkUpdates() },
       ...ACTIONS.filter(a => !HIDDEN.has(a.id)).map(a => ({ title: a.label, more: keysOf(app.keymap, a.id)[0] ?? "", kind: "Command", run: () => app.commands[a.id]() })),
     ];
   };

@@ -324,6 +324,19 @@ describe("canvasfox on official Firefox", () => {
     assert.match(image, /plus\.svg/);
   });
 
+  it("keeps the toolbar out while drawing", async () => {
+    const r = await browser.run(async () => {
+      const tucked = () => getComputedStyle(app.stage.hud.el, "::before").opacity === "1";
+      await app.camera.focus(app.tabs.selectedId(), 1);
+      const before = tucked();
+      app.commands.draw();
+      const drawing = tucked();
+      app.commands.draw();
+      return [before, drawing, tucked()];
+    });
+    assert.deepEqual(r, [true, false, true]);
+  });
+
   it("adds no button to the Firefox toolbar", async () => {
     assert.equal(await browser.run(() => !!document.getElementById("canvasfox-button")), false);
   });

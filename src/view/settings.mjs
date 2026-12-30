@@ -2,6 +2,7 @@ import { SETTINGS } from "../core/settings.mjs";
 import { h } from "./dom.mjs";
 
 const LINKS = [
+  ["update", "Check for updates"],
   ["help", "Keyboard shortcuts"],
   ["import", "Import from another browser"],
   ["reset", "Reset settings"],
