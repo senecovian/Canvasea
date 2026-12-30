@@ -3,5 +3,5 @@ __pycache__/
 engine/
 obj-*/
 setup.log
-shots/
+/shots/
 release/
