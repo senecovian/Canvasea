@@ -19,7 +19,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
 | `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
 | `control/find.mjs` `view/find.mjs` `core/search.mjs` | find panel |
-| `control/menu.mjs` `view/menu.mjs` | right-click menus |
+| `control/menu.mjs` `view/menu.mjs` | right-click menus; `⋯` and page list, second click on the button closes |
 | `control/sync.mjs` | tab events, page focus/click to selection, window-resize refit, setting changes |
 | `control/hints.mjs` | first-run hints, progress in pref `canvasfox_hint` |
 | `core/geometry.mjs` | camera math, rects |

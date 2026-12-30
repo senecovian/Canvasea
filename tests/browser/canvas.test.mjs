@@ -514,6 +514,41 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { alone: true, seen: ["1 / 3", "One 2 / 3", "Two 3 / 3", "Two 3 / 3"], list: ["One", "Two*"], tip: "Next page (Ctrl+PageDown)" });
   });
 
+  it("closes the toolbar menus on a second click", async () => {
+    const r = await browser.run(async () => {
+      const popup = () => document.getElementById("canvasfox-menu");
+      const out = [];
+      for (const id of ["more", "pageList"]) {
+        const el = app.stage.hud.button(id);
+        const press = () => {
+          el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+          el.click();
+        };
+        const open = step => waitFor(() => popup()?.state === "open", `${id} open ${step}`);
+        const gone = () => waitFor(() => !popup(), `${id} closed`);
+        const later = () => new Promise(done => setTimeout(done, 150));
+        await later();
+        press();
+        await open(1);
+        press();
+        await gone();
+        press();
+        await open(2);
+        popup().hidePopup();
+        press();
+        await gone();
+        await later();
+        press();
+        await open(3);
+        popup().hidePopup();
+        await gone();
+        out.push(id);
+      }
+      return out;
+    });
+    assert.deepEqual(r, ["more", "pageList"]);
+  });
+
   it("keeps page titles clear of a toolbar at the top", async () => {
     const r = await browser.run(async () => {
       const id = app.tabs.selectedId();
