@@ -784,9 +784,11 @@ describe("canvasfox on official Firefox", () => {
       const [about] = new Localization(["branding/brand.ftl", "browser/aboutDialog.ftl"], true).formatMessagesSync([{ id: "aboutDialog-title" }]);
       const logo = await (await fetch("chrome://branding/content/about-logo.png")).text();
       const name = Services.strings.createBundle("chrome://branding/locale/brand.properties").GetStringFromName("brandShortName");
-      return { title: document.title.endsWith("Canvasfox"), about: about.attributes[0].value, logo: logo.includes("<svg"), name };
+      const { RemoteL10n } = ChromeUtils.importESModule("resource:///modules/asrouter/RemoteL10n.sys.mjs");
+      const card = await RemoteL10n.formatLocalizableText({ string_id: "set-default-menu-message-row-layout-title" });
+      return { title: document.title.endsWith("Canvasfox"), about: about.attributes[0].value, logo: logo.includes("<svg"), name, card };
     });
-    assert.deepEqual(r, { title: true, about: "About Canvasfox", logo: true, name: "Canvasfox" });
+    assert.deepEqual(r, { title: true, about: "About Canvasfox", logo: true, name: "Canvasfox", card: "Make Canvasfox your primary browser" });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

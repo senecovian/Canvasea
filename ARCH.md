@@ -119,7 +119,7 @@ Linux and macOS: never run.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 - Theme (director): `stage.setLook` sets `cv-dark` on the tabbox from the `theme` setting (`auto` = system). Style dark mode with `#tabbrowser-tabbox[cv-dark]`, never `@media (prefers-color-scheme)`; canvas code asks `stage.dark()`.
-- Name and logo (director): only in Canvasfox's own copy (`ownCopy` path, pref `canvasfox.brand` forces), applied by the loader before any window. Firefox files stay unchanged. The brand `.ftl` originals are read at runtime and rewritten, so new terms survive; the mock L10n source must use metasource `app` or packaged strings win. Vendor stays Mozilla, the trademark line stays. `firefox.exe`, Task Manager and notification names are still Firefox.
+- Name and logo (director): only in Canvasfox's own copy (`ownCopy` path, pref `canvasfox.brand` forces), applied by the loader before any window. Firefox files stay unchanged. The brand `.ftl` originals are read at runtime and rewritten, so new terms survive; the mock L10n source must use metasource `app` or packaged strings win. It also turns `asrouter.useRemoteL10n` off: Firefox's extra `cfr` source next to ours makes async formatting return null (blank buttons in the app menu). Vendor stays Mozilla, the trademark line stays. `firefox.exe`, Task Manager and notification names are still Firefox.
 
 ## Test gotchas
 - Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvasfox.zoom` 100. A real window paints correctly.

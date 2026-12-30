@@ -16,6 +16,7 @@ const read = uri => {
 
 export function brand(manifest) {
   Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(manifest);
+  Services.prefs.getDefaultBranch(null).setBoolPref("browser.newtabpage.activity-stream.asrouter.useRemoteL10n", false);
   const files = Object.entries(FILES).map(([path, url]) => ({ path: `${ROOT}en-US/${path}`, source: rebrand(read(url)) }));
   L10nRegistry.getInstance().registerSources([L10nFileSource.createMock("canvasfox-brand", "app", ["en-US"], `${ROOT}{locale}/`, files)]);
 }
