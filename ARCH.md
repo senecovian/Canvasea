@@ -42,7 +42,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 | `input/keys.mjs` `input/settings.mjs` | shortcuts; settings panel clicks |
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
-| `css/card.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
+| `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
 | `icon.svg` | toolbar button, Linux launcher icon |
 | `canvasea.js` | default prefs (override firefox.js) |
 
@@ -61,6 +61,8 @@ Linux and macOS: never run.
 - `app = {win, model, tabs, panels, stage, camera, cards, groups, live, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
+- Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 80% -> 125%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
+- HUD "Close all" closes unpinned tabs on the second click within 4 s.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
 - Tab strip is Firefox's own. `browsing` = k >= resting zoom of the selected card; else root `cv-away` hides it (toolbar row and window buttons stay). While browsing, closing the current tab flies to the next.
@@ -74,7 +76,7 @@ Linux and macOS: never run.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
-- Persisted: tab value `canvasea` = rect (ignored without `uid`).
+- Persisted: tab value `canvasea` = rect + zoom (ignored without `uid`).
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas

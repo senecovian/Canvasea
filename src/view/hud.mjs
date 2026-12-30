@@ -5,6 +5,7 @@ const ITEMS = [
   ["group", "Group", "Group selection (G)"],
   ["ungroup", "Ungroup", "Ungroup selection (Shift+G)"],
   ["tidy", "Tidy", "Arrange pages (T)"],
+  ["closeAll", "Close all", "Close every unpinned tab (click twice)"],
   null,
   ["zoomOut", "−", "Zoom out"],
   ["actual", "100%", "Switch between page zoom and full size"],
@@ -30,6 +31,10 @@ export function createHud(doc) {
   return {
     el,
     setZoom: k => setText(buttons.actual, `${Math.round(k * 100)}%`),
+    setCloseAll(count) {
+      buttons.closeAll.classList.toggle("cv-armed", !!count);
+      setText(buttons.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
+    },
     setSelection(count, grouped) {
       buttons.group.hidden = !count;
       buttons.ungroup.hidden = !grouped;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, stepZoom, LIVE_LIMIT } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
@@ -47,4 +47,13 @@ test("tab strip shows at the resting zoom and above", () => {
   assert.ok(browsing(0.8, 0.8));
   assert.ok(browsing(1, 0.8));
   assert.ok(!browsing(0.79, 0.8));
+});
+
+test("page zoom makes up for the canvas zoom unless chosen", () => {
+  assert.equal(pageZoom(null, 0.8), 1.25);
+  assert.equal(pageZoom(undefined, 1), 1);
+  assert.equal(pageZoom(0.9, 0.8), 0.9);
+  assert.equal(stepZoom(1.25, 1), 1.43);
+  assert.equal(stepZoom(1.25, -1), 1.1);
+  assert.equal(stepZoom(2.4, 1), 2.4);
 });

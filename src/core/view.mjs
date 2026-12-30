@@ -9,6 +9,13 @@ export const LABEL_PX = 420;
 
 export const browsing = (k, rest) => k >= rest - 0.001;
 
+export const PAGE_ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.43, 1.7, 2, 2.4];
+
+export const pageZoom = (chosen, rest) => chosen ?? Math.round(100 / rest) / 100;
+
+export const stepZoom = (value, step) =>
+  (step > 0 ? PAGE_ZOOMS.find(z => z > value + 0.005) : PAGE_ZOOMS.findLast(z => z < value - 0.005)) ?? value;
+
 export const project = (cam, r) => ({ x: r.x * cam.k + cam.x, y: r.y * cam.k + cam.y, w: r.w * cam.k, h: r.h * cam.k });
 
 export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k, y: (vh - r.h * k) / 2 - r.y * k });

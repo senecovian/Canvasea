@@ -171,8 +171,11 @@ export function attachPointer(app) {
   host.addEventListener("click", event => {
     const { target } = event;
     const cmd = target.closest("[data-cmd]")?.dataset.cmd;
+    const zoom = target.closest("[data-zoom]")?.dataset.zoom;
     if (cmd) {
       app.commands[cmd]();
+    } else if (zoom !== undefined) {
+      app.commands.pageZoom(idFrom(target), Number(zoom));
     } else if (target.closest(".cv-close")) {
       app.commands.closeSelected([idFrom(target)]);
     } else if (target.closest(".cv-dot")) {

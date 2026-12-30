@@ -1,10 +1,19 @@
 import { toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
-import { FOCUS_K } from "../core/view.mjs";
+import { FOCUS_K, pageZoom, stepZoom } from "../core/view.mjs";
+
+const ARM_MS = 4000;
 
 export function createCommands(app) {
-  const { model, tabs, stage } = app;
+  const { win, model, tabs, panels, stage } = app;
+  let armed = 0;
+
+  const disarm = () => {
+    win.clearTimeout(armed);
+    armed = 0;
+    stage.hud.setCloseAll(0);
+  };
 
   const items = () => {
     const groupOf = new Map(tabs.list().map(i => [i.id, i.group]));
@@ -36,6 +45,26 @@ export function createCommands(app) {
       tabs.close(ids);
       app.quiet = false;
       app.render();
+    },
+    closeAll() {
+      const doomed = app.list.filter(i => !i.tab.pinned).map(i => i.id);
+      if (!armed) {
+        stage.hud.setCloseAll(doomed.length);
+        armed = win.setTimeout(disarm, ARM_MS);
+        return;
+      }
+      disarm();
+      commands.closeSelected(doomed);
+      app.camera.focus(tabs.selectedId());
+    },
+    pageZoom(id, step) {
+      const card = model.cards.get(id);
+      const tab = tabs.get(id);
+      const now = app.live.has(id) ? tab.linkedBrowser.fullZoom : pageZoom(card.zoom, app.rest);
+      card.zoom = step ? stepZoom(now, step) : null;
+      panels.reset(tab);
+      app.save([id]);
+      app.layout();
     },
     enter() {
       const [id] = model.selection;

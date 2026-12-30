@@ -17,10 +17,13 @@ export function createCard(doc, id) {
   const title = h(doc, "span", { class: "cv-title" });
   const site = h(doc, "span", { class: "cv-site" });
   const close = h(doc, "button", { class: "cv-close", title: "Close tab", "aria-label": "Close tab" });
+  const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, text);
+  const level = step(0, "100%", "Reset page zoom");
+  const zoom = h(doc, "span", { class: "cv-zoom" }, step(-1, "−", "Make page smaller"), level, step(1, "+", "Make page bigger"));
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", icon, title, site, close);
+  const head = part("cv-head", icon, title, site, zoom, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
@@ -50,6 +53,7 @@ export function createCard(doc, id) {
       }
       head.hidden = box.w < 150;
     },
+    setZoom: value => setText(level, `${Math.round(value * 100)}%`),
     setInfo({ icon: src = null, title: text, url, busy, current, selected }) {
       const image = src || FALLBACK_ICON;
       if (icon.getAttribute("src") !== image) {

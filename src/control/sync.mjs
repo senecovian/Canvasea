@@ -38,6 +38,7 @@ export function attachSync(app) {
     }
   };
   gBrowser.tabpanels.addEventListener("mousedown", press, true);
+  gBrowser.tabpanels.addEventListener("FullZoomChange", app.schedule, true);
   win.addEventListener("mouseup", () => (pressing = false), true);
 
   gBrowser.tabpanels.addEventListener(
@@ -77,6 +78,9 @@ export function attachSync(app) {
     const { zoom } = app.settings;
     app.settings = next;
     stage.panel.update(next);
+    if (next.zoom !== zoom) {
+      app.rest = next.zoom / 100;
+    }
     if (next.zoom !== zoom && atRest(model.camera.k, zoom / 100)) {
       camera.focus(tabs.selectedId());
     } else {

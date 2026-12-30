@@ -98,3 +98,8 @@
     opacity: 0;
   }
 }
+
+.cv-hud .cv-armed {
+  background: #ff453a;
+  color: #fff;
+}

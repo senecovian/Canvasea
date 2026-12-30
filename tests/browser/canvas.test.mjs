@@ -156,12 +156,54 @@ describe("canvasea on official Firefox", () => {
     assert.deepEqual(r, { near: ["visible", "none"], far: ["hidden", "flex"] });
   });
 
+  it("zooms each page to make up for the canvas, with its own controls", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Zoom", "#eff");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      await frames();
+      const z = () => Math.round(tab.linkedBrowser.fullZoom * 100);
+      const button = step => app.cards.get(id).head.querySelector(`[data-zoom="${step}"]`);
+      const auto = z();
+      tab.linkedBrowser.loadURI(Services.io.newURI("data:text/html,<title>Next</title>next"), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => tab.label === "Next", "navigated");
+      await sleep(300);
+      const navigated = z();
+      app.commands.actual();
+      await frames();
+      const full = z();
+      app.commands.actual();
+      button(1).click();
+      await frames();
+      const bigger = [z(), button(0).textContent];
+      button(0).click();
+      await frames();
+      return { auto, navigated, full, bigger, reset: z(), others: Math.round(gBrowser.tabs[0].linkedBrowser.fullZoom * 100) };
+    });
+    assert.deepEqual(r, { auto: 125, navigated: 125, full: 100, bigger: [143, "143%"], reset: 125, others: 125 });
+  });
+
+  it("closes every tab on the second click", async () => {
+    const r = await browser.run(async () => {
+      await addPage("A", "#fdd");
+      await addPage("B", "#dfd");
+      app.render();
+      const button = app.stage.hud.el.querySelector('[data-cmd="closeAll"]');
+      button.click();
+      const asked = [button.textContent, gBrowser.tabs.length];
+      button.click();
+      return { asked, tabs: gBrowser.tabs.length, cards: app.cards.size, label: button.textContent };
+    });
+    assert.deepEqual(r, { asked: ["Close 3 tabs?", 3], tabs: 1, cards: 1, label: "Close all" });
+  });
+
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {
     await browser.run(async () => {
       const tabs = [await addPage("Alpha", "#fee"), await addPage("Beta", "#efe")];
       app.render();
       const ids = tabs.map(t => app.tabs.idOf(t));
-      Object.assign(app.model.cards.get(ids[0]), { x: 1234, y: -567, w: 500, h: 333, fit: false });
+      Object.assign(app.model.cards.get(ids[0]), { x: 1234, y: -567, w: 500, h: 333, fit: false, zoom: 1.1 });
       app.save([ids[0]]);
       app.tabs.rename(app.tabs.group(ids), "Work");
       app.render();
@@ -172,8 +214,8 @@ describe("canvasea on official Firefox", () => {
       const tab = await waitFor(() => gBrowser.tabs.find(t => t.label === "Alpha"), "tab restored");
       app.render();
       const card = app.model.cards.get(app.tabs.idOf(tab));
-      return { rect: [card.x, card.y, card.w, card.h].map(Math.round), group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length };
+      return { rect: [card.x, card.y, card.w, card.h].map(Math.round), zoom: card.zoom, group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length };
     });
-    assert.deepEqual(r, { rect: [1234, -567, 500, 333], group: "Work", all: true });
+    assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true });
   });
 });

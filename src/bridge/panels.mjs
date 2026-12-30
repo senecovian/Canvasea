@@ -2,10 +2,13 @@ const RADIUS = 10;
 
 export function createPanels(win) {
   const doc = win.document;
+  const applied = new WeakMap();
+  const pdf = browser => browser.contentPrincipal?.originNoSuffix === "resource://pdf.js";
   const panelOf = tab => (tab.linkedPanel ? doc.getElementById(tab.linkedPanel) : null);
 
   return {
-    show(tab, box, size, k, z) {
+    reset: tab => applied.delete(tab.linkedBrowser),
+    show(tab, box, size, k, z, zoom) {
       const panel = panelOf(tab);
       if (!panel) {
         return false;
@@ -18,6 +21,11 @@ export function createPanels(win) {
         browser.renderLayers = true;
         browser.docShellIsActive = true;
       }
+      if (applied.get(browser) !== zoom && !pdf(browser)) {
+        win.ZoomManager.setZoomForBrowser(browser, zoom);
+        browser.tabHasCustomZoom = true;
+        applied.set(browser, zoom);
+      }
       const ratio = win.devicePixelRatio;
       const snap = v => Math.round(v * ratio) / ratio;
       panel.style.width = `${size.w}px`;
@@ -25,7 +33,7 @@ export function createPanels(win) {
       panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px) scale(${k})`;
       panel.style.zIndex = z;
       panel.style.borderRadius = `${RADIUS / k}px`;
-      return true;
+      return browser.fullZoom;
     },
     park(tab) {
       const panel = panelOf(tab);

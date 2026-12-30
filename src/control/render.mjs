@@ -1,5 +1,5 @@
 import { freeSlot, groupRect } from "../core/layout.mjs";
-import { liveSet, project } from "../core/view.mjs";
+import { liveSet, pageZoom, project } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
@@ -60,9 +60,10 @@ export function createRender(app) {
       const box = project(cam, card);
       boxes.set(card.uid, box);
       view.setBox(box, card.z);
-      if (app.live.has(id)) {
-        panels.show(tab, box, card, cam.k, card.z);
-      } else if (panels.park(tab) || view.shotUrl === null) {
+      const zoom = pageZoom(card.zoom, app.rest);
+      const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
+      view.setZoom(shown || zoom);
+      if (!app.live.has(id) && ( panels.park(tab) || view.shotUrl === null)) {
         view.shotUrl ??= "";
         app.shoot(id);
       }

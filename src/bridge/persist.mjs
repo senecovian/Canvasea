@@ -16,7 +16,7 @@ const round = obj => JSON.stringify(obj, (_, v) => (typeof v === "number" ? Math
 
 export const loadRect = tab => parse(SessionStore.getCustomTabValue(tab, KEY));
 
-export const saveRect = (tab, { x, y, w, h, uid, from, fit }) =>
-  SessionStore.setCustomTabValue(tab, KEY, round({ x, y, w, h, uid, from, fit }));
+export const saveRect = (tab, { x, y, w, h, uid, from, fit, zoom }) =>
+  SessionStore.setCustomTabValue(tab, KEY, round({ x, y, w, h, uid, from, fit, zoom }));
 
 export const restored = () => SessionStore.promiseAllWindowsRestored;
