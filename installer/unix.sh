@@ -30,6 +30,10 @@ esac
 
 fail() { echo "$1" >&2; exit 1; }
 
+if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+  fail 'Run this without sudo. It asks for your password only if it needs it.'
+fi
+
 ask() { printf '%s ' "$1"; read -r reply || fail 'Nothing was entered.'; }
 
 choose() {
@@ -115,6 +119,15 @@ assert_closed() {
       pkill -f "$old/firefox" || true
       sleep 1
     fi
+  done
+}
+
+claim_files() {
+  for path in "$dest" "$old" "$launcher" "$HOME/.mozilla" "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla"; do
+    [ -e "$path" ] && [ -n "$(find "$path" ! -user "$(id -u)" 2>/dev/null | head -n 1)" ] || continue
+    choose "$path belongs to another user, so Firefox cannot open it." 'Fix it (asks for your password)' 'Cancel'
+    [ "$reply" = 1 ] || exit 1
+    sudo chown -R "$(id -u):$(id -g)" "$path"
   done
 }
 
@@ -209,12 +222,14 @@ ENTRY
 }
 
 install_copy() {
+  claim_files
   assert_closed
   fetch_source
   move_old_install
   if [ ! -f "$home/omni.ja" ] || [ "$(cat "$dest/channel" 2>/dev/null || true)" != latest ]; then download; fi
   if [ -d "$dest/Profile-esr" ] && [ ! -d "$dest/Profile" ]; then mv "$dest/Profile-esr" "$dest/Profile"; fi
   add_canvasfox "$home"
+  mkdir -p "$dest/Profile"
   write_launcher
 }
 
@@ -237,6 +252,7 @@ add_to_existing() {
 }
 
 remove_all() {
+  claim_files
   assert_closed
   move_old_install
   { cat "$dest/applied.txt" 2>/dev/null || true; printf '%s\n' "$firefox_dir"; find_firefox; echo; } | sort -u > "${TMPDIR:-/tmp}/canvasfox-targets.$$"

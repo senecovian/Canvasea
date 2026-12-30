@@ -77,7 +77,7 @@ cd Canvasfox
 sh installer/linux.sh
 ```
 
-On macOS, run `sh installer/macos.command` instead of the last line.
+On macOS, run `sh installer/macos.command` instead of the last line. Do not use `sudo`; the script asks for your password only if it needs it.
 
 ### Your options
 
@@ -219,6 +219,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | The canvas disappeared after a Firefox update | Run setup again. |
 | Normal tabs and a notice instead of the canvas | Canvasfox could not start on this Firefox version and stepped aside. Check for a newer Canvasfox by running setup again. |
 | "Run the installer again to get it" | Run setup and choose **Update**. Versions up to 1.0.3 could only update themselves once; this fixes it. It also appears if Canvasfox cannot write to that Firefox's folder. |
+| Linux or macOS: "Your Firefox profile cannot be loaded" | Download Canvasfox again and run the script without `sudo`. It offers to fix files that belong to another user. |
 | Setup cannot change your Firefox | Snap, Flatpak and Microsoft Store versions are locked. Use the separate copy. |
 | You want one profile without the canvas | In that profile, open `about:config`, set `canvasfox.disabled` to `true` and restart. |
 
