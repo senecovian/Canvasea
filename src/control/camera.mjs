@@ -11,6 +11,7 @@ export function createCamera(app) {
   let running = null;
   let back = null;
   let settling = 0;
+  let homed = null;
 
   const stop = () => {
     running?.cancel();
@@ -24,6 +25,11 @@ export function createCamera(app) {
   };
 
   const everything = () => bounds(app.items.all().map(i => i.rect));
+
+  const all = () => {
+    const { w, h } = stage.size();
+    return fit(everything(), w, h, 72, 1);
+  };
 
   const measure = id => {
     const { w, h } = stage.size();
@@ -54,17 +60,21 @@ export function createCamera(app) {
       return rect ? fly(fit(rect, w, h, 72, 1)) : Promise.resolve();
     },
     overview() {
-      const { w, h } = stage.size();
       stage.under.focus();
-      return fly(fit(everything(), w, h, 72, 1));
+      return fly(all());
     },
+    home() {
+      homed = all();
+      back = homed.k;
+      app.setCamera(homed);
+    },
+    atHome: () => model.camera === homed,
     toggle() {
       if (back !== null && model.camera.k === back) {
         back = null;
         return camera.focus(tabs.selectedId());
       }
-      const { w, h } = stage.size();
-      back = fit(everything(), w, h, 72, 1).k;
+      back = all().k;
       return camera.overview();
     },
     zoom(factor, point) {

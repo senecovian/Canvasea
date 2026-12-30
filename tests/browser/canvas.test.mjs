@@ -776,8 +776,11 @@ describe("canvasfox on official Firefox", () => {
       const tab = await waitFor(() => gBrowser.tabs.find(t => t.label === "Alpha"), "tab restored");
       app.render();
       const card = app.model.cards.get(app.tabs.idOf(tab));
-      return { rect: [card.x, card.y, card.w, card.h].map(Math.round), zoom: card.zoom, group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length };
+      const { w, h } = app.stage.size();
+      const screen = app.items.all().map(({ rect: c }) => [c.x, c.y, c.x + c.w, c.y + c.h].map((v, i) => v * app.model.camera.k + (i % 2 ? app.model.camera.y : app.model.camera.x)));
+      const overview = screen.every(([l, t, right, bottom]) => l > -1 && t > -1 && right < w + 1 && bottom < h + 1);
+      return { rect: [card.x, card.y, card.w, card.h].map(Math.round), zoom: card.zoom, group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length, overview };
     });
-    assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true });
+    assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true, overview: true });
   });
 });

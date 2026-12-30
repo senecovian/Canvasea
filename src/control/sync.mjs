@@ -91,7 +91,11 @@ export function attachSync(app) {
       return;
     }
     const rest = atRest(model.camera.k, app.settings.zoom / 100);
-    if (app.items.refit(app.defaultSize())) {
+    const home = camera.atHome();
+    const refitted = app.items.refit(app.defaultSize());
+    if (home) {
+      camera.home();
+    } else if (refitted) {
       const id = tabs.selectedId();
       if (rest || !camera.comfortable(id)) {
         app.setCamera(camera.at(id, rest ?? undefined));

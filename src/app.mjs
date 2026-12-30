@@ -3,7 +3,7 @@ import { CARD } from "./core/layout.mjs";
 import { atRest, browsing } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
-import { saveRect } from "./bridge/persist.mjs";
+import { restored, saveRect } from "./bridge/persist.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
 import { loadKeys, loadSettings, watchKeys } from "./bridge/settings.mjs";
 import { keymap, keysOf } from "./core/keys.mjs";
@@ -115,6 +115,12 @@ export function createApp(win, board) {
 
   app.render();
   app.hint = createHints(app);
-  app.setCamera(app.camera.at(tabs.selectedId()));
+  app.camera.home();
+  restored().then(() => {
+    if (app.camera.atHome()) {
+      app.render();
+      app.camera.home();
+    }
+  });
   return app;
 }
