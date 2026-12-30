@@ -107,6 +107,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 
 - **Real pages, not thumbnails.** Click, type and scroll in a page right where it sits.
 - **Starts in the overview.** Everything you have open, sized to fill the window.
+- **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.

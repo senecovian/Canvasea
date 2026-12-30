@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true, "canvasfox.brand": true };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -758,6 +758,16 @@ describe("canvasfox on official Firefox", () => {
       return { normal, secret };
     });
     assert.deepEqual(r, { normal: [0, true], secret: [0, true] });
+  });
+
+  it("calls itself Canvasfox and shows its own logo", async () => {
+    const r = await browser.run(async () => {
+      const [about] = new Localization(["branding/brand.ftl", "browser/aboutDialog.ftl"], true).formatMessagesSync([{ id: "aboutDialog-title" }]);
+      const logo = await (await fetch("chrome://branding/content/about-logo.png")).text();
+      const name = Services.strings.createBundle("chrome://branding/locale/brand.properties").GetStringFromName("brandShortName");
+      return { title: document.title.endsWith("Canvasfox"), about: about.attributes[0].value, logo: logo.includes("<svg"), name };
+    });
+    assert.deepEqual(r, { title: true, about: "About Canvasfox", logo: true, name: "Canvasfox" });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

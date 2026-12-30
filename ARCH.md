@@ -37,6 +37,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from `main` |
+| `bridge/brand.sys.mjs` `core/brand.mjs` | Canvasfox name inside the browser: registers the override manifest and rewritten brand `.ftl` files |
+| `brand/brand.manifest` `brand/brand.properties` `brand/wordmark.svg` | `chrome://branding` logo, wordmark and string overrides |
 | `core/notes.mjs` `core/strokes.mjs` | note model and its ink undo; stroke points, bounds, hit test |
 | `core/boards.mjs` `bridge/boards.mjs` | one board (notes + canvas strokes) per window: file, backups, pictures |
 | `bridge/notes.mjs` `bridge/clipboard.mjs` | brush pref, PNG export; copy, paste, drop reading, show file |
@@ -115,6 +117,8 @@ Linux and macOS: never run.
 - Only shortcuts marked `everywhere` work while a web page has focus. Custom keys: pref `canvasfox_keys`.
 - Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; pen, marker, eraser and text keep their own ink; new notes reuse the last paper; on the canvas the eraser removes whole strokes and text makes a `clear` note. Default ink turns light on dark paper and dark canvas. Brush persists in pref `canvasfox_brush`. The tool bar never takes focus.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
+
+- Name and logo (director): only in Canvasfox's own copy (`ownCopy` path, pref `canvasfox.brand` forces), applied by the loader before any window. Firefox files stay unchanged. The brand `.ftl` originals are read at runtime and rewritten, so new terms survive; the mock L10n source must use metasource `app` or packaged strings win. Vendor stays Mozilla, the trademark line stays. `firefox.exe`, Task Manager and notification names are still Firefox.
 
 ## Test gotchas
 - Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvasfox.zoom` 100. A real window paints correctly.
