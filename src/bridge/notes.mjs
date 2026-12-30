@@ -1,4 +1,4 @@
-import { createHistory, parseNotes } from "../core/notes.mjs";
+import { createHistory, parseNotes, parseSheet, SHEET } from "../core/notes.mjs";
 
 const FILE = "canvasfox-notes.json";
 const TYPING_MS = 400;
@@ -8,6 +8,7 @@ function createStore() {
   const notes = new Map();
   const histories = new Map();
   const listeners = new Set();
+  const sheet = { id: SHEET, strokes: [] };
   const path = PathUtils.join(PathUtils.profileDir, FILE);
   let timer = null;
   const { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
@@ -15,7 +16,7 @@ function createStore() {
   const flush = () => {
     clearTimeout(timer);
     timer = null;
-    return IOUtils.writeUTF8(path, JSON.stringify({ notes: [...notes.values()] }), { tmpPath: `${path}.tmp` });
+    return IOUtils.writeUTF8(path, JSON.stringify({ notes: [...notes.values()], sheet: sheet.strokes }), { tmpPath: `${path}.tmp` });
   };
 
   const load = async () => {
@@ -23,7 +24,9 @@ function createStore() {
       return;
     }
     try {
-      for (const note of parseNotes(await IOUtils.readUTF8(path))) {
+      const text = await IOUtils.readUTF8(path);
+      sheet.strokes = parseSheet(text);
+      for (const note of parseNotes(text)) {
         notes.set(note.id, note);
       }
     } catch (error) {
@@ -37,10 +40,12 @@ function createStore() {
   return {
     ready: load().then(() => emit(null)),
     all: () => [...notes.values()],
-    get: id => notes.get(id),
+    get: id => (id === SHEET ? sheet : notes.get(id)),
     history: id => histories.get(id) ?? histories.set(id, createHistory()).get(id),
     put(note, source, typing = false) {
-      notes.set(note.id, note);
+      if (note.id !== SHEET) {
+        notes.set(note.id, note);
+      }
       clearTimeout(timer);
       if (typing) {
         timer = setTimeout(flush, TYPING_MS);

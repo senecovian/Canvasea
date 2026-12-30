@@ -44,6 +44,7 @@ export function createCommands(app) {
       tabs.open();
     },
     newNote: () => app.notes.create(),
+    draw: () => app.notes.setDrawing(!app.notes.drawing),
     closeSelected(ids = [...model.selection]) {
       if (!ids.length) {
         return;
@@ -119,7 +120,9 @@ export function createCommands(app) {
       app.render();
     },
     dismiss() {
-      if (model.selection.size) {
+      if (app.notes.drawing) {
+        app.notes.setDrawing(false);
+      } else if (model.selection.size) {
         model.selection.clear();
         app.render();
       } else {

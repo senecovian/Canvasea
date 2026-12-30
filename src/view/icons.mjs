@@ -9,7 +9,8 @@ const PATHS = {
   ellipse: "M8 3a6 5 0 1 0 .01 0z",
   undo: "M6 3L3 6l3 3M3 6h6a4 4 0 0 1 0 8H7",
   redo: "M10 3l3 3-3 3M13 6H7a4 4 0 0 0 0 8h2",
-  clear: "M3 5h10M6 5V3h4v2M4.5 5l.7 9h5.6l.7-9",
+  clear: "M3 3h10v10H3zM6 6l4 4M10 6l-4 4",
+  trash: "M3 5h10M6 5V3h4v2M4.5 5l.7 9h5.6l.7-9",
   pattern: "M2 5h12M2 8h12M2 11h12",
   save: "M8 2v8M4.5 7L8 10.5 11.5 7M3 13h10",
 };

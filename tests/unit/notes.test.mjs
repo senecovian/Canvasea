@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { commit, createHistory, createNote, extend, parseNotes, startStroke, step, wrap } from "../../src/core/notes.mjs";
+import { commit, createHistory, createNote, extend, parseNotes, parseSheet, startStroke, step, strokeRect, wrap } from "../../src/core/notes.mjs";
 
 test("strokes collect points; shapes keep two", () => {
   const pen = startStroke("pen", "#000", 4, 0, 0, 0.5);
@@ -36,4 +36,11 @@ test("export text wraps by words, then letters", () => {
   const measure = t => t.length;
   assert.deepEqual(wrap("one two three", measure, 7), ["one two ", "three"]);
   assert.deepEqual(wrap("abcdefgh\nx", measure, 3), ["abc", "def", "gh", "x"]);
+});
+
+test("canvas drawing loads and reports stroke bounds", () => {
+  const stroke = { tool: "pen", points: [[4, 9, 0.5], [-1, 2, 0.5]] };
+  assert.deepEqual(parseSheet(JSON.stringify({ sheet: [stroke, {}] })), [stroke]);
+  assert.deepEqual(parseSheet('{"notes":[]}'), []);
+  assert.deepEqual(strokeRect(stroke), { x: -1, y: 2, w: 5, h: 7 });
 });

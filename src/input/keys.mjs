@@ -5,6 +5,7 @@ const PLAIN = {
   Backspace: "closeSelected",
   n: "newTab",
   m: "newNote",
+  d: "draw",
   g: "group",
   G: "ungroup",
   t: "tidy",
@@ -35,6 +36,8 @@ export function attachKeys(app) {
     } else if (ARROWS[event.key] && !accel) {
       const [x, y] = ARROWS[event.key];
       app.commands.pan(x * 80, y * 80);
+    } else if (accel && app.notes.drawing && ["z", "y"].includes(event.key.toLowerCase())) {
+      app.notes.act("act", event.key.toLowerCase() === "y" || event.shiftKey ? "redo" : "undo");
     } else if (accel && event.key === "a") {
       app.commands.selectAll();
     } else if (!accel && PLAIN[event.key]) {

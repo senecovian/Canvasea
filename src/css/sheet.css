@@ -1,0 +1,23 @@
+.cv-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cv-drawing #canvasfox {
+  cursor: crosshair;
+}
+
+.cv-noteonly {
+  display: contents;
+}
+
+.cv-paintbar[data-mode="sheet"] :is(.cv-noteonly, [data-tool="text"]) {
+  display: none;
+}
+
+.cv-hud button.cv-on {
+  box-shadow: inset 0 0 0 2px var(--cv-accent);
+}

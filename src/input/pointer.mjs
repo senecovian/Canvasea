@@ -202,7 +202,7 @@ export function attachPointer(app) {
         under.focus();
         app.schedule();
       });
-    } else if (target === under) {
+    } else if (target === under && !app.notes.drawing) {
       app.commands.newTab(stage.local(event));
     }
   });

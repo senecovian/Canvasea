@@ -21,7 +21,7 @@ export function createRender(app) {
     const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
     const saved = loadRect(tab);
     const stored = saved?.uid ? saved : null;
-    const rect = stored ?? freeSlot([...model.cards.values(), ...frames(), ...app.notes.rects()], origin, app.spawnAt ?? app.defaultSize());
+    const rect = stored ?? freeSlot([...model.cards.values(), ...frames(), ...app.notes.rects(), ...app.notes.inkRects()], origin, app.spawnAt ?? app.defaultSize());
     if (!stored && app.spawnAt) {
       Object.assign(rect, app.spawnAt);
     }

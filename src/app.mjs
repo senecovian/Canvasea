@@ -17,6 +17,7 @@ import { attachPointer } from "./input/pointer.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
 import { attachNotes } from "./input/notes.mjs";
+import { attachSheet } from "./input/sheet.mjs";
 import { attachSettings } from "./input/settings.mjs";
 
 export function createApp(win) {
@@ -86,6 +87,7 @@ export function createApp(win) {
   attachKeys(app);
   attachSettings(app);
   attachNotes(app);
+  attachSheet(app);
   stage.panel.update(app.settings);
 
   app.render();

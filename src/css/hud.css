@@ -33,7 +33,7 @@
     transition: background-color 140ms ease, scale 140ms var(--cv-ease);
 
     &:hover:not(:disabled) {
-      background: var(--cv-line);
+      background-color: var(--cv-line);
     }
 
     &:active:not(:disabled) {

@@ -133,6 +133,10 @@
   pointer-events: none;
 }
 
+.cv-far .cv-note .cv-note-delete {
+  pointer-events: auto;
+}
+
 .cv-paintbar {
   position: absolute;
   top: 0;

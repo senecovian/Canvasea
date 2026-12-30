@@ -41,6 +41,21 @@ try {
     }
     app.select(ids[0]);
     app.render();
+    await app.notes.ready;
+    const card = i => app.model.cards.get(ids[i]);
+    const draw = (name, ink, points) => {
+      app.notes.act("tool", name);
+      app.notes.act("ink", ink);
+      app.notes.act("size", 4);
+      app.notes.begin("sheet", ...points[0], 0.5, 5);
+      points.slice(1).forEach(p => app.notes.extend(...p, 0.5));
+      app.notes.end();
+    };
+    const ringed = card(2);
+    const mid = card(1);
+    draw("ellipse", "#e5484d", [[ringed.x - 70, ringed.y - 90], [ringed.x + ringed.w + 70, ringed.y + ringed.h + 90]]);
+    draw("arrow", "#e5484d", [[mid.x + mid.w * 0.55, mid.y + mid.h + h * 0.42], [mid.x + mid.w * 0.85, mid.y + mid.h + h * 0.08]]);
+    draw("pen", "#0a84ff", Array.from({ length: 80 }, (_, i) => [mid.x + i * 12, mid.y + mid.h + h * 0.5 + 40 * Math.sin(i / 5)]));
     await app.camera.overview();
   }, urls);
   await shot("overview.png");

@@ -3,6 +3,7 @@ import { h, place } from "./dom.mjs";
 import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
 import { createSettingsPanel } from "./settings.mjs";
+import { createSheet } from "./sheet.mjs";
 
 const SHEET = "chrome://canvasfox/content/css/index.css";
 
@@ -10,8 +11,9 @@ export function createStage(doc, host) {
   const groups = h(doc, "div", { class: "cv-groups" });
   const frames = h(doc, "div", { class: "cv-frames" });
   const links = createLinks(doc);
+  const sheet = createSheet(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
-  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, links.el, frames, marquee);
+  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, sheet.el, links.el, frames, marquee);
   const cards = h(doc, "div", { class: "cv-cards" });
   const notes = h(doc, "div", { class: "cv-notes" });
   const hud = createHud(doc);
@@ -31,6 +33,7 @@ export function createStage(doc, host) {
     cards,
     notes,
     links,
+    sheet,
     hud,
     panel,
     size() {

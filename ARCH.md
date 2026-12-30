@@ -11,7 +11,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 ## Map (paths relative to src/)
 | file | owns |
 |---|---|
-| `Canvasfox.sys.mjs` | entry, toolbar button |
+| `Canvasfox.sys.mjs` | entry |
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
 | `control/camera.mjs` | focus (80% / 100%), overview, toggle, zoom with snap |
@@ -36,6 +36,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `core/notes.mjs` `bridge/notes.mjs` | note model, strokes, undo; profile file `canvasfox-notes.json` shared by all windows |
 | `control/notes.mjs` `input/notes.mjs` | create, delete, draw, move, resize, paint tools |
 | `view/note.mjs` `view/paint.mjs` `view/paintbar.mjs` `view/icons.mjs` `css/note.css` | note, stroke painting and PNG export, tool bar, icons |
+| `view/sheet.mjs` `input/sheet.mjs` `css/sheet.css` | draw mode on empty canvas: world-space strokes behind pages, kept as `sheet` in the notes file |
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
@@ -48,7 +49,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
-| `icon.svg` | toolbar button, Linux launcher icon |
+| `icon.svg` | Linux launcher icon |
 | `canvasfox.js` | default prefs (override firefox.js) |
 
 ## Install scripts

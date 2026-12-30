@@ -23,7 +23,7 @@ export function createCamera(app) {
     return running.finished;
   };
 
-  const everything = () => bounds([...model.cards.values(), ...app.notes.rects()]);
+  const everything = () => bounds([...model.cards.values(), ...app.notes.rects(), ...app.notes.inkRects()]);
 
   const measure = id => {
     const { w, h } = stage.size();

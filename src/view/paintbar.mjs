@@ -36,11 +36,17 @@ export function createPaintbar(doc) {
       "div",
       { class: "cv-paintrow" },
       ...INKS.map(color => swatch("ink", color, color, `Ink ${color}`)),
-      sep(),
-      ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, `${name} paper`)),
-      sep(),
-      button("act", "pattern", "Plain, lines, grid or dots", icon(doc, "pattern")),
-      button("act", "save", "Save as image to Downloads", icon(doc, "save"))
+      h(
+        doc,
+        "span",
+        { class: "cv-noteonly" },
+        sep(),
+        ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, `${name} paper`)),
+        sep(),
+        button("act", "pattern", "Plain, lines, grid or dots", icon(doc, "pattern")),
+        button("act", "save", "Save as image to Downloads", icon(doc, "save")),
+        button("act", "delete", "Delete note (Del)", icon(doc, "trash"))
+      )
     )
   );
 

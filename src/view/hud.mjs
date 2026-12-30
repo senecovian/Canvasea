@@ -3,6 +3,7 @@ import { h, setText } from "./dom.mjs";
 const ITEMS = [
   ["newTab", "New", "New tab"],
   ["newNote", "Note", "New note (M)"],
+  ["draw", "Draw", "Draw on the canvas (D)"],
   ["group", "Group", "Group selection (G)"],
   ["ungroup", "Ungroup", "Ungroup selection (Shift+G)"],
   ["tidy", "Tidy", "Arrange pages (T)"],
@@ -35,6 +36,10 @@ export function createHud(doc) {
     setCloseAll(count) {
       buttons.closeAll.classList.toggle("cv-armed", !!count);
       setText(buttons.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
+    },
+    setDrawing(on) {
+      buttons.draw.classList.toggle("cv-on", on);
+      buttons.draw.setAttribute("aria-pressed", String(on));
     },
     setSelection(count, grouped) {
       buttons.group.hidden = !count;

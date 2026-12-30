@@ -108,6 +108,8 @@ export function attachNotes(app) {
     if (event.key === "Escape") {
       notes.activate(null);
       under.focus();
+    } else if ((event.key === "Delete" || event.key === "Backspace") && notes.active && event.target.localName !== "textarea") {
+      notes.remove(notes.active);
     } else if (accel && (key === "z" || key === "y") && event.target.localName !== "textarea") {
       notes.act("act", key === "y" || event.shiftKey ? "redo" : "undo");
     } else {

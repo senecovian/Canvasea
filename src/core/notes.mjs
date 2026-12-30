@@ -8,6 +8,8 @@ export const SPACING = 24;
 const SHAPES = new Set(["line", "arrow", "rect", "ellipse"]);
 const HISTORY = 100;
 
+export const SHEET = "sheet";
+
 export const createNote = (id, rect) => ({ id, ...rect, z: 1, paper: "yellow", pattern: "plain", text: "", strokes: [] });
 
 const round = v => Math.round(v * 10) / 10;
@@ -48,6 +50,19 @@ export const isEmpty = note => !note.text.trim() && !note.strokes.length;
 export function parseNotes(text) {
   const data = JSON.parse(text);
   return data.notes.filter(n => typeof n.id === "string" && [n.x, n.y, n.w, n.h].every(Number.isFinite) && Array.isArray(n.strokes));
+}
+
+export function parseSheet(text) {
+  const { sheet } = JSON.parse(text);
+  return Array.isArray(sheet) ? sheet.filter(s => Array.isArray(s?.points) && s.points.length) : [];
+}
+
+export function strokeRect({ points }) {
+  const xs = points.map(p => p[0]);
+  const ys = points.map(p => p[1]);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
 export function wrap(text, measure, width) {

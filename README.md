@@ -39,6 +39,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 - **No tab bar.** The canvas holds your tabs. Prefer a tab strip? Set **Tab bar** to Auto or Show.
 - **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten inks, six papers, undo, and save as an image.
+- **Draw anywhere.** Turn on **Draw** and paint straight onto the empty canvas, behind your pages.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
 - **Text stays readable.** Each page zooms in to make up for the canvas zoom out, so at 80% it opens at 125%. The `−` and `+` above a page change just that page; click the number to reset.
@@ -101,8 +102,9 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | Move / resize a page | drag its title / its bottom-right corner |
 | New tab | `Ctrl+T`, or double-click empty canvas |
 | New note | **Note** on the toolbar |
-| Undo / redo on a note | `Ctrl+Z` / `Ctrl+Y` |
-| Delete a note | the ✕ on it (twice if it has content) |
+| Draw on the canvas | **Draw** on the toolbar, then drag on empty space; `Esc` to stop |
+| Undo / redo on a note or drawing | `Ctrl+Z` / `Ctrl+Y` |
+| Delete a note | its ✕, the trash button on its tools, or `Delete` (twice if it has content) |
 | Close a page | the ✕ above it |
 | Close every tab | **Close all** on the toolbar, then click again to confirm (pinned tabs stay) |
 | Zoom one page | `−` / `+` above it |
@@ -119,6 +121,7 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | `0` | page zoom / full size |
 | `N` | new tab |
 | `M` | new note |
+| `D` | draw on the canvas |
 | `Delete` | close selected |
 | `Esc` | clear selection, or return to the current page |
 

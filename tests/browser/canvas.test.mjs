@@ -281,6 +281,94 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(after, [1, "remember this", 1, 0]);
   });
 
+  it("deletes notes with the mouse, the bar and the Delete key", async () => {
+    const r = await browser.run(async () => {
+      await app.notes.ready;
+      const count = () => app.notes.rects().length;
+      const make = async () => {
+        app.commands.newNote();
+        await frames();
+        return app.notes.view(app.notes.active);
+      };
+      let view = await make();
+      mouse(view.el.querySelector(".cv-note-delete"), "mousedown", 12, 12);
+      mouse(view.el.querySelector(".cv-note-delete"), "mouseup", 12, 12);
+      await frames();
+      const byMouse = count();
+      await make();
+      document.querySelector('.cv-paintbar [data-act="delete"]').click();
+      const byBar = count();
+      view = await make();
+      view.el.focus();
+      view.el.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+      const byKey = count();
+      view = await make();
+      await app.commands.overview();
+      app.camera.set({ ...app.model.camera, k: 0.3 });
+      await frames();
+      const far = getComputedStyle(view.el.querySelector(".cv-note-delete")).pointerEvents;
+      app.notes.remove(app.notes.rects()[0].id);
+      return { byMouse, byBar, byKey, far, left: count() };
+    });
+    assert.deepEqual(r, { byMouse: 0, byBar: 0, byKey: 0, far: "auto", left: 0 });
+  });
+
+  it("keeps the zoom icons while hovered", async () => {
+    const image = await browser.run(async () => {
+      const button = document.querySelector('[data-cmd="zoomIn"]');
+      InspectorUtils.addPseudoClassLock(button, ":hover");
+      const value = getComputedStyle(button).backgroundImage;
+      InspectorUtils.removePseudoClassLock(button, ":hover");
+      return value;
+    });
+    assert.match(image, /plus\.svg/);
+  });
+
+  it("adds no button to the Firefox toolbar", async () => {
+    assert.equal(await browser.run(() => !!document.getElementById("canvasfox-button")), false);
+  });
+
+  it("draws on the empty canvas and keeps it", async () => {
+    const r = await browser.run(async () => {
+      await app.notes.ready;
+      await app.commands.overview();
+      const under = document.getElementById("canvasfox");
+      const sheet = () => under.querySelector(".cv-sheet");
+      const inked = () => sheet().getContext("2d").getImageData(0, 0, sheet().width, sheet().height).data.some(v => v > 0);
+      const strokes = () => app.notes.inkRects().length;
+      const drag = () => {
+        mouse(under, "mousedown", 12, 90);
+        mouse(under, "mousemove", 60, 130);
+        mouse(under, "mouseup", 60, 130);
+      };
+      const tabs = gBrowser.tabs.length;
+      document.querySelector('[data-cmd="draw"]').click();
+      const camera = JSON.stringify(app.model.camera);
+      drag();
+      await frames();
+      const drawn = [strokes(), inked(), JSON.stringify(app.model.camera) === camera, gBrowser.tabs.length === tabs];
+      document.querySelector('.cv-paintbar [data-act="undo"]').click();
+      const undone = [strokes(), inked()];
+      document.querySelector('.cv-paintbar [data-act="redo"]').click();
+      app.commands.dismiss();
+      const off = [app.notes.drawing, document.querySelector(".cv-paintbar").hidden];
+      drag();
+      return { drawn, undone, redone: strokes(), off, panned: JSON.stringify(app.model.camera) !== camera };
+    });
+    assert.deepEqual(r, { drawn: [1, true, true, true], undone: [0, false], redone: 1, off: [false, true], panned: true });
+    await browser.restart();
+    const after = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      await app.notes.ready;
+      const count = app.notes.inkRects().length;
+      app.notes.setDrawing(true);
+      await app.notes.act("act", "clear");
+      app.notes.setDrawing(false);
+      return [count, app.notes.inkRects().length];
+    });
+    assert.deepEqual(after, [1, 0]);
+  });
+
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {
     await browser.run(async () => {
       const tabs = [await addPage("Alpha", "#fee"), await addPage("Beta", "#efe")];
