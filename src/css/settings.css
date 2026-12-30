@@ -51,6 +51,10 @@
   min-width: 100%;
 }
 
+.cv-links-row :is([data-link="help"], [data-link="reset"]) {
+  margin-inline-start: auto;
+}
+
 .cv-wide {
   appearance: none;
   height: 30px;

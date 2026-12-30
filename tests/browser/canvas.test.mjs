@@ -828,6 +828,11 @@ describe("canvasfox on official Firefox", () => {
       if (off > 1.5 && Math.abs(edge - 10) > 1.5) {
         throw new Error(`settings not on its button: ${off} ${edge}`);
       }
+      const right = name => app.stage.panel.el.querySelector(`[data-link="${name}"]`).getBoundingClientRect().right;
+      const row = app.stage.panel.el.querySelector(".cv-links-row").getBoundingClientRect().right;
+      if (Math.abs(right("help") - row) > 1.5 || Math.abs(right("reset") - row) > 1.5) {
+        throw new Error(`buttons not on the right: ${right("help")} ${right("reset")} ${row}`);
+      }
       app.commands.settings();
       const field = app.stage.panel.el.querySelector('[data-num="ghost"]');
       field.value = "42";
