@@ -190,7 +190,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | setting | choices (**default**) |
 |---|---|
 | Theme | **System**, Light, Dark |
-| Background | **Mint**, Paper, Sand, Sky, Slate |
+| Background | **System** (plain light or dark), Mint, Sand, Sky, Slate |
 | Grid | **Dots**, Lines, None |
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
 | Toolbar | **Auto-hide**, Always, Hidden |

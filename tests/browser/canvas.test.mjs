@@ -718,7 +718,7 @@ describe("canvasfox on official Firefox", () => {
       const canvas = app.menu.itemsFor(under, point).filter(Boolean).map(([label]) => label);
       return { shown, opened, look, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
     });
-    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: ["mint", false], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: ["system", false], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
   });
 
   it("shows the map only when something is out of view", async () => {

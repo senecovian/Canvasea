@@ -1,30 +1,34 @@
 #tabbrowser-tabbox {
-  &[cv-backdrop="paper"] {
-    --cv-bg: linear-gradient(#ffffff, #fcfcfc);
+  &[cv-backdrop="mint"] {
+    --cv-bg: linear-gradient(160deg, #dcf3e7, #bde6d1);
+    --cv-grid: rgb(20 60 50 / 0.13);
+    --cv-link: #3b8a70;
   }
   &[cv-backdrop="sand"] {
-    --cv-bg: linear-gradient(160deg, #f7e6c1, #eccf94);
+    --cv-bg: linear-gradient(160deg, #f7ecd4, #ebd8ab);
   }
   &[cv-backdrop="sky"] {
-    --cv-bg: linear-gradient(160deg, #d2e6ff, #a3c9fb);
+    --cv-bg: linear-gradient(160deg, #dcebff, #b7d2fa);
   }
   &[cv-backdrop="slate"] {
-    --cv-bg: linear-gradient(160deg, #c2cad6, #a5b0c0);
+    --cv-bg: linear-gradient(160deg, #ccd3de, #b1bbca);
   }
 }
 
 #tabbrowser-tabbox[cv-dark] {
-  &[cv-backdrop="paper"] {
-    --cv-bg: linear-gradient(#0e0e0f, #080809);
+  &[cv-backdrop="mint"] {
+    --cv-bg: linear-gradient(160deg, #10251d, #0c2d21);
+    --cv-grid: rgb(255 255 255 / 0.1);
+    --cv-link: #6fc3a5;
   }
   &[cv-backdrop="sand"] {
-    --cv-bg: linear-gradient(160deg, #322410, #3d2a0c);
+    --cv-bg: linear-gradient(160deg, #2c2213, #362812);
   }
   &[cv-backdrop="sky"] {
-    --cv-bg: linear-gradient(160deg, #0d2148, #0a2a63);
+    --cv-bg: linear-gradient(160deg, #101f40, #0c2757);
   }
   &[cv-backdrop="slate"] {
-    --cv-bg: linear-gradient(160deg, #394352, #475265);
+    --cv-bg: linear-gradient(160deg, #363f4f, #434d60);
   }
 }
 

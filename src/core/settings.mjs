@@ -2,7 +2,7 @@ const ON = [[true, "On"], [false, "Off"]];
 
 export const SETTINGS = [
   { key: "theme", section: "Look", label: "Theme", fallback: "auto", options: [["auto", "System"], ["light", "Light"], ["dark", "Dark"]] },
-  { key: "backdrop", section: "Look", label: "Background", fallback: "mint", options: [["mint", "Mint"], ["paper", "Paper"], ["sand", "Sand"], ["sky", "Sky"], ["slate", "Slate"]] },
+  { key: "backdrop", section: "Look", label: "Background", fallback: "system", options: [["system", "System"], ["mint", "Mint"], ["sand", "Sand"], ["sky", "Sky"], ["slate", "Slate"]] },
   { key: "grid", section: "Look", label: "Grid", fallback: "dots", options: [["dots", "Dots"], ["lines", "Lines"], ["none", "None"]] },
   { key: "accent", section: "Look", label: "Accent", swatch: true, fallback: "#0a84ff", options: [["#0a84ff", "Blue"], ["#8e4ec6", "Purple"], ["#e93d82", "Pink"], ["#f76b15", "Orange"], ["#30a46c", "Green"], ["#6b7280", "Gray"]] },
   { key: "toolbar", section: "Look", label: "Toolbar", fallback: "auto", options: [["auto", "Auto-hide"], ["show", "Always"], ["hide", "Hidden"]] },
