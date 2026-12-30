@@ -18,9 +18,6 @@
   <a href="#development">Development</a>
 </p>
 
-> [!CAUTION]
-> ### This is a vibecoded experiment
-
 > [!NOTE]
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
 > - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
@@ -259,3 +256,7 @@ To install from a checkout instead of GitHub, set `CANVASFOX_SOURCE` to its fold
 [MPL-2.0](LICENSE), the same as Firefox.
 
 Canvasfox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
+
+---
+
+Build with Claude Sonnet 5.6 Designed & directed by Senecovian.
