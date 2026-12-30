@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "ui.prefersReducedMotion": 1, canvasea_hint: 3 };
+const prefs = { "ui.prefersReducedMotion": 1, canvafox_hint: 3 };
 
-describe("canvasea on official Firefox", () => {
+describe("canvafox on official Firefox", () => {
   let browser;
   before(async () => {
     browser = await launch(prepare(), { prefs, helpers });
@@ -123,7 +123,7 @@ describe("canvasea on official Firefox", () => {
       await frames();
       drag(app.cards.get(id).size, -60, -40);
       const now = app.model.cards.get(id);
-      const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvasea"));
+      const stored = JSON.parse(SessionStore.getCustomTabValue(tab, "canvafox"));
       return { moved: now.x > before.x, narrower: now.w < before.w, saved: Math.abs(stored.x - now.x) < 0.01 };
     });
     assert.deepEqual(r, { moved: true, narrower: true, saved: true });
@@ -131,14 +131,14 @@ describe("canvasea on official Firefox", () => {
 
   it("applies settings live", async () => {
     await browser.run(async () => {
-      Services.prefs.setIntPref("canvasea.zoom", 90);
+      Services.prefs.setIntPref("canvafox.zoom", 90);
       await waitFor(() => app.model.camera.k === 0.9, "page zoom applied");
       app.commands.settings();
       app.stage.panel.el.querySelector(`[data-set="toolbar"][data-value='"hide"']`).click();
       await waitFor(() => gBrowser.tabbox.classList.contains("cv-tuck"), "toolbar tucked");
       app.commands.settings();
-      Services.prefs.clearUserPref("canvasea.toolbar");
-      Services.prefs.clearUserPref("canvasea.zoom");
+      Services.prefs.clearUserPref("canvafox.toolbar");
+      Services.prefs.clearUserPref("canvafox.zoom");
       await waitFor(() => app.settings.zoom === 80, "zoom restored");
     });
   });

@@ -1,23 +1,23 @@
 # ARCH
 
 ## Product
-Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the scripts in `_installer/`. No fork, no releases, no self-update.
+Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases, no self-update.
 
 ## Boot
-`loader/autoconfig.js` -> `loader/canvasea.cfg`: registers the chrome manifest, applies `canvasea.js` as default prefs, on each window runs `Canvasea.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasea.disabled` -> tabs restored.
-Module URL `chrome://canvasea/content/` = `src/`. Firefox internals hooked at runtime by `bridge/hook.mjs`.
-Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasea-top` (z2: titles, resize handles, HUD).
+`loader/autoconfig.js` -> `loader/canvafox.cfg`: registers the chrome manifest, applies `canvafox.js` as default prefs, on each window runs `Canvafox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvafox.disabled` -> tabs restored.
+Module URL `chrome://canvafox/content/` = `src/`. Firefox internals hooked at runtime by `bridge/hook.mjs`.
+Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvafox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvafox-top` (z2: titles, resize handles, HUD).
 
 ## Map (paths relative to src/)
 | file | owns |
 |---|---|
-| `Canvasea.sys.mjs` | entry, toolbar button |
+| `Canvafox.sys.mjs` | entry, toolbar button |
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
 | `control/camera.mjs` | focus (80% / 100%), overview, toggle, zoom with snap |
 | `control/commands.mjs` | every user command (HUD `data-cmd` and key maps name these) |
 | `control/sync.mjs` | tab events, page focus/click to selection, window-resize refit, setting changes |
-| `control/hints.mjs` | first-run hints, progress in pref `canvasea_hint` |
+| `control/hints.mjs` | first-run hints, progress in pref `canvafox_hint` |
 | `core/geometry.mjs` | camera math, rects |
 | `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
 | `core/view.mjs` | projection, live set, focus camera, link path |
@@ -29,7 +29,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 | `bridge/panels.mjs` | show/park a tab panel on the canvas, docshell activation |
 | `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering |
 | `bridge/persist.mjs` | SessionStore tab values |
-| `bridge/settings.mjs` | `canvasea.*` prefs: load, save, watch |
+| `bridge/settings.mjs` | `canvafox.*` prefs: load, save, watch |
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
@@ -44,18 +44,18 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
 | `icon.svg` | toolbar button, Linux launcher icon |
-| `canvasea.js` | default prefs (override firefox.js) |
+| `canvafox.js` | default prefs (override firefox.js) |
 
 ## Install scripts
-`_installer/windows.ps1` (`windows.cmd` double-click) and `_installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu.
+`installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu.
 Both copy all of `src/` + `loader/` from the checkout and write a chrome manifest. Adding files only, so remove = delete them.
-`new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvasea`, `~/.local/share/canvasea` or `~/Library/Application Support/Canvasea`; profiles `Profile`, `Profile-esr`.
+`new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvafox`, `~/.local/share/canvafox` or `~/Library/Application Support/Canvafox`; profiles `Profile`, `Profile-esr`.
 `existing`: refuses foreign autoconfig, Snap/Flatpak; records dirs in `applied.txt`.
-`_installer/canvasea.ico` is committed; regenerate after editing `SHAPES`: `node -e 'import("./tools/icon.mjs").then(m=>require("fs").writeFileSync("_installer/canvasea.ico",m.ico()))'`. Set as window icon by root `icon="main-window"`.
+`installer/canvafox.ico` is committed; regenerate after editing `SHAPES`: `node -e 'import("./tools/icon.mjs").then(m=>require("fs").writeFileSync("installer/canvafox.ico",m.ico()))'`. Set as window icon by root `icon="main-window"`.
 Linux and macOS: never run.
 
 ## Tools
-`tools/browser.mjs`: copies an installed Firefox (`CANVASEA_FIREFOX` or the default folder) to `.firefox/`, adds Canvasea with `_installer/`'s `existing` mode, launches it on a temp profile. `tools/marionette.mjs`: protocol client. Used by `tests/browser/`, `tools/run.mjs`, `tools/shots.mjs` (`tools/shots/pages/` demo pages to `docs/*.png`).
+`tools/browser.mjs`: copies an installed Firefox (`CANVAFOX_FIREFOX` or the default folder) to `.firefox/`, adds Canvafox with `installer/`'s `existing` mode, launches it on a temp profile. `tools/marionette.mjs`: protocol client. Used by `tests/browser/`, `tools/run.mjs`, `tools/shots.mjs` (`tools/shots/pages/` demo pages to `docs/*.png`).
 
 ## Contracts
 - `app = {win, model, tabs, panels, stage, camera, cards, groups, live, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
@@ -76,11 +76,11 @@ Linux and macOS: never run.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
-- Persisted: tab value `canvasea` = rect + zoom (ignored without `uid`).
+- Persisted: tab value `canvafox` = rect + zoom (ignored without `uid`).
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas
-- Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvasea.zoom` 100. A real window paints correctly.
+- Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvafox.zoom` 100. A real window paints correctly.
 - Chrome scripts need `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` (set by `tools/browser.mjs`).
 - Content is reached only through the chrome side: test pages report `scrollY` in `document.title`.
 - A card with `fit` is resized with the window; set `fit: false` when a test sets its size.

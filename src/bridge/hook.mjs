@@ -19,7 +19,7 @@ function patchSwitcher() {
       return;
     } catch {}
   }
-  throw new Error("Canvasea: tab switcher not found");
+  throw new Error("Canvafox: tab switcher not found");
 }
 
 export function hookTabbrowser(win) {

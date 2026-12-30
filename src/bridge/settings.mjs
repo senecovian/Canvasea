@@ -1,7 +1,7 @@
 import { SETTINGS, valid } from "../core/settings.mjs";
 
-const PREFIX = "canvasea.";
-const HINT = "canvasea_hint";
+const PREFIX = "canvafox.";
+const HINT = "canvafox_hint";
 const KIND = { number: "Int", boolean: "Bool", string: "String" };
 
 export const loadSettings = () =>

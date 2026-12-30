@@ -1,14 +1,14 @@
-# Canvasea
+# Canvafox
 
 > [!CAUTION]
 > ### This is a vibecoded experiment
-> Canvasea's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
+> Canvafox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
 
-<img width="1282" height="929" alt="Canvasea" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
+<img width="1282" height="929" alt="Canvafox" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
-Canvasea puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
+Canvafox puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
 
-It is not a new browser engine or a fork you have to wait on: Canvasea is a layer on top of an official, unmodified Firefox.
+It is not a new browser engine or a fork you have to wait on: Canvafox is a layer on top of an official, unmodified Firefox.
 
 **[Demo](#demo)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Install](#install)** · **[Controls](#controls)** · **[Settings](#settings)** · **[Updates](#updates)** · **[Development](#development)** · **[Limitations](#limitations)** · **[License](#license)**
 
@@ -21,7 +21,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 <table>
   <tr>
     <td width="50%"><img src="docs/focus.png" alt="A live page up close, with its neighbours in reach"></td>
-    <td width="50%"><img src="docs/overview.png" alt="A research trail and a named group on the Canvasea canvas"></td>
+    <td width="50%"><img src="docs/overview.png" alt="A research trail and a named group on the Canvafox canvas"></td>
   </tr>
   <tr>
     <td align="center"><sub>Up close, with neighbouring pages in reach</sub></td>
@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Install
 
-There is no setup file. The scripts in [`_installer`](_installer) run from a copy of this repository.
+There is no setup file. The scripts in [`installer`](installer) run from a copy of this repository.
 
 **1. Get the files:** `git clone https://github.com/senecovian/Canvasea`, or on GitHub choose **Code** > **Download ZIP** and unzip it.
 
@@ -51,17 +51,17 @@ There is no setup file. The scripts in [`_installer`](_installer) run from a cop
 
 | system | run |
 |---|---|
-| Windows | double-click `_installer\windows.cmd` |
-| Linux | `sh _installer/linux.sh` |
-| macOS | `sh _installer/macos.command` |
+| Windows | double-click `installer\windows.cmd` |
+| Linux | `sh installer/linux.sh` |
+| macOS | `sh installer/macos.command` |
 
 **3. Choose what you want:**
 
 | choice | what happens |
 |---|---|
-| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvasea's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
-| **Add to my Firefox** | Adds Canvasea to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
-| **Remove** | Undoes either of the above. It asks before deleting Canvasea's bookmarks, history and passwords. |
+| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvafox's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
+| **Add to my Firefox** | Adds Canvafox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
+| **Remove** | Undoes either of the above. It asks before deleting Canvafox's bookmarks, history and passwords. |
 
 The separate copy is checked against Mozilla's SHA-256 checksum before use (and Mozilla's signature on Windows).
 
@@ -69,7 +69,7 @@ To bring bookmarks and passwords into a separate copy, open the ☰ menu, then *
 
 ### Turning it off for one profile
 
-If you added Canvasea to your own Firefox, open `about:config` in that profile, set `canvasea.disabled` to `true` and restart.
+If you added Canvafox to your own Firefox, open `about:config` in that profile, set `canvafox.disabled` to `true` and restart.
 
 ### Good to know
 
@@ -122,11 +122,11 @@ At full size the toolbar tucks into the bottom edge. Hover the grip to bring it 
 ## Updates
 
 - **Firefox** updates itself from Mozilla, as it always does.
-- **Canvasea does not update itself.** To update, get the newest files (`git pull`) and run the script again.
+- **Canvafox does not update itself.** To update, get the newest files (`git pull`) and run the script again.
 - **If a Firefox update removes the canvas**, run the script again.
-- **If a Firefox update breaks something**, Canvasea is built to step aside and give you normal tabs with a notice.
+- **If a Firefox update breaks something**, Canvafox is built to step aside and give you normal tabs with a notice.
 
-If you installed with an earlier `CanvaseaSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
+If you installed with an earlier `CanvafoxSetup` file, run the script and pick the separate copy. It reuses the same folder and profile.
 
 ## Development
 
@@ -151,9 +151,9 @@ node tools/run.mjs
 ## Limitations
 
 - Only tested on Windows.
-- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvasea to your own Firefox.
+- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvafox to your own Firefox.
 - Very large sets of pages can stutter.
-- Canvasea relies on Firefox internals, so a new Firefox version can need a Canvasea update.
+- Canvafox relies on Firefox internals, so a new Firefox version can need a Canvafox update.
 
 ## License
 
@@ -161,4 +161,4 @@ node tools/run.mjs
 
 ---
 
-Canvasea is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
+Canvafox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.

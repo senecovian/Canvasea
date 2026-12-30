@@ -1,9 +1,9 @@
-# Canvasea
+# Canvafox
 Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, agents write all code.
 
 ## Layout
 - `src/` the product, copied as is into Firefox. `core/` pure, `bridge/` Firefox APIs, `view/` DOM, `control/` behaviour, `input/` events.
-- `loader/` autoconfig files that load `src/`. `_installer/` user-run install scripts (Windows, Linux, macOS).
+- `loader/` autoconfig files that load `src/`. `installer/` user-run install scripts (Windows, Linux, macOS).
 - `tools/` checks, Firefox test copy, screenshots. `tests/unit/` pure tests. `tests/browser/` tests in real Firefox.
 - `ARCH.md` module map and contracts. Read it first, then only the files you need.
 
@@ -12,7 +12,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 |---|---|
 | `node tools/check.mjs` | static invariants + unit tests, seconds. Run after every edit |
 | `node --test tests/browser/canvas.test.mjs` | headless tests on a throwaway copy of the installed Firefox, under a minute |
-| `node tools/run.mjs` | visible throwaway Canvasea |
+| `node tools/run.mjs` | visible throwaway Canvafox |
 | `node tools/shots.mjs` | README images `docs/*.png` (committed). Rerun after visual changes |
 
 ## Rules
@@ -21,5 +21,5 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 - `core/` pure (node-testable). `bridge/` is the only place touching gBrowser tab/group APIs and SessionStore. `view/` builds DOM, no tab logic.
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
-- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows, no releases: users run `_installer/` from a checkout.
+- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows, no releases: users run `installer/` from a checkout.
 - Stop only Firefox processes you started (the copy under `.firefox/`). Never touch the director's own browser or profiles.

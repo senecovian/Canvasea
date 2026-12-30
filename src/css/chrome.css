@@ -3,12 +3,12 @@
   transition: opacity 150ms ease, visibility 150ms;
 }
 
-:root[canvasea][cv-away]:not([inDOMFullscreen]) :is(#TabsToolbar-customization-target, #vertical-tabs) {
+:root[canvafox][cv-away]:not([inDOMFullscreen]) :is(#TabsToolbar-customization-target, #vertical-tabs) {
   visibility: hidden;
   opacity: 0;
 }
 
-:root[canvasea]:not([inDOMFullscreen]) {
+:root[canvafox]:not([inDOMFullscreen]) {
   #tabbrowser-tabbox {
     position: relative;
     overflow: clip;
@@ -54,14 +54,14 @@
     height: auto !important;
   }
 
-  #canvasea,
-  #canvasea-top {
+  #canvafox,
+  #canvafox-top {
     display: none;
   }
 }
 
-#canvasea,
-#canvasea-top {
+#canvafox,
+#canvafox-top {
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -69,7 +69,7 @@
   cursor: default;
 }
 
-#canvasea {
+#canvafox {
   z-index: 0;
   outline: none;
   background:
@@ -77,7 +77,7 @@
     var(--cv-bg);
 }
 
-#canvasea-top {
+#canvafox-top {
   z-index: 2;
   pointer-events: none;
 }
@@ -85,8 +85,8 @@
 .cv-dragging {
   cursor: grabbing;
 
-  #canvasea,
-  #canvasea-top {
+  #canvafox,
+  #canvafox-top {
     cursor: grabbing;
   }
 }

@@ -9,13 +9,13 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $repo = Split-Path $PSScriptRoot -Parent
-$dest = Join-Path $env:LOCALAPPDATA 'Canvasea'
+$dest = Join-Path $env:LOCALAPPDATA 'Canvafox'
 $app = Join-Path $dest 'firefox'
 $marker = Join-Path $dest 'channel'
 $applied = Join-Path $dest 'applied.txt'
-$added = 'canvasea', 'canvasea.new', 'canvasea.cfg', 'defaults\pref\canvasea-autoconfig.js', 'browser\.purgecaches'
+$added = 'canvafox', 'canvafox.new', 'canvafox.cfg', 'defaults\pref\canvafox-autoconfig.js', 'browser\.purgecaches'
 $shortcuts = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop') |
-  ForEach-Object { Join-Path $_ 'Canvasea.lnk' }
+  ForEach-Object { Join-Path $_ 'Canvafox.lnk' }
 
 function Read-Choice($question, $options) {
   Write-Host "`n$question"
@@ -27,7 +27,7 @@ function Read-Choice($question, $options) {
 
 function Test-Firefox($dir) { $dir -and (Test-Path (Join-Path $dir 'omni.ja')) }
 
-function Clear-Canvasea($dir) {
+function Clear-Canvafox($dir) {
   if (-not (Test-Firefox $dir)) { return }
   foreach ($name in $added) {
     $path = Join-Path $dir $name
@@ -35,19 +35,19 @@ function Clear-Canvasea($dir) {
   }
 }
 
-function Add-Canvasea($dir) {
-  Clear-Canvasea $dir
-  Copy-Item "$repo\src" "$dir\canvasea" -Recurse
-  Set-Content "$dir\canvasea\chrome.manifest" 'content canvasea ./' -Encoding ascii
+function Add-Canvafox($dir) {
+  Clear-Canvafox $dir
+  Copy-Item "$repo\src" "$dir\canvafox" -Recurse
+  Set-Content "$dir\canvafox\chrome.manifest" 'content canvafox ./' -Encoding ascii
   New-Item -ItemType Directory -Force "$dir\defaults\pref" | Out-Null
-  Copy-Item "$repo\loader\canvasea.cfg" $dir
-  Copy-Item "$repo\loader\autoconfig.js" "$dir\defaults\pref\canvasea-autoconfig.js"
+  Copy-Item "$repo\loader\canvafox.cfg" $dir
+  Copy-Item "$repo\loader\autoconfig.js" "$dir\defaults\pref\canvafox-autoconfig.js"
   Set-Content "$dir\browser\.purgecaches" '' -Encoding ascii
 }
 
 function Test-Writable($dir) {
   try {
-    $probe = Join-Path $dir "canvasea-probe-$(Get-Random)"
+    $probe = Join-Path $dir "canvafox-probe-$(Get-Random)"
     [IO.File]::WriteAllText($probe, '')
     Remove-Item $probe
     $true
@@ -56,7 +56,7 @@ function Test-Writable($dir) {
 
 function Invoke-OnFirefox($task, $dir) {
   if (Test-Writable $dir) {
-    if ($task -eq 'add') { Add-Canvasea $dir } else { Clear-Canvasea $dir }
+    if ($task -eq 'add') { Add-Canvafox $dir } else { Clear-Canvafox $dir }
     return
   }
   Write-Host 'Windows will ask for permission to change that Firefox.'
@@ -80,7 +80,7 @@ function Get-Running {
 
 function Assert-Closed {
   while (Get-Running) {
-    if ((Read-Choice 'Canvasea is still running.' 'I closed it, continue', 'Close it for me') -eq 2) {
+    if ((Read-Choice 'Canvafox is still running.' 'I closed it, continue', 'Close it for me') -eq 2) {
       Get-Running | Stop-Process -Force -ErrorAction SilentlyContinue
       Start-Sleep -Seconds 1
     }
@@ -89,7 +89,7 @@ function Assert-Closed {
 
 function Get-Firefox {
   $product = @{ latest = 'firefox-latest-ssl'; esr = 'firefox-esr-latest-ssl' }[$Channel]
-  $temp = Join-Path $env:TEMP "canvasea-$(Get-Random)"
+  $temp = Join-Path $env:TEMP "canvafox-$(Get-Random)"
   New-Item -ItemType Directory -Force $temp | Out-Null
   try {
     Write-Host 'Downloading Firefox from Mozilla...'
@@ -124,11 +124,11 @@ function Get-Firefox {
 function Install-Copy {
   Assert-Closed
   if (-not (Test-Firefox $app) -or -not (Test-Path $marker) -or (Get-Content $marker) -ne $Channel) { Get-Firefox }
-  Add-Canvasea $app
+  Add-Canvafox $app
   $icons = "$app\browser\chrome\icons\default"
   New-Item -ItemType Directory -Force $icons | Out-Null
-  Copy-Item "$PSScriptRoot\canvasea.ico" "$icons\main-window.ico" -Force
-  Copy-Item "$PSScriptRoot\canvasea.ico" "$dest\Canvasea.ico" -Force
+  Copy-Item "$PSScriptRoot\canvafox.ico" "$icons\main-window.ico" -Force
+  Copy-Item "$PSScriptRoot\canvafox.ico" "$dest\Canvafox.ico" -Force
   $profileDir = Join-Path $dest $(if ($Channel -eq 'esr') { 'Profile-esr' } else { 'Profile' })
   $shell = New-Object -ComObject WScript.Shell
   foreach ($path in $shortcuts) {
@@ -136,10 +136,10 @@ function Install-Copy {
     $link.TargetPath = "$app\firefox.exe"
     $link.Arguments = "-profile `"$profileDir`""
     $link.WorkingDirectory = $app
-    $link.IconLocation = "$dest\Canvasea.ico"
+    $link.IconLocation = "$dest\Canvafox.ico"
     $link.Save()
   }
-  Write-Host 'Done. Open Canvasea from the desktop or Start menu.'
+  Write-Host 'Done. Open Canvafox from the desktop or Start menu.'
 }
 
 function Add-ToExisting {
@@ -149,12 +149,12 @@ function Add-ToExisting {
   $dir = "$dir".Trim('"').TrimEnd('\')
   if (-not (Test-Firefox $dir)) { throw "No Firefox in $dir. The Microsoft Store version cannot be changed." }
   $other = Get-ChildItem "$dir\defaults\pref\*.js" -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -ne 'canvasea-autoconfig.js' -and (Select-String -Path $_.FullName -Pattern 'general\.config\.filename' -Quiet) }
+    Where-Object { $_.Name -ne 'canvafox-autoconfig.js' -and (Select-String -Path $_.FullName -Pattern 'general\.config\.filename' -Quiet) }
   if ($other) { throw "That Firefox already loads another startup configuration ($($other[0].Name)). Use the separate copy." }
   Invoke-OnFirefox add $dir
   New-Item -ItemType Directory -Force $dest | Out-Null
   if (-not (Test-Path $applied) -or (Get-Content $applied) -notcontains $dir) { Add-Content $applied $dir }
-  Write-Host "Done. Restart Firefox. Canvasea was added to $dir."
+  Write-Host "Done. Restart Firefox. Canvafox was added to $dir."
 }
 
 function Remove-All {
@@ -162,21 +162,21 @@ function Remove-All {
   if (Test-Path $applied) { $targets += Get-Content $applied }
   $targets += $FirefoxDir, (Find-Firefox)
   foreach ($dir in $targets | Select-Object -Unique) {
-    if ($dir -and (Test-Path (Join-Path $dir 'canvasea.cfg'))) {
+    if ($dir -and (Test-Path (Join-Path $dir 'canvafox.cfg'))) {
       Invoke-OnFirefox clear $dir
       Write-Host "Removed from $dir. Restart Firefox."
     }
   }
   Assert-Closed
-  foreach ($path in @($app, $marker, $applied, "$dest\Canvasea.ico", "$dest\Uninstall.exe") + $shortcuts) {
+  foreach ($path in @($app, $marker, $applied, "$dest\Canvafox.ico", "$dest\Uninstall.exe") + $shortcuts) {
     if (Test-Path $path) { Remove-Item -Recurse -Force $path }
   }
-  Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasea' -ErrorAction SilentlyContinue
+  Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvafox' -ErrorAction SilentlyContinue
   $profiles = Get-ChildItem $dest -Directory -Filter 'Profile*' -ErrorAction SilentlyContinue
-  if ($profiles -and (Read-Choice 'Your Canvasea bookmarks, history and passwords:' 'Keep them', 'Delete them') -eq 2) {
+  if ($profiles -and (Read-Choice 'Your Canvafox bookmarks, history and passwords:' 'Keep them', 'Delete them') -eq 2) {
     $profiles | Remove-Item -Recurse -Force
   }
-  Write-Host 'Canvasea removed.'
+  Write-Host 'Canvafox removed.'
 }
 
 trap {
@@ -186,7 +186,7 @@ trap {
 
 if ($Elevated) {
   try {
-    if ($Elevated -eq 'add') { Add-Canvasea $FirefoxDir } else { Clear-Canvasea $FirefoxDir }
+    if ($Elevated -eq 'add') { Add-Canvafox $FirefoxDir } else { Clear-Canvafox $FirefoxDir }
     exit 0
   } catch {
     Write-Host $_
@@ -195,7 +195,7 @@ if ($Elevated) {
 }
 
 if (-not $Mode) {
-  $picked = Read-Choice 'Canvasea' 'Install a separate copy of Firefox with Canvasea (recommended)', 'Add Canvasea to the Firefox you already have', 'Remove Canvasea'
+  $picked = Read-Choice 'Canvafox' 'Install a separate copy of Firefox with Canvafox (recommended)', 'Add Canvafox to the Firefox you already have', 'Remove Canvafox'
   $Mode = ('new', 'existing', 'remove')[$picked - 1]
   if ($Mode -eq 'existing' -and (Read-Choice 'This changes every profile of that Firefox.' 'Continue', 'Cancel') -ne 1) { exit 0 }
 }

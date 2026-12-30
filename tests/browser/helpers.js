@@ -1,5 +1,5 @@
-const { Canvasea } = ChromeUtils.importESModule("chrome://canvasea/content/Canvasea.sys.mjs");
-const app = Canvasea.get(window);
+const { Canvafox } = ChromeUtils.importESModule("chrome://canvafox/content/Canvafox.sys.mjs");
+const app = Canvafox.get(window);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const waitFor = async (check, what, ms = 10000) => {
   const end = Date.now() + ms;

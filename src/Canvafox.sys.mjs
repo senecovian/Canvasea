@@ -1,9 +1,9 @@
-import { createApp } from "chrome://canvasea/content/app.mjs";
-import { hookTabbrowser } from "chrome://canvasea/content/bridge/hook.mjs";
-import { restored } from "chrome://canvasea/content/bridge/persist.mjs";
+import { createApp } from "chrome://canvafox/content/app.mjs";
+import { hookTabbrowser } from "chrome://canvafox/content/bridge/hook.mjs";
+import { restored } from "chrome://canvafox/content/bridge/persist.mjs";
 
 const apps = new WeakMap();
-const BUTTON = "canvasea-button";
+const BUTTON = "canvafox-button";
 let widget = false;
 
 function createButton({ CustomizableUI }) {
@@ -17,11 +17,11 @@ function createButton({ CustomizableUI }) {
     tooltiptext: "Canvas overview (Ctrl+Shift+Space)",
     defaultArea: CustomizableUI.AREA_NAVBAR,
     onCommand: event => apps.get(event.target.ownerGlobal)?.camera.toggle(),
-    onCreated: node => (node.style.listStyleImage = 'url("chrome://canvasea/content/icon.svg")'),
+    onCreated: node => (node.style.listStyleImage = 'url("chrome://canvafox/content/icon.svg")'),
   });
 }
 
-export const Canvasea = {
+export const Canvafox = {
   get: win => apps.get(win),
   async init(win) {
     const root = win.document.documentElement;

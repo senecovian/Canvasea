@@ -20,19 +20,19 @@ const resources = dir => (mac ? join(dir, "Contents", "Resources") : dir);
 const version = dir => readFileSync(join(resources(dir), "application.ini"), "utf8");
 
 export function prepare() {
-  const source = process.env.CANVASEA_FIREFOX ?? CANDIDATES.find(dir => existsSync(resources(dir)));
+  const source = process.env.CANVAFOX_FIREFOX ?? CANDIDATES.find(dir => existsSync(resources(dir)));
   if (!source) {
-    throw new Error("No Firefox found. Set CANVASEA_FIREFOX to its folder.");
+    throw new Error("No Firefox found. Set CANVAFOX_FIREFOX to its folder.");
   }
   const copy = join(root, ".firefox", mac ? "Firefox.app" : "firefox");
   if (!existsSync(join(resources(copy), "application.ini")) || version(copy) !== version(source)) {
     rmSync(copy, { recursive: true, force: true });
     cpSync(source, copy, { recursive: true, verbatimSymlinks: true });
   }
-  const data = mkdtempSync(join(tmpdir(), "canvasea-data-"));
+  const data = mkdtempSync(join(tmpdir(), "canvafox-data-"));
   const [command, args] = windows
-    ? ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(root, "_installer", "windows.ps1"), "-Mode", "existing", "-FirefoxDir", copy]]
-    : ["sh", [join(root, "_installer", "unix.sh"), "existing", copy]];
+    ? ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(root, "installer", "windows.ps1"), "-Mode", "existing", "-FirefoxDir", copy]]
+    : ["sh", [join(root, "installer", "unix.sh"), "existing", copy]];
   execFileSync(command, args, { env: { ...process.env, LOCALAPPDATA: data, HOME: data, XDG_DATA_HOME: data }, stdio: "pipe" });
   rmSync(data, { recursive: true, force: true });
   mkdirSync(join(resources(copy), "distribution"), { recursive: true });
@@ -49,7 +49,7 @@ const freePort = () =>
   });
 
 export async function launch(exe, { prefs = {}, helpers = "", headless = true } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), "canvasea-profile-"));
+  const profile = mkdtempSync(join(tmpdir(), "canvafox-profile-"));
   let child, client, exited;
 
   const start = async () => {

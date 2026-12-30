@@ -48,9 +48,9 @@ for (const [, named] of arch.matchAll(/`([\w/.-]+\.(?:mjs|css|svg|js|cfg))`/g)) 
 }
 
 try {
-  new Function(read(root, "loader", "canvasea.cfg"));
+  new Function(read(root, "loader", "canvafox.cfg"));
 } catch (e) {
-  failures.push(`loader/canvasea.cfg: ${e.message}`);
+  failures.push(`loader/canvafox.cfg: ${e.message}`);
 }
 
 try {

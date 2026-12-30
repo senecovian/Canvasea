@@ -4,20 +4,20 @@ import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 
-const SHEET = "chrome://canvasea/content/css/index.css";
+const SHEET = "chrome://canvafox/content/css/index.css";
 
 export function createStage(doc, host) {
   const groups = h(doc, "div", { class: "cv-groups" });
   const frames = h(doc, "div", { class: "cv-frames" });
   const links = createLinks(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
-  const under = h(doc, "div", { id: "canvasea", tabindex: "0" }, groups, links.el, frames, marquee);
+  const under = h(doc, "div", { id: "canvafox", tabindex: "0" }, groups, links.el, frames, marquee);
   const cards = h(doc, "div", { class: "cv-cards" });
   const hud = createHud(doc);
   const panel = createSettingsPanel(doc);
-  const over = h(doc, "div", { id: "canvasea-top" }, cards, panel.el, hud.el);
+  const over = h(doc, "div", { id: "canvafox-top" }, cards, panel.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
-  doc.documentElement.setAttribute("canvasea", "");
+  doc.documentElement.setAttribute("canvafox", "");
   host.prepend(under);
   host.append(over);
 

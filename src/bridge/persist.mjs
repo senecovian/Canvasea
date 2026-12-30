@@ -2,7 +2,8 @@ const { SessionStore } = ChromeUtils.importESModule(
   "moz-src:///browser/components/sessionstore/SessionStore.sys.mjs"
 );
 
-const KEY = "canvasea";
+const KEY = "canvafox";
+const OLD_KEY = "canvasea";
 
 const parse = text => {
   try {
@@ -14,7 +15,7 @@ const parse = text => {
 
 const round = obj => JSON.stringify(obj, (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v));
 
-export const loadRect = tab => parse(SessionStore.getCustomTabValue(tab, KEY));
+export const loadRect = tab => parse(SessionStore.getCustomTabValue(tab, KEY) || SessionStore.getCustomTabValue(tab, OLD_KEY));
 
 export const saveRect = (tab, { x, y, w, h, uid, from, fit, zoom }) =>
   SessionStore.setCustomTabValue(tab, KEY, round({ x, y, w, h, uid, from, fit, zoom }));
