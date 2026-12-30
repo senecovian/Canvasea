@@ -57,7 +57,7 @@ use_sudo() { if [ -w "$1" ]; then SUDO=; else SUDO=sudo; fi; }
 clear_canvasfox() {
   [ -f "$1/omni.ja" ] || return 0
   use_sudo "$1"
-  $SUDO rm -rf "$1/canvasfox" "$1/canvasfox.new" "$1/canvasfox.download" "$1/canvasfox.cfg" "$1/defaults/pref/canvasfox-autoconfig.js" "$1/browser/.purgecaches" \
+  $SUDO rm -rf "$1/canvasfox" "$1/canvasfox.new" "$1/canvasfox.old" "$1/canvasfox.download" "$1/canvasfox.cfg" "$1/defaults/pref/canvasfox-autoconfig.js" "$1/browser/.purgecaches" \
     "$1/canvasea" "$1/canvasea.new" "$1/canvasea.cfg" "$1/defaults/pref/canvasea-autoconfig.js"
 }
 

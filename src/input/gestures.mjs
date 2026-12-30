@@ -3,6 +3,7 @@ import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
 import { NOTE } from "../core/notes.mjs";
 import { snap } from "../core/snap.mjs";
+import { viewport } from "../core/view.mjs";
 
 const SNAP_PX = 7;
 
@@ -58,7 +59,7 @@ export function createGestures(app) {
       const start = bounds(ids.map(items.rect).filter(Boolean).map(({ x, y, w, h }) => ({ x, y, w, h })));
       const { w, h } = stage.size();
       const { k } = model.camera;
-      const seen = { ...toWorld(model.camera, 0, 0), w: w / k, h: h / k };
+      const seen = viewport(model.camera, w, h);
       const others = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id) && intersects(seen, i.rect)).map(i => i.rect);
       return {
         move(dx, dy, event) {
@@ -97,11 +98,11 @@ export function createGestures(app) {
       const { w, h } = item;
       const min = model.cards.has(id) ? CARD : NOTE;
       const picture = notes.get(id)?.image;
-      if (model.cards.has(id)) {
-        item.fit = false;
-      }
       return {
         move(dx, dy) {
+          if (model.cards.has(id)) {
+            item.fit = false;
+          }
           item.w = Math.round(Math.max(min.minW, w + dx / model.camera.k));
           item.h = picture ? Math.round(((h - NOTE.head) * item.w) / w) + NOTE.head : Math.round(Math.max(min.minH, h + dy / model.camera.k));
           app.layout();

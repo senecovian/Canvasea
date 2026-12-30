@@ -20,7 +20,7 @@ export function createItems(app) {
     rect: id => model.cards.get(id) ?? notes.get(id) ?? (notes.stroke(id) ? strokeRect(notes.stroke(id)) : null),
     all() {
       const list = frames();
-      const groupOf = new Map(tabs.list().map(i => [i.id, i.group]));
+      const groupOf = new Map(tabs.groups().flatMap(g => g.members.map(id => [id, g.id])));
       const other = kind => (item, rect) => ({ id: item.id, kind, rect, group: inside(list, rect) });
       return [
         ...[...model.cards].map(([id, card]) => ({ id, kind: "page", rect: card, group: groupOf.get(id) ?? null })),

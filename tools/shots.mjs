@@ -60,7 +60,7 @@ try {
   await shot("overview.png");
   await browser.run(async () => {
     const app = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs").Canvasfox.get(window);
-    await app.camera.focus(app.tabs.idOf(window.cvTabs[0]), 0.8);
+    await app.camera.focus(app.tabs.idOf(window.cvTabs[0]), 0.85);
   });
   await shot("focus.png");
   await browser.run(async () => {

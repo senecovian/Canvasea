@@ -91,7 +91,7 @@ export function attachPointer(app) {
     if (notes.active && !target.closest?.(".cv-note, .cv-paintbar, .cv-hud, .cv-panel")) {
       notes.activate(null);
     }
-    if (button > 1 || !ours(target) || target.closest(CONTROLS)) {
+    if (!event.isPrimary || button > 1 || !ours(target) || target.closest(CONTROLS)) {
       return;
     }
     event.preventDefault();
@@ -117,17 +117,21 @@ export function attachPointer(app) {
     drag.move(dx, dy, event);
   });
 
-  const finish = () => {
-    if (drag?.moved) {
+  const finish = event => {
+    if (event.pointerId !== drag?.pointer) {
+      return;
+    }
+    if (drag.moved) {
       drag.end?.();
-    } else {
-      drag?.click?.();
+    } else if (event.type === "pointerup") {
+      drag.click?.();
     }
     host.classList.remove("cv-dragging", "cv-held");
     drag = null;
   };
   host.addEventListener("pointerup", finish);
   host.addEventListener("pointercancel", finish);
+  app.win.addEventListener("pointerup", finish);
 
   host.addEventListener("click", event => {
     const { target } = event;
@@ -137,6 +141,9 @@ export function attachPointer(app) {
     const cmd = target.closest("[data-cmd]")?.dataset.cmd;
     const zoom = target.closest("[data-zoom]")?.dataset.zoom;
     const card = target.closest("[data-id]");
+    if (event.detail && target.closest("button") && !target.closest(".cv-panel, .cv-paintbar")) {
+      under.focus();
+    }
     if (cmd) {
       app.commands[cmd]();
     } else if (zoom !== undefined) {
@@ -144,6 +151,7 @@ export function attachPointer(app) {
     } else if (target.closest(".cv-why")) {
       app.commands.why(Number(card.dataset.id));
     } else if (target.closest(".cv-close")) {
+      under.focus();
       app.commands.deleteItems([Number(card.dataset.id)]);
     } else if (target.closest(".cv-note-source")) {
       app.commands.openSource(target.closest(".cv-note").dataset.note);
@@ -151,6 +159,9 @@ export function attachPointer(app) {
       app.commands.deleteItems([target.closest(".cv-note").dataset.note]);
     } else if (target.closest(".cv-dot")) {
       tabs.recolor(groupFrom(target));
+    }
+    if (!cmd && app.browsing && !app.paint.drawing && under.ownerDocument.activeElement === under && target.closest("button:not(.cv-ghost-restore)")) {
+      tabs.focusPage();
     }
   });
 

@@ -4,7 +4,7 @@
 Official Firefox (latest; ESR does not work, director) + autoconfig loader + `src/`, installed by the scripts in `installer/`. No fork, no releases; updates come from `main` (Stable) or `nightly`.
 
 ## Boot
-`loader/autoconfig.js` -> `loader/canvasfox.cfg`: registers the chrome manifest, applies `canvasfox.js` as default prefs, on each window runs `Canvasfox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasfox.disabled` -> tabs restored.
+`loader/autoconfig.js` -> `loader/canvasfox.cfg`: registers the chrome manifest, applies `canvasfox.js` as default prefs, on `browser-window-before-show` runs `Canvasfox.prime` (stylesheet, look and `cv-opening`, which hides the tab area behind the canvas background until the canvas is built), then `Canvasfox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasfox.disabled` -> tabs restored.
 Module URL `chrome://canvasfox/content/` = `src/`. Firefox internals hooked at runtime by `bridge/hook.mjs`.
 Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasfox-top` (z2: titles, notes, panels, HUD).
 
@@ -14,7 +14,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `Canvasfox.sys.mjs` | entry |
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
-| `control/camera.mjs` | focus (80% / 100%), overview, home (startup overview, redone once session restore ends), toggle, zoom with snap |
+| `control/camera.mjs` | focus (page zoom / 100%; stays at 100% when already there), overview (never closer than page zoom; a lone page is shown as `focus` shows it), home (startup overview, redone once session restore ends and on resize), toggle, zoom with snap |
 | `control/commands.mjs` `control/edit.mjs` | every user command (HUD `data-cmd`, `core/keys.mjs` ids and the menu name these); edit: delete, duplicate, paste, copy, page size |
 | `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
 | `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
@@ -31,7 +31,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `core/hints.mjs` | hint texts and order |
 | `bridge/tabs.mjs` | gBrowser tabs + native tab groups |
 | `bridge/panels.mjs` | show/park a tab panel on the canvas, docshell activation |
-| `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering |
+| `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering, pauses them while the window is hidden, drops closed ones |
 | `bridge/persist.mjs` | SessionStore tab values |
 | `bridge/source.mjs` `bridge/SourceChild.sys.mjs` `bridge/SourceParent.sys.mjs` `core/sources.mjs` | window actor: text of the link that opened a tab (card `via`, arrow label), page a copied or dragged selection came from (note `source`) |
 | `control/ghosts.mjs` `view/ghost.mjs` `core/ghost.mjs` `css/ghost.css` | ghost of a closed page: outline, Restore prompt, countdown, poof |
@@ -57,6 +57,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (opened above its button by `stage.show`), hint box |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
+| `bridge/styles.mjs` `view/look.mjs` | stylesheet loaded synchronously per window; theme, backdrop, grid and accent on `#tabbrowser-tabbox` |
 | `view/dom.mjs` | `h`, `place`, `setText` |
 | `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize |
 | `input/wheel.mjs` | pan, alt = sideways, ctrl/pinch zoom, wheel hand-over to far pages |
@@ -92,7 +93,7 @@ Linux and macOS: never run.
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
 - A separate copy must add nothing that looks like Firefox: `canvasfox.js` presets the once-only prefs for the private browsing shortcut, per-user `Firefox.lnk` and launch on login. Firefox still writes `Firefox.lnk` while `private_browsing.exe` exists, so setup (and the test copy) delete it; `Remove-Strays` removes ones already made.
-- Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 80% -> 125%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
+- Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 85% -> 118%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
 - HUD "Close all" closes unpinned tabs on the second click within 4 s.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
@@ -110,7 +111,7 @@ Linux and macOS: never run.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Pages never overlap (`core/layout.settle`, `items.separate`, gap `ROOM`): applied when a card is spawned or restored, a drag ends, a page is resized (neighbours move) and on window refit; arrow-key nudges are free. Titles, labels and arrow tags under a higher page are hidden. Notes may sit on pages.
 - `why` (card field, 140 chars, `commands.why`, key `W`, shown as "Note…"): the user's note on a page; saved with the tab, searched by Find, added to Markdown.
-- A reopened tab is placed twice (a free spot, then its saved rect on `SSTabRestoring`): `sync` re-aims a view that followed it; while `app.quiet` (ghost restore) nothing moves the view.
+- A reopened tab is placed twice (a free spot, then its saved rect on `SSTabRestoring`): `sync` re-aims a view that followed it. Restore on a ghost is such a reopen, so it always lands on the page.
 - Ghost (setting `ghost`, any whole seconds, default 5, 0 = off; a `count` setting is a number field, not a segment): on `TabClose` (not a window move, not a blank page) the card's place keeps a dashed outline, dashed arrows and a prompt until it expires; hover pauses. Restore finds the SessionStore closed tab by card `uid`, so the page returns to its place. Off-screen ghosts: only the newest prompt, held at the screen edge. Ghost rects count as occupied. The canvas tests run with it off.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
@@ -129,7 +130,7 @@ Linux and macOS: never run.
 - Name and logo (director): only in Canvasfox's own copy (`ownCopy` path, pref `canvasfox.brand` forces), applied by the loader before any window. Firefox files stay unchanged. The brand `.ftl` originals are read at runtime and rewritten, so new terms survive; the mock L10n source must use metasource `app` or packaged strings win. It also turns `asrouter.useRemoteL10n` off: Firefox's extra `cfr` source next to ours makes async formatting return null (blank buttons in the app menu). Vendor stays Mozilla, the trademark line stays. `firefox.exe`, Task Manager and notification names are still Firefox.
 
 ## Test gotchas
-- Headless screenshots ignore page zoom (pages paint at 80% of their card); `tools/shots.mjs` sets `canvasfox.zoom` 100. A real window paints correctly.
+- Headless screenshots ignore page zoom (pages paint at 85% of their card); `tools/shots.mjs` sets `canvasfox.zoom` 100. A real window paints correctly.
 - Chrome scripts need `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` (set by `tools/browser.mjs`).
 - Content is reached only through the chrome side: test pages report `scrollY` in `document.title`.
 - A card with `fit` is resized with the window; set `fit: false` when a test sets its size.

@@ -1,6 +1,6 @@
-import { toWorld } from "../core/geometry.mjs";
 import { INKS, LIGHT_INK } from "../core/notes.mjs";
 import { inkBox } from "../core/strokes.mjs";
+import { viewport } from "../core/view.mjs";
 import { h } from "./dom.mjs";
 import { paint } from "./paint.mjs";
 
@@ -33,7 +33,7 @@ export function createSheet(doc) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, height);
       ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * y);
-      const view = { ...toWorld(camera, 0, 0), w: size.w / k, h: size.h / k };
+      const view = viewport(camera, size.w, size.h);
       paint(ctx, live ? [...strokes, live] : strokes, dark ? LIGHT_INK : INKS[0], view);
       if (!chosen) {
         return;

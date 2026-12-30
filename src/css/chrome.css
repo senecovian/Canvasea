@@ -1,5 +1,20 @@
-:root[canvasfox][cv-tabs="hide"] :is(#sidebar-container, #sidebar-launcher-splitter, #sidebar-button) {
+:root:is([canvasfox], [cv-opening])[cv-tabs="hide"] :is(#sidebar-container, #sidebar-launcher-splitter, #sidebar-button) {
   display: none !important;
+}
+
+:root[cv-opening] {
+  #tabbrowser-tabbox {
+    background: var(--cv-bg);
+  }
+
+  #tabbrowser-tabpanels,
+  #canvasfox-top {
+    opacity: 0;
+  }
+}
+
+:root:not([cv-opening]) :is(#tabbrowser-tabpanels, #canvasfox-top) {
+  transition: opacity 180ms ease;
 }
 
 #TabsToolbar-customization-target,

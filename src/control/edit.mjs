@@ -2,6 +2,7 @@ import { copyText, readClipboard } from "../bridge/clipboard.mjs";
 import { storeImage } from "../bridge/boards.mjs";
 import { bounds, toWorld } from "../core/geometry.mjs";
 import { toMarkdown } from "../core/export.mjs";
+import { isBlankPage } from "../core/ghost.mjs";
 import { NOTE } from "../core/notes.mjs";
 import { newId } from "../core/strokes.mjs";
 import { select } from "../core/model.mjs";
@@ -9,7 +10,6 @@ import { select } from "../core/model.mjs";
 const PICTURE_MAX = 640;
 const REOPEN_TRIES = 20;
 const REOPEN_MS = 100;
-const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
 const count = (n, one) => (n ? [`${n} ${one}${n === 1 ? "" : "s"}`] : []);
 
 export function createEdit(app) {
@@ -17,8 +17,8 @@ export function createEdit(app) {
   const chosen = () => [...model.selection].filter(id => items.rect(id));
 
   const closePages = ids => {
-    const before = new Set(tabs.closedIds());
-    const worth = app.list.filter(i => ids.includes(i.id) && !BLANK.test(i.url)).length;
+    const worth = app.settings.undoBar ? app.list.filter(i => ids.includes(i.id) && !isBlankPage(i.url)).length : 0;
+    const before = new Set(worth ? tabs.closedIds() : []);
     app.quiet = true;
     const opened = tabs.close(ids);
     app.quiet = false;
@@ -38,12 +38,6 @@ export function createEdit(app) {
   };
 
   const edit = {
-    closeSelected(ids = [...model.selection]) {
-      const pages = ids.filter(id => model.cards.has(id));
-      if (pages.length) {
-        edit.deleteItems(pages);
-      }
-    },
     deleteSelected: () => edit.deleteItems(chosen()),
     deleteItems(ids) {
       const pages = ids.filter(id => model.cards.has(id));
@@ -87,6 +81,7 @@ export function createEdit(app) {
     pageSize(id, w, h) {
       const card = model.cards.get(id);
       const size = w ? { w, h, fit: false } : { ...app.defaultSize(), fit: true };
+      const near = app.browsing;
       app.glide(() => {
         const pushed = history.run(() => {
           Object.assign(card, size);
@@ -95,6 +90,9 @@ export function createEdit(app) {
         app.save([id, ...pushed]);
         app.layout();
       });
+      if (near) {
+        app.camera.focus(id);
+      }
     },
     copyMarkdown() {
       const list = items.all().filter(i => !model.selection.size || model.selection.has(i.id));
@@ -148,6 +146,7 @@ export function createEdit(app) {
       return id;
     },
     bringNotes(lists) {
+      const brought = lists.flat();
       history.run(() => {
         for (const list of lists) {
           const from = bounds(list);
@@ -158,6 +157,7 @@ export function createEdit(app) {
         }
       });
       app.render();
+      app.camera.show(bounds(brought));
     },
   };
   return edit;

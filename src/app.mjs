@@ -46,7 +46,7 @@ export function createApp(win, board) {
     list: [],
     quiet: false,
     browsing: true,
-    rest: 0.8,
+    rest: 1,
     anchor: null,
   };
   const { model, tabs, stage } = app;

@@ -18,7 +18,7 @@ export function attachSync(app) {
     followed = null;
     win.setTimeout(() => {
       app.render();
-      camera.focus(id, atRest(model.camera.k, app.settings.zoom / 100) ?? undefined);
+      camera.focus(id);
     });
   };
 
@@ -42,19 +42,18 @@ export function attachSync(app) {
       const id = tabs.selectedId();
       const closing = event.detail?.previousTab?.closing;
       if (!app.quiet && (fresh || (closing ? app.browsing : !camera.comfortable(id)))) {
-        aimed = { id, k: atRest(model.camera.k, app.settings.zoom / 100) ?? undefined };
-        camera.focus(id, aimed.k);
+        aimed = id;
+        camera.focus(id);
       }
     },
     restoring(id) {
       model.cards.delete(id);
       app.schedule();
-      if (aimed?.id === id) {
-        const { k } = aimed;
+      if (aimed === id) {
         aimed = null;
         win.setTimeout(() => {
           app.render();
-          camera.focus(id, k);
+          camera.focus(id);
         });
       }
     },
@@ -106,9 +105,9 @@ export function attachSync(app) {
     const rest = atRest(model.camera.k, app.settings.zoom / 100);
     const home = camera.atHome();
     const refitted = app.items.refit(app.defaultSize());
-    if (home) {
+    if (home && !rest) {
       camera.home();
-    } else if (refitted) {
+    } else if (refitted || home) {
       const id = tabs.selectedId();
       if (rest || !camera.comfortable(id)) {
         app.setCamera(camera.at(id, rest ?? undefined));
@@ -140,7 +139,7 @@ export function attachSync(app) {
       app.rest = next.zoom / 100;
     }
     if (next.zoom !== zoom && atRest(model.camera.k, zoom / 100)) {
-      camera.focus(tabs.selectedId());
+      camera.focus(tabs.selectedId(), next.zoom / 100);
     } else {
       app.setCamera(model.camera);
     }

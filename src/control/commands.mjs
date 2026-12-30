@@ -1,9 +1,9 @@
 import { lostNotes, takeLostNotes } from "../bridge/boards.mjs";
 import { checkUpdate, restart, updateText } from "../bridge/update.mjs";
-import { toWorld } from "../core/geometry.mjs";
+import { intersects, toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
-import { FOCUS_K, LABEL_PX, pageZoom, stepZoom } from "../core/view.mjs";
+import { FOCUS_K, LABEL_PX, pageZoom, stepZoom, viewport } from "../core/view.mjs";
 import { createEdit } from "./edit.mjs";
 
 const ARM_MS = 4000;
@@ -32,8 +32,8 @@ export function createCommands(app) {
     newTab(point) {
       if (point) {
         const { x, y } = toWorld(model.camera, point.x, point.y);
-        const size = model.cards.get(tabs.selectedId());
-        app.spawnAt = { x: x - size.w / 2, y: y - size.h / 2, w: size.w, h: size.h };
+        const size = app.defaultSize();
+        app.spawnAt = { x: x - size.w / 2, y: y - size.h / 2, ...size };
       }
       tabs.open();
     },
@@ -100,6 +100,10 @@ export function createCommands(app) {
       const box = groupRect(block);
       const slot = freeSlot(all.filter(i => !chosen.includes(i.id)), groupRect(mine), box);
       place(block.map(p => ({ id: p.id, x: p.x - box.x + slot.x, y: p.y - box.y + slot.y })));
+      const { w, h } = stage.size();
+      if (!intersects(viewport(model.camera, w, h), slot)) {
+        app.camera.show(slot);
+      }
     },
     ungroup() {
       for (const i of app.list) {

@@ -1,15 +1,18 @@
-import { toWorld } from "../core/geometry.mjs";
+import { intersects } from "../core/geometry.mjs";
 import { freeSlot, groupRect, settle } from "../core/layout.mjs";
-import { covered, headBox, liveSet, pageZoom, project } from "../core/view.mjs";
+import { covered, headBox, liveSet, pageZoom, project, viewport } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
 import { createGroup } from "../view/group.mjs";
 
+const EDGE = 60;
+
 export function createRender(app) {
   const { win, model, tabs, panels, stage } = app;
   const doc = win.document;
   let frame = 0;
+  let area = "";
 
   const spawn = ({ id, tab, opener }) => {
     const parent = model.cards.get(opener);
@@ -49,7 +52,10 @@ export function createRender(app) {
     const cam = model.camera;
     app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
     const boxes = new Map();
-    const pages = [...app.cards.keys()].map(id => model.cards.get(id)).filter(Boolean).map(card => ({ ...project(cam, card), z: card.z }));
+    const screen = { x: -EDGE, y: -EDGE, w: w + EDGE * 2, h: h + EDGE * 2 };
+    const resized = area !== `${w} ${h}`;
+    area = `${w} ${h}`;
+    const pages = [...app.cards.keys()].map(id => model.cards.get(id)).filter(Boolean).map(card => ({ ...project(cam, card), z: card.z })).filter(box => intersects(screen, box));
     for (const [id, view] of app.cards) {
       const card = model.cards.get(id);
       const tab = tabs.get(id);
@@ -58,8 +64,12 @@ export function createRender(app) {
       }
       const box = project(cam, card);
       boxes.set(card.uid, box);
-      view.setBox(box, card.z);
-      view.setCovered(covered(headBox(box), card.z, pages), covered(box, card.z, pages));
+      const seen = intersects(screen, box);
+      if (seen || view.seen !== false || resized) {
+        view.setBox(box, card.z);
+        view.setCovered(covered(headBox(box), card.z, pages), covered(box, card.z, pages));
+      }
+      view.seen = seen;
       const zoom = pageZoom(card.zoom, app.rest);
       const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
       view.setZoom(shown || zoom);
@@ -82,7 +92,7 @@ export function createRender(app) {
     linked.sort((a, b) => faded(a) - faded(b));
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
-    stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });
+    stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, viewport(cam, w, h));
     stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), app.browsing ? [] : linked.map(c => (faded(c) ? null : c.via)), linked.filter(faded).length, pages);
   };
 

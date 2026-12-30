@@ -28,5 +28,13 @@ export function hookTabbrowser(win) {
   const kept = new Set();
   const original = gBrowser.shouldActivateDocShell.bind(gBrowser);
   gBrowser.canvasBrowsers = kept;
-  gBrowser.shouldActivateDocShell = browser => kept.has(browser) || original(browser);
+  gBrowser.shouldActivateDocShell = browser => (kept.has(browser) && !win.document.hidden) || original(browser);
+  gBrowser.tabContainer.addEventListener("TabClose", event => kept.delete(event.target.linkedBrowser));
+  win.document.addEventListener("visibilitychange", () => {
+    for (const browser of kept) {
+      if (browser !== gBrowser.selectedBrowser) {
+        browser.docShellIsActive = !win.document.hidden;
+      }
+    }
+  });
 }

@@ -65,7 +65,7 @@ describe("self update", () => {
       };
       const failed = await said({ ...source, version: `${source.version}.missing` });
       const old = PathUtils.join(dir, "old.txt");
-      await IOUtils.writeUTF8(old, "0.0.1\n");
+      await IOUtils.writeUTF8(old, "0.0.1.1\n");
       const current = await said({ ...source, version: PathUtils.toFileURI(old) });
       const found = await said(source);
       const kept = await installUpdate("9.0.0.1", app, source);

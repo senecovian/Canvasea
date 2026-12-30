@@ -19,7 +19,7 @@ $temp = $null
 $app = Join-Path $dest 'firefox'
 $marker = Join-Path $dest 'channel'
 $applied = Join-Path $dest 'applied.txt'
-$added = 'canvasfox', 'canvasfox.new', 'canvasfox.download', 'canvasfox.cfg', 'defaults\pref\canvasfox-autoconfig.js', 'browser\.purgecaches',
+$added = 'canvasfox', 'canvasfox.new', 'canvasfox.old', 'canvasfox.download', 'canvasfox.cfg', 'defaults\pref\canvasfox-autoconfig.js', 'browser\.purgecaches',
   'canvasea', 'canvasea.new', 'canvasea.cfg', 'defaults\pref\canvasea-autoconfig.js'
 $ours = 'canvasfox-autoconfig.js', 'canvasea-autoconfig.js'
 $shortcuts = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop') |

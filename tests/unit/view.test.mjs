@@ -1,15 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, stepZoom, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, stepFactor, stepZoom, LIVE_LIMIT } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
 
-test("focus shows a viewport sized card at 80% or full size", () => {
+test("focus shows a viewport sized card at 85% or full size", () => {
   const cam = focusCamera(card(500, 300), 1280, 800);
-  assert.deepEqual(project(cam, card(500, 300)), { x: 128, y: 80, w: 1024, h: 640 });
+  assert.deepEqual(project(cam, card(500, 300)), { x: 96, y: 60, w: 1088, h: 680 });
   assert.deepEqual(project(focusCamera(card(500, 300), 1280, 800, 1), card(500, 300)), { x: 0, y: 0, w: 1280, h: 800 });
-  assert.equal(atRest(cam.k), 0.8);
+  assert.equal(atRest(cam.k), 0.85);
   assert.equal(atRest(0.5), null);
   assert.ok(comfortable(cam, card(500, 300), 1280, 800));
   assert.ok(!comfortable(cam, card(5000), 1280, 800));
@@ -28,7 +28,7 @@ test("link leaves the side facing the child", () => {
 
 test("settings fall back on unknown values and the live limit is adjustable", () => {
   assert.equal(valid("zoom", 90), 90);
-  assert.equal(valid("zoom", 55), 80);
+  assert.equal(valid("zoom", 55), 85);
   assert.equal(valid("ghost", 42), 42);
   assert.equal(valid("ghost", 0), 0);
   assert.equal(valid("ghost", -3), 5);
@@ -45,6 +45,12 @@ test("zooming in snaps to the nearest page once past the threshold", () => {
   assert.equal(snapTarget(cam, cards, { x: 100, y: 100 }, 0.8), null);
   assert.equal(snapTarget({ ...cam, k: 0.2 }, cards, { x: 100, y: 100 }, 1.25), null);
   assert.equal(snapTarget({ ...cam, k: 1 }, cards, { x: 100, y: 100 }, 1.25), null);
+});
+
+test("zoom buttons stop at page zoom and full size", () => {
+  const next = (k, factor) => Math.round(k * stepFactor(k, factor, 0.85) * 1000) / 1000;
+  assert.deepEqual([next(0.7, 1.25), next(0.85, 1.25), next(1, 1.25)], [0.85, 1, 1.25]);
+  assert.deepEqual([next(1.2, 0.8), next(1, 0.8), next(0.85, 0.8)], [1, 0.85, 0.68]);
 });
 
 test("tab strip shows at the resting zoom and above", () => {

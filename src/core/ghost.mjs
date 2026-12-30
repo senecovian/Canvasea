@@ -1,3 +1,5 @@
+export const isBlankPage = url => /^about:(blank|newtab|home|privatebrowsing)/.test(url);
+
 const SIDE = 180;
 const TOP = 60;
 const BOTTOM = 96;

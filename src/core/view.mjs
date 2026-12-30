@@ -1,6 +1,6 @@
 import { clamp, intersects, toWorld } from "./geometry.mjs";
 
-export const FOCUS_K = 0.8;
+export const FOCUS_K = 0.85;
 export const LIVE_LIMIT = 10;
 export const LIVE_MIN_PX = 150;
 export const INTERACT_K = 0.45;
@@ -30,6 +30,15 @@ export const centered = (r, vw, vh, k) => ({ k, x: (vw - r.w * k) / 2 - r.x * k,
 export const focusCamera = (r, vw, vh, k = FOCUS_K) => centered(r, vw, vh, clamp(Math.min(vw / r.w, vh / r.h), 0.1, k));
 
 export const atRest = (k, zoom = FOCUS_K) => [zoom, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
+
+export const viewport = (cam, vw, vh) => ({ ...toWorld(cam, 0, 0), w: vw / cam.k, h: vh / cam.k });
+
+export function stepFactor(k, factor, zoom = FOCUS_K) {
+  const next = k * factor;
+  const stops = [zoom, 1];
+  const stop = factor > 1 ? stops.find(s => s > k * 1.02 && s <= next) : stops.findLast(s => s < k / 1.02 && s >= next);
+  return stop ? stop / k : factor;
+}
 
 export function snapTarget(cam, cards, point, factor) {
   if (factor <= 1 || cam.k >= 1 || cam.k * factor < SNAP_K) {

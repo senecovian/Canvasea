@@ -106,7 +106,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 - **Starts in the overview.** Everything you have open, sized to fill the window.
 - **Light or dark canvas.** Pick one in Settings, or follow your system.
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
-- **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
+- **Room around the page.** Pages open at 85%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which, and zoomed out they show the link you clicked.
 - **Note on a page.** Press `W` or **Note…** above a page to write why it is there.
 - **Closed by mistake?** A dashed outline stays behind for 5 seconds with a **Restore** button, then goes poof. Change or turn it off in Settings.
@@ -196,7 +196,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
 | Toolbar | **Auto-hide**, Always, Hidden |
 | Tab bar | **Hide**, Auto (only while browsing), Show |
-| Page zoom | 70%, **80%**, 90%, 100% |
+| Page zoom | 70%, 80%, **85%**, 90%, 100% |
 | Scroll on empty canvas | **Pan**, Zoom |
 | Snap to line up | **On**, Off |
 | Map when zoomed out | **On**, Off |

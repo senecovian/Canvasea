@@ -1,6 +1,6 @@
 import { bounds, fit, zoomAt } from "../core/geometry.mjs";
 import { animate } from "../core/spring.mjs";
-import { comfortable, focusCamera, snapTarget } from "../core/view.mjs";
+import { atRest, comfortable, focusCamera, snapTarget, stepFactor } from "../core/view.mjs";
 import { raise } from "../core/model.mjs";
 
 const SETTLE_MS = 250;
@@ -9,9 +9,8 @@ export function createCamera(app) {
   const { win, model, stage, tabs } = app;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running = null;
-  let back = null;
   let settling = 0;
-  let homed = null;
+  let wide = null;
 
   const stop = () => {
     running?.cancel();
@@ -24,12 +23,17 @@ export function createCamera(app) {
     return running.finished;
   };
 
-  const everything = () => bounds(app.items.all().map(i => i.rect));
+  const rest = () => app.settings.zoom / 100;
 
   const all = () => {
     const { w, h } = stage.size();
-    return fit(everything(), w, h, 72, 1);
+    const list = app.items.all();
+    const alone = list.length === 1 && list[0].kind === "page";
+    return alone ? camera.at(list[0].id) : fit(bounds(list.map(i => i.rect)), w, h, 72, rest());
   };
+
+  const isAt = view => !!view && ["x", "y", "k"].every(key => model.camera[key] === view[key]);
+  const zoomedOut = () => !!wide && wide.k < rest() && model.camera.k === wide.k;
 
   const measure = id => {
     const { w, h } = stage.size();
@@ -44,8 +48,8 @@ export function createCamera(app) {
       app.setCamera(value);
     },
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
-    at: (id, k = app.settings.zoom / 100) => focusCamera(...measure(id), k),
-    focus(id, k) {
+    at: (id, k = rest()) => focusCamera(...measure(id), k),
+    focus(id, k = atRest(model.camera.k, rest()) ?? rest()) {
       if (!model.cards.has(id)) {
         return Promise.resolve();
       }
@@ -61,22 +65,15 @@ export function createCamera(app) {
     },
     overview() {
       stage.under.focus();
-      return fly(all());
+      wide = all();
+      return fly(wide);
     },
     home() {
-      homed = all();
-      back = homed.k;
-      app.setCamera(homed);
+      wide = all();
+      app.setCamera(wide);
     },
-    atHome: () => model.camera === homed,
-    toggle() {
-      if (back !== null && model.camera.k === back) {
-        back = null;
-        return camera.focus(tabs.selectedId());
-      }
-      back = all().k;
-      return camera.overview();
-    },
+    atHome: () => isAt(wide),
+    toggle: () => (zoomedOut() || isAt(all()) ? camera.focus(tabs.selectedId()) : camera.overview()),
     zoom(factor, point) {
       if (point && factor > 1) {
         const now = win.performance.now();
@@ -90,7 +87,7 @@ export function createCamera(app) {
       settling = 0;
       const { w, h } = stage.size();
       const at = point ?? { x: w / 2, y: h / 2 };
-      const next = zoomAt(model.camera, at.x, at.y, factor);
+      const next = zoomAt(model.camera, at.x, at.y, point ? factor : stepFactor(model.camera.k, factor, rest()));
       return point ? camera.set(next) : fly(next);
     },
   };

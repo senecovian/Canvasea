@@ -27,7 +27,7 @@ describe("canvasfox on official Firefox", () => {
     })
   );
 
-  it("shows live full-size pages at 80%", async () => {
+  it("shows live full-size pages at 85%", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("One", "#fee");
       app.render();
@@ -43,8 +43,8 @@ describe("canvasfox on official Firefox", () => {
       app.camera.zoom(0.6);
       return { cards: app.cards.size, overlap, k, full, width: page.width / view.width, left: (page.x - view.x) / view.width, live: panelOf(tab).classList.contains("cv-page") && gBrowser.canvasBrowsers.has(tab.linkedBrowser) };
     });
-    assert.deepEqual([r.cards, r.overlap, r.k, r.full, r.live], [2, false, 0.8, 1, true]);
-    assert.ok(Math.abs(r.width - 0.8) < 0.01 && Math.abs(r.left - 0.1) < 0.01, JSON.stringify(r));
+    assert.deepEqual([r.cards, r.overlap, r.k, r.full, r.live], [2, false, 0.85, 1, true]);
+    assert.ok(Math.abs(r.width - 0.85) < 0.01 && Math.abs(r.left - 0.075) < 0.01, JSON.stringify(r));
   });
 
   it("takes clicks and ctrl+wheel over a page", async () => {
@@ -99,7 +99,7 @@ describe("canvasfox on official Firefox", () => {
       app.commands.tidy();
       app.commands.ungroup();
       app.model.selection = new Set(ids);
-      app.commands.closeSelected();
+      app.commands.deleteSelected();
       return { linked, arrows, grouped, tabs: gBrowser.tabs.length };
     });
     assert.deepEqual(r, { linked: true, arrows: 1, grouped: true, tabs: 1 });
@@ -142,7 +142,7 @@ describe("canvasfox on official Firefox", () => {
       app.commands.settings();
       Services.prefs.clearUserPref("canvasfox.toolbar");
       Services.prefs.clearUserPref("canvasfox.zoom");
-      await waitFor(() => app.settings.zoom === 80, "zoom restored");
+      await waitFor(() => app.settings.zoom === 85, "zoom restored");
     });
   });
 
@@ -152,12 +152,12 @@ describe("canvasfox on official Firefox", () => {
         app.camera.set({ k: 0.3, x: -900, y: -900 });
         const old = gBrowser.selectedTab;
         if (close === "card") {
-          app.commands.closeSelected([app.tabs.idOf(old)]);
+          app.commands.deleteItems([app.tabs.idOf(old)]);
         } else {
           BrowserCommands.closeTabOrWindow();
         }
         await waitFor(() => gBrowser.tabs.length === 1 && gBrowser.selectedTab !== old, `new tab after ${close}`);
-        await waitFor(() => app.model.camera.k === 0.8 && app.camera.comfortable(app.tabs.selectedId()), `focused after ${close}`);
+        await waitFor(() => app.model.camera.k === 0.85 && app.camera.comfortable(app.tabs.selectedId()), `focused after ${close}`);
       }
     });
   });
@@ -224,7 +224,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(gBrowser.tabs[0].linkedBrowser.fullZoom * 100) };
     });
-    assert.deepEqual(r, { beside: "cv-title", auto: 125, navigated: 125, full: 100, bigger: [143, "143%"], reset: 125, others: 125 });
+    assert.deepEqual(r, { beside: "cv-title", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
   });
 
   it("closes every tab on the second click", async () => {
@@ -888,12 +888,11 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => app.settings.ghost === 8, "ghost on");
       place(far);
       await app.camera.overview();
-      const before = JSON.stringify(app.model.camera);
       gBrowser.removeTab(far, { animate: false });
       await waitFor(() => app.stage.prompts.querySelector(".cv-ghost-restore"), "ghost");
       app.stage.prompts.querySelector(".cv-ghost-restore").click();
       await sleep(1000);
-      const still = JSON.stringify(app.model.camera) === before;
+      const restored = [shown(), app.model.camera.k, gBrowser.selectedTab.label, document.activeElement === gBrowser.selectedBrowser];
       Services.prefs.setIntPref("canvasfox.ghost", 0);
       await waitFor(() => app.settings.ghost === 0, "ghost off");
       const again = gBrowser.selectedTab;
@@ -902,9 +901,130 @@ describe("canvasfox on official Firefox", () => {
       await sleep(500);
       SessionStore.undoCloseTab(window, 0);
       await sleep(1000);
-      return { still, landed: shown(), title: gBrowser.selectedTab.label };
+      return { restored, landed: shown(), title: gBrowser.selectedTab.label };
     });
-    assert.deepEqual(r, { still: true, landed: true, title: "Far" });
+    assert.deepEqual(r, { restored: [true, 0.85, "Far", true], landed: true, title: "Far" });
+  });
+
+  it("starts a window at the page zoom, styled and without a flash", { timeout: 60000 }, async () => {
+    const r = await browser.run(async () => {
+      let covered = null;
+      const look = win => {
+        const style = id => win.getComputedStyle(win.document.getElementById(id));
+        covered = [win.document.documentElement.hasAttribute("cv-opening"), style("tabbrowser-tabpanels").opacity, style("tabbrowser-tabbox").backgroundImage !== "none"];
+      };
+      Services.obs.addObserver(look, "browser-delayed-startup-finished");
+      const win = OpenBrowserWindow();
+      const root = () => win.document?.documentElement;
+      await waitFor(() => covered, "window open");
+      Services.obs.removeObserver(look, "browser-delayed-startup-finished");
+      const other = await waitFor(() => Canvasfox.get(win), "app in the new window");
+      const icon = win.getComputedStyle(win.document.querySelector(".cv-ph-icon")).width;
+      await waitFor(() => !root().hasAttribute("cv-opening"), "uncovered");
+      const first = [other.model.cards.size, other.model.camera.k, other.browsing];
+      other.commands.newTab();
+      await waitFor(() => other.model.cards.size === 2 && other.model.camera.k === first[1], "same zoom for a new tab");
+      win.close();
+      return { covered, icon, first };
+    });
+    assert.deepEqual(r, { covered: [true, "0", true], icon: "32px", first: [1, 0.85, true] });
+  });
+
+  it("steps the zoom buttons through page zoom and full size, and gives the page back the focus", async () => {
+    const r = await browser.run(async () => {
+      const button = cmd => app.stage.hud.el.querySelector(`[data-cmd="${cmd}"]`);
+      const press = async cmd => {
+        const el = button(cmd);
+        el.focus();
+        el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+        await sleep(50);
+        return Math.round(app.model.camera.k * 1000) / 1000;
+      };
+      const ks = [];
+      for (const cmd of ["zoomIn", "zoomOut", "zoomOut", "zoomIn", "zoomIn", "actual"]) {
+        ks.push(await press(cmd));
+      }
+      return { ks, page: document.activeElement === gBrowser.selectedBrowser, stuck: app.stage.hud.el.matches(":focus-within") };
+    });
+    assert.deepEqual(r, { ks: [1, 0.85, 0.68, 0.85, 1, 0.85], page: true, stuck: false });
+  });
+
+  it("opens a tab where you double-click at full size, whatever size the current page has", async () => {
+    const r = await browser.run(async () => {
+      const phone = await addPage("Phone", "#eef");
+      app.render();
+      const id = app.tabs.idOf(phone);
+      await app.camera.focus(id);
+      app.commands.pageSize(id, 390, 844);
+      await sleep(50);
+      const view = app.stage.host.getBoundingClientRect();
+      const page = panelOf(phone).getBoundingClientRect();
+      const centred = Math.abs(page.x + page.width / 2 - view.x - view.width / 2) < 2;
+      app.commands.newTab({ x: 20, y: 20 });
+      await frames();
+      app.render();
+      const { w, h, fit } = app.model.cards.get(app.tabs.selectedId());
+      const full = app.defaultSize();
+      return { centred, full: w === full.w && h === full.h, fit };
+    });
+    assert.deepEqual(r, { centred: true, full: true, fit: true });
+  });
+
+  it("shows everything on the first press after a tab opens, and refits it when the window changes", async () => {
+    const r = await browser.run(async () => {
+      app.camera.home();
+      await addPage("Second", "#efe");
+      app.render();
+      await app.camera.focus(app.tabs.selectedId());
+      await app.commands.toggle();
+      const wide = app.model.camera.k;
+      const { innerWidth, innerHeight } = window;
+      window.resizeBy(-300, 0);
+      await waitFor(() => window.innerWidth < innerWidth - 200, "narrower");
+      await frames();
+      await sleep(100);
+      const refitted = app.camera.atHome();
+      window.resizeBy(innerWidth - window.innerWidth, innerHeight - window.innerHeight);
+      await waitFor(() => window.innerWidth === innerWidth, "as before");
+      await frames();
+      await sleep(100);
+      await app.commands.toggle();
+      return { wide: wide < 0.6, refitted, back: app.model.camera.k };
+    });
+    assert.deepEqual(r, { wide: true, refitted: true, back: 0.85 });
+  });
+
+  it("lets go of closed pages and pauses the others while minimized", async () => {
+    const r = await browser.run(async () => {
+      const tabs = [await addPage("Keep", "#efe"), await addPage("Drop", "#fee")];
+      app.render();
+      await app.camera.overview();
+      const gone = tabs[1].linkedBrowser;
+      const held = gBrowser.canvasBrowsers.has(gone);
+      gBrowser.removeTab(tabs[1], { animate: false });
+      const kept = gBrowser.canvasBrowsers.has(gone);
+      const active = () => tabs[0].linkedBrowser.docShellIsActive;
+      const before = active();
+      window.minimize();
+      await waitFor(() => document.hidden, "minimized");
+      const paused = !active();
+      window.restore();
+      await waitFor(() => !document.hidden && active(), "running again");
+      return { held, kept, before, paused };
+    });
+    assert.deepEqual(r, { held: true, kept: false, before: true, paused: true });
+  });
+
+  it("keeps a page fitted to the window when its corner is only clicked", async () => {
+    const r = await browser.run(async () => {
+      const id = app.tabs.selectedId();
+      const el = app.cards.get(id).size;
+      const fire = type => el.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, isPrimary: true, clientX: 5, clientY: 5 }));
+      fire("pointerdown");
+      fire("pointerup");
+      return app.model.cards.get(id).fit;
+    });
+    assert.equal(r, true);
   });
 
   it("never leaves one page on top of another", async () => {

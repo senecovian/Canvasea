@@ -33,7 +33,7 @@ export function createPanels(win) {
         panel.classList.add("split-view-panel-active", "cv-page");
         browser.preserveLayers(false);
         browser.renderLayers = true;
-        browser.docShellIsActive = true;
+        browser.docShellIsActive = !doc.hidden || tab.selected;
       }
       if (applied.get(browser) !== zoom && !pdf(browser)) {
         win.ZoomManager.setZoomForBrowser(browser, zoom);

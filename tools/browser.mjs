@@ -20,6 +20,9 @@ const resources = dir => (mac ? join(dir, "Contents", "Resources") : dir);
 const version = dir => readFileSync(join(resources(dir), "application.ini"), "utf8");
 
 export function prepare() {
+  if (process.env.CANVASFOX_READY) {
+    return process.env.CANVASFOX_READY;
+  }
   const source = process.env.CANVASFOX_FIREFOX ?? CANDIDATES.find(dir => existsSync(resources(dir)));
   if (!source) {
     throw new Error("No Firefox found. Set CANVASFOX_FIREFOX to its folder.");

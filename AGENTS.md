@@ -12,7 +12,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | cmd | does |
 |---|---|
 | `node tools/check.mjs` | static invariants + unit tests, seconds. Run after every edit |
-| `node --test tests/browser/canvas.test.mjs` | headless tests on a throwaway copy of the installed Firefox, under a minute |
+| `node tools/test.mjs` | all canvas tests, headless, in 3 parallel copies of the installed Firefox, about 30 s. One test: `node --test --test-name-pattern="..." tests/browser/canvas.test.mjs` |
 | `node --test tests/browser/update.test.mjs` | self update, same way |
 | `node tools/run.mjs` | visible throwaway Canvasfox |
 | `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |

@@ -1,11 +1,10 @@
-import { promptSpot } from "../core/ghost.mjs";
+import { isBlankPage, promptSpot } from "../core/ghost.mjs";
 import { project } from "../core/view.mjs";
 import { createGhost } from "../view/ghost.mjs";
 
 const POOF_MS = 450;
 const TRIES = 20;
 const RETRY_MS = 100;
-const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
 
 export function createGhosts(app) {
   const { win, model, tabs, stage } = app;
@@ -54,18 +53,11 @@ export function createGhosts(app) {
       return;
     }
     win.clearTimeout(ghost.timer);
-    const { browsing } = app;
-    app.quiet = true;
-    const done = tabs.reopenCard(uid);
-    app.quiet = false;
-    if (done) {
-      win.setTimeout(() => {
-        app.render();
-        if (browsing) {
-          app.camera.focus(tabs.selectedId());
-        }
-      });
-    } else if (tries) {
+    stage.under.focus();
+    if (tabs.reopenCard(uid)) {
+      return;
+    }
+    if (tries) {
       win.setTimeout(restore, RETRY_MS, uid, tries - 1);
     } else {
       poof(uid);
@@ -76,7 +68,7 @@ export function createGhosts(app) {
     add(id, tab) {
       const card = model.cards.get(id);
       const seconds = app.settings.ghost;
-      if (!seconds || !card || BLANK.test(tab.linkedBrowser.currentURI?.spec ?? "about:blank")) {
+      if (!seconds || !card || isBlankPage(tab.linkedBrowser.currentURI?.spec ?? "about:blank")) {
         return;
       }
       const { uid, from, why, x, y, w, h } = card;

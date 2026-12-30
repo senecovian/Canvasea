@@ -4,12 +4,12 @@ import { createFinder } from "./find.mjs";
 import { createHelp } from "./help.mjs";
 import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
+import { dress, system } from "./look.mjs";
 import { createMinimap } from "./minimap.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 import { createSheet } from "./sheet.mjs";
 import { createToast } from "./toast.mjs";
 
-const SHEET = "chrome://canvasfox/content/css/index.css";
 const EDGE = 10;
 
 export function createStage(doc, host) {
@@ -33,15 +33,12 @@ export function createStage(doc, host) {
   const toast = createToast(doc);
   const popups = { settings: panel, help, find: finder };
   const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, hud.el);
-  doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
   host.append(over);
   let popup = null;
-  const system = doc.defaultView.matchMedia("(prefers-color-scheme: dark)");
-  let theme = "auto";
-  const shade = () => host.toggleAttribute("cv-dark", theme === "dark" || (theme === "auto" && system.matches));
-  system.addEventListener("change", shade);
+  let look = null;
+  system(doc.defaultView).addEventListener("change", () => dress(host, look));
   const anchor = () => {
     if (popup !== "settings") {
       return;
@@ -93,12 +90,9 @@ export function createStage(doc, host) {
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
     dark: () => host.hasAttribute("cv-dark"),
-    setLook({ backdrop, grid, accent, theme: chosen }) {
-      theme = chosen;
-      shade();
-      host.setAttribute("cv-backdrop", backdrop);
-      host.setAttribute("cv-grid", grid);
-      host.style.setProperty("--cv-accent", accent);
+    setLook(settings) {
+      look = settings;
+      dress(host, look);
     },
     setCamera({ x, y, k }, toolbar, browsing) {
       doc.documentElement.toggleAttribute("cv-away", !browsing);
