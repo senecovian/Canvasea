@@ -1,4 +1,4 @@
-import { NOTE } from "../core/notes.mjs";
+import { INKS, LIGHT_INK, NOTE } from "../core/notes.mjs";
 import { h, setText } from "./dom.mjs";
 import { paint } from "./paint.mjs";
 
@@ -26,16 +26,17 @@ export function createNoteView(doc, id) {
     update(note) {
       el.dataset.paper = note.paper;
       el.dataset.pattern = note.pattern;
+      text.style.color = note.color ?? "";
       if (text.value !== note.text) {
         text.value = note.text;
       }
     },
-    arm: armed => setText(caption, armed ? "Click \u2715 again to delete" : "Note"),
+    arm: armed => setText(caption, armed ? "Delete again to confirm" : "Note"),
     draw(note, scale, live) {
       const height = note.h - NOTE.head;
       const ratio = Math.min(Math.max(0.25, Math.ceil(scale * 4) / 4), 4096 / Math.max(note.w, height));
       const strokes = live ? [...note.strokes, live] : note.strokes;
-      const key = `${ratio}|${note.w}|${height}|${strokes.length}|${live?.points.length ?? ""}|${live?.points.at(-1) ?? ""}`;
+      const key = `${ratio}|${note.w}|${height}|${note.paper}|${strokes.length}|${live?.points.length ?? ""}|${live?.points.at(-1) ?? ""}`;
       if (key === drawn && strokes.at(-1) === el.last) {
         return;
       }
@@ -45,7 +46,7 @@ export function createNoteView(doc, id) {
       ink.height = Math.round(height * ratio);
       const ctx = ink.getContext("2d");
       ctx.scale(ratio, ratio);
-      paint(ctx, strokes);
+      paint(ctx, strokes, note.paper === "dark" ? LIGHT_INK : INKS[0]);
     },
   };
 }

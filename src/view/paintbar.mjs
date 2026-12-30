@@ -1,3 +1,4 @@
+import { TOOL_KEYS } from "../core/brush.mjs";
 import { INKS, PAPERS, SIZES, TOOLS } from "../core/notes.mjs";
 import { h } from "./dom.mjs";
 import { icon } from "./icons.mjs";
@@ -11,6 +12,7 @@ export function createPaintbar(doc) {
     return el;
   };
   const sep = () => h(doc, "span", { class: "cv-sep" });
+  const hint = name => Object.keys(TOOL_KEYS).find(key => TOOL_KEYS[key] === name).toUpperCase();
   const el = h(
     doc,
     "div",
@@ -19,12 +21,12 @@ export function createPaintbar(doc) {
       doc,
       "div",
       { class: "cv-paintrow" },
-      ...TOOLS.map(([name, label]) => button("tool", name, label, icon(doc, name))),
+      ...TOOLS.map(([name, label]) => button("tool", name, `${label} (${hint(name)})`, icon(doc, name))),
       sep(),
       ...SIZES.map(size => {
         const dot = h(doc, "i", {});
         dot.style.width = dot.style.height = `${Math.min(size + 2, 16)}px`;
-        return button("size", size, `Width ${size}`, dot);
+        return button("size", size, `Width ${size} ([ and ])`, dot);
       }),
       sep(),
       button("act", "undo", "Undo (Ctrl+Z)", icon(doc, "undo")),
@@ -50,15 +52,34 @@ export function createPaintbar(doc) {
     )
   );
 
+  const act = name => el.querySelector(`[data-act="${name}"]`);
+
   return {
     el,
-    update(tool, note) {
-      const pressed = { tool: tool.name, ink: tool.ink, size: String(tool.size), paper: note.paper };
+    update(brush, state) {
+      el.dataset.mode = state.mode;
+      const pressed = { tool: brush.name, ink: state.ink, size: String(state.size), paper: state.paper };
       for (const [key, value] of Object.entries(pressed)) {
         for (const item of el.querySelectorAll(`[data-${key}]`)) {
           item.setAttribute("aria-pressed", String(item.dataset[key] === value));
         }
       }
+      for (const name of ["undo", "redo", "clear"]) {
+        act(name).disabled = !state[name];
+      }
+      act("delete").classList.toggle("cv-armed", state.armed);
+      el.style.setProperty("--cv-now", state.size && state.ink ? state.ink : "currentColor");
+    },
+    place(box, view) {
+      el.hidden = false;
+      const { offsetWidth: w, offsetHeight: height } = el;
+      let x = (view.w - w) / 2;
+      let y = 12;
+      if (box) {
+        x = box.x + (box.w - w) / 2;
+        y = box.y - height - 10 >= 8 ? box.y - height - 10 : Math.min(box.y + box.h + 10, view.h - height - 8);
+      }
+      el.style.translate = `${Math.round(Math.max(8, Math.min(x, view.w - w - 8)))}px ${Math.round(Math.max(8, y))}px`;
     },
   };
 }

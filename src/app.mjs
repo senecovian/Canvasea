@@ -11,6 +11,7 @@ import { createCamera } from "./control/camera.mjs";
 import { createCommands } from "./control/commands.mjs";
 import { createHints } from "./control/hints.mjs";
 import { createNotes } from "./control/notes.mjs";
+import { createPaint } from "./control/paint.mjs";
 import { createRender } from "./control/render.mjs";
 import { attachSync } from "./control/sync.mjs";
 import { attachPointer } from "./input/pointer.mjs";
@@ -80,6 +81,7 @@ export function createApp(win) {
   createRender(app);
   app.camera = createCamera(app);
   app.notes = createNotes(app);
+  app.paint = createPaint(app);
   app.commands = createCommands(app);
   attachSync(app);
   attachPointer(app);

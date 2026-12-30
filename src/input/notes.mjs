@@ -2,7 +2,7 @@ import { NOTE } from "../core/notes.mjs";
 import { INTERACT_K } from "../core/view.mjs";
 
 export function attachNotes(app) {
-  const { model, stage, notes } = app;
+  const { model, stage, notes, paint } = app;
   const { over, under, notes: layer } = stage;
   let drag = null;
 
@@ -23,13 +23,13 @@ export function attachNotes(app) {
     if (event.target.closest(".cv-note-head")) {
       return { move, end: notes.drop };
     }
-    if (notes.tool.name === "text") {
+    if (paint.brush.name === "text") {
       return null;
     }
     const box = notes.view(id).ink.getBoundingClientRect();
     const local = e => [(e.clientX - box.left) / k, (e.clientY - box.top) / k, e.pointerType === "pen" ? e.pressure : 0.5];
     notes.begin(id, ...local(event));
-    return { draw: e => notes.extend(...local(e)), end: notes.end };
+    return { draw: e => notes.extend(...local(e), e.shiftKey), end: notes.end };
   };
 
   layer.addEventListener("pointerdown", event => {
@@ -89,13 +89,26 @@ export function attachNotes(app) {
       notes.focus(event.target.closest(".cv-note").dataset.note);
     }
   });
-  layer.addEventListener("input", event => notes.type(event.target.closest(".cv-note").dataset.note, event.target.value));
+  layer.addEventListener("input", event => {
+    const id = event.target.closest(".cv-note").dataset.note;
+    const box = event.target;
+    notes.type(id, box.value);
+    const overflow = box.scrollHeight - box.clientHeight;
+    if (overflow > 0) {
+      notes.move(id, { h: notes.get(id).h + overflow });
+    }
+  });
 
+  over.addEventListener("mousedown", event => {
+    if (event.target.closest(".cv-paintbar")) {
+      event.preventDefault();
+    }
+  });
   over.addEventListener("click", event => {
     const button = event.target.closest(".cv-paintbar button");
     if (button) {
       const [[name, value]] = Object.entries(button.dataset);
-      notes.act(name, value);
+      paint.act(name, value);
     }
   });
 
@@ -103,16 +116,17 @@ export function attachNotes(app) {
     if (!event.target.closest(".cv-note, .cv-paintbar")) {
       return;
     }
-    const accel = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const writing = event.target.localName === "textarea";
     if (event.key === "Escape") {
       notes.activate(null);
       under.focus();
-    } else if ((event.key === "Delete" || event.key === "Backspace") && notes.active && event.target.localName !== "textarea") {
+    } else if (writing) {
+      return;
+    } else if ((event.key === "Delete" || event.key === "Backspace") && notes.active) {
       notes.remove(notes.active);
-    } else if (accel && (key === "z" || key === "y") && event.target.localName !== "textarea") {
-      notes.act("act", key === "y" || event.shiftKey ? "redo" : "undo");
-    } else {
+    } else if (event.code === "Space") {
+      app.spaceHeld = true;
+    } else if (!paint.shortcut(event)) {
       return;
     }
     event.preventDefault();

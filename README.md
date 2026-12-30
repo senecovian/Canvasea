@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 ## Features
 
 - **No tab bar.** The canvas holds your tabs. Prefer a tab strip? Set **Tab bar** to Auto or Show.
-- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten inks, six papers, undo, and save as an image.
+- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten colours for ink and text, six papers, undo, and save as an image.
 - **Draw anywhere.** Turn on **Draw** and paint straight onto the empty canvas, behind your pages.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
@@ -103,6 +103,10 @@ Run the script and pick the separate copy. Your profile, bookmarks and canvas la
 | New tab | `Ctrl+T`, or double-click empty canvas |
 | New note | **Note** on the toolbar |
 | Draw on the canvas | **Draw** on the toolbar, then drag on empty space; `Esc` to stop |
+| Pick a tool on a note or while drawing | `P` pen, `H` highlighter, `E` eraser, `L` line, `A` arrow, `R` rectangle, `O` ellipse, `T` text (notes only) |
+| Brush thinner / thicker | `[` / `]` |
+| Straight 45° lines, squares and circles | hold `Shift` while drawing |
+| Colour a note's text | pick a colour while the text tool is on |
 | Undo / redo on a note or drawing | `Ctrl+Z` / `Ctrl+Y` |
 | Delete a note | its ✕, the trash button on its tools, or `Delete` (twice if it has content) |
 | Close a page | the ✕ above it |

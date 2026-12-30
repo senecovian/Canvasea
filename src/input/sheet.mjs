@@ -1,7 +1,7 @@
 import { toWorld } from "../core/geometry.mjs";
 
 export function attachSheet(app) {
-  const { model, stage, notes } = app;
+  const { model, stage, notes, paint } = app;
   const { host, under } = stage;
   let pointer = null;
 
@@ -12,7 +12,7 @@ export function attachSheet(app) {
   };
 
   under.addEventListener("pointerdown", event => {
-    if (!notes.drawing || event.button !== 0 || app.spaceHeld || event.target.closest(".cv-group-head")) {
+    if (!paint.drawing || event.button !== 0 || app.spaceHeld || event.target.closest(".cv-group-head")) {
       return;
     }
     event.preventDefault();
@@ -22,12 +22,12 @@ export function attachSheet(app) {
     under.setPointerCapture(event.pointerId);
     host.classList.add("cv-held");
     pointer = event.pointerId;
-    notes.scribble(...at(event));
+    paint.scribble(...at(event));
   });
 
   under.addEventListener("pointermove", event => {
     if (event.pointerId === pointer) {
-      notes.extend(...at(event));
+      notes.extend(...at(event), event.shiftKey);
     }
   });
 

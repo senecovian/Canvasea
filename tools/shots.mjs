@@ -44,9 +44,9 @@ try {
     await app.notes.ready;
     const card = i => app.model.cards.get(ids[i]);
     const draw = (name, ink, points) => {
-      app.notes.act("tool", name);
-      app.notes.act("ink", ink);
-      app.notes.act("size", 4);
+      app.paint.act("tool", name);
+      app.paint.act("ink", ink);
+      app.paint.act("size", 4);
       app.notes.begin("sheet", ...points[0], 0.5, 5);
       points.slice(1).forEach(p => app.notes.extend(...p, 0.5));
       app.notes.end();
@@ -72,9 +72,9 @@ try {
     app.notes.move(id, { w: 560, h: 420 });
     app.notes.type(id, "Low tide is 06:12\nBring boots and the hand lens");
     const draw = (name, ink, size, points) => {
-      app.notes.act("tool", name);
-      app.notes.act("ink", ink);
-      app.notes.act("size", size);
+      app.paint.act("tool", name);
+      app.paint.act("ink", ink);
+      app.paint.act("size", size);
       app.notes.begin(id, ...points[0], 0.5);
       points.slice(1).forEach(p => app.notes.extend(...p, 0.5));
       app.notes.end();
@@ -84,7 +84,8 @@ try {
     draw("pen", "#30a46c", 4, Array.from({ length: 60 }, (_, i) => [30 + i * 8, 300 + 22 * Math.sin(i / 7 + 1)]));
     draw("ellipse", "#e5484d", 4, [[300, 190], [420, 275]]);
     draw("arrow", "#e5484d", 4, [[470, 130], [400, 200]]);
-    app.notes.act("tool", "pen");
+    app.paint.act("tool", "pen");
+    app.paint.act("ink", "#1d1d1f");
     await app.notes.focus(id);
   });
   await shot("notes.png");

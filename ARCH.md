@@ -34,7 +34,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from `main` |
 | `core/notes.mjs` `bridge/notes.mjs` | note model, strokes, undo; profile file `canvasfox-notes.json` shared by all windows |
-| `control/notes.mjs` `input/notes.mjs` | create, delete, draw, move, resize, paint tools |
+| `control/notes.mjs` `input/notes.mjs` | create, delete, draw, move, resize, type |
+| `core/brush.mjs` `control/paint.mjs` `css/paintbar.css` | tool, ink and size per brush family, draw mode, tool bar state and shortcuts |
 | `view/note.mjs` `view/paint.mjs` `view/paintbar.mjs` `view/icons.mjs` `css/note.css` | note, stroke painting and PNG export, tool bar, icons |
 | `view/sheet.mjs` `input/sheet.mjs` `css/sheet.css` | draw mode on empty canvas: world-space strokes behind pages, kept as `sheet` in the notes file |
 | `bridge/import.mjs` | Firefox's import wizard |
@@ -90,6 +91,7 @@ Linux and macOS: never run.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
 - Notes: world rect like a card, drawn above pages in `.cv-notes`; strokes are vectors in paper px, repainted per zoom step. Deleting a non-empty note takes two clicks. A damaged notes file is renamed, never overwritten.
+- Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; marker and eraser keep their own ink/size; new note starts in text; drawing on the canvas leaves text. Default ink turns light on dark paper and dark canvas. Brush persists in pref `canvasfox.brush`. The tool bar never takes focus.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas

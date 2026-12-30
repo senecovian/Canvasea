@@ -2,6 +2,7 @@ import { createHistory, parseNotes, parseSheet, SHEET } from "../core/notes.mjs"
 
 const FILE = "canvasfox-notes.json";
 const TYPING_MS = 400;
+const BRUSH = "canvasfox.brush";
 let store = null;
 
 function createStore() {
@@ -69,6 +70,9 @@ function createStore() {
 }
 
 export const openNotes = () => (store ??= createStore());
+
+export const loadBrush = () => Services.prefs.getStringPref(BRUSH, "");
+export const saveBrush = brush => Services.prefs.setStringPref(BRUSH, JSON.stringify(brush));
 
 export async function saveImage(canvas) {
   const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");

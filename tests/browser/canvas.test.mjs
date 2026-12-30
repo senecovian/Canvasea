@@ -248,6 +248,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const view = app.notes.view(id);
       const bar = name => document.querySelector(`.cv-paintbar ${name}`);
+      bar('[data-tool="pen"]').click();
       mouse(view.ink, "mousedown", 40, 40);
       mouse(view.ink, "mousemove", 120, 90);
       mouse(view.ink, "mouseup", 120, 90);
@@ -260,7 +261,7 @@ describe("canvasfox on official Firefox", () => {
       bar('[data-tool="text"]').click();
       view.text.value = "remember this";
       view.text.dispatchEvent(new Event("input", { bubbles: true }));
-      const path = await app.notes.act("act", "save");
+      const path = await app.paint.act("act", "save");
       const size = (await IOUtils.stat(path)).size;
       await IOUtils.remove(path);
       view.el.querySelector(".cv-note-delete").click();
@@ -351,7 +352,7 @@ describe("canvasfox on official Firefox", () => {
       const undone = [strokes(), inked()];
       document.querySelector('.cv-paintbar [data-act="redo"]').click();
       app.commands.dismiss();
-      const off = [app.notes.drawing, document.querySelector(".cv-paintbar").hidden];
+      const off = [app.paint.drawing, document.querySelector(".cv-paintbar").hidden];
       drag();
       return { drawn, undone, redone: strokes(), off, panned: JSON.stringify(app.model.camera) !== camera };
     });
@@ -361,12 +362,77 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => app, "app ready");
       await app.notes.ready;
       const count = app.notes.inkRects().length;
-      app.notes.setDrawing(true);
-      await app.notes.act("act", "clear");
-      app.notes.setDrawing(false);
+      app.paint.setDrawing(true);
+      await app.paint.act("act", "clear");
+      app.paint.setDrawing(false);
       return [count, app.notes.inkRects().length];
     });
     assert.deepEqual(after, [1, 0]);
+  });
+
+  it("connects typing, colours and brushes", async () => {
+    const r = await browser.run(async () => {
+      await app.notes.ready;
+      app.commands.newNote();
+      const id = app.notes.active;
+      await frames();
+      const view = app.notes.view(id);
+      const bar = name => document.querySelector(`.cv-paintbar ${name}`);
+      const key = (target, k, extra) => target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, ...extra }));
+      const brush = () => app.paint.brush;
+      const pressed = name => bar(name).getAttribute("aria-pressed");
+      const out = {};
+      out.starts = [brush().name, document.activeElement === view.text, bar('[data-act="undo"]').disabled];
+      mouse(bar('[data-ink="#e5484d"]'), "mousedown", 8, 8);
+      mouse(bar('[data-ink="#e5484d"]'), "mouseup", 8, 8);
+      out.textColor = [brush().name, app.notes.get(id).color, view.text.style.color, document.activeElement === view.text];
+      view.text.focus();
+      document.execCommand("insertText", false, "hello");
+      bar('[data-act="undo"]').click();
+      out.undoTyping = [app.notes.get(id).text, view.text.value];
+      document.execCommand("insertText", false, "line\n".repeat(30));
+      out.grows = app.notes.get(id).h > 360 && view.text.scrollHeight <= view.text.clientHeight + 1;
+      bar('[data-size="8"]').click();
+      out.sizePicksBrush = [brush().name, pressed('[data-size="8"]'), document.activeElement === view.el, pressed('[data-ink="#1d1d1f"]')];
+      key(view.el, "h");
+      out.marker = [brush().name, pressed('[data-ink="#ffc53d"]')];
+      key(view.el, "e");
+      bar('[data-ink="#0a84ff"]').click();
+      out.inkFromEraser = [brush().name, pressed('[data-ink="#0a84ff"]'), app.notes.get(id).color];
+      key(view.el, "]");
+      out.bigger = brush().pen.size;
+      key(view.el, "l");
+      app.notes.begin(id, 10, 10, 0.5);
+      app.notes.extend(110, 14, 0.5, true);
+      app.notes.end();
+      out.snapped = app.notes.get(id).strokes.at(-1).points.at(-1).slice(0, 2);
+      key(view.el, "z", { ctrlKey: true });
+      out.undoStroke = [app.notes.get(id).strokes.length, bar('[data-act="redo"]').disabled, bar('[data-act="clear"]').disabled];
+      bar('[data-tool="text"]').click();
+      out.backToText = [document.activeElement === view.text, pressed('[data-ink="#e5484d"]'), pressed('[data-size="8"]')];
+      app.paint.setDrawing(true);
+      out.sheet = [app.notes.active, brush().name, bar('[data-tool="text"]').getBoundingClientRect().width];
+      app.paint.setDrawing(false);
+      out.saved = JSON.parse(Services.prefs.getStringPref("canvasfox.brush")).pen;
+      app.notes.remove(id);
+      app.notes.remove(id);
+      return out;
+    });
+    assert.deepEqual(r, {
+      starts: ["text", true, false],
+      textColor: ["text", "#e5484d", "rgb(229, 72, 77)", true],
+      undoTyping: ["", ""],
+      grows: true,
+      sizePicksBrush: ["pen", "true", true, "true"],
+      marker: ["marker", "true"],
+      inkFromEraser: ["pen", "true", "#e5484d"],
+      bigger: 16,
+      snapped: [110.1, 10],
+      undoStroke: [0, false, true],
+      backToText: [true, "true", "false"],
+      sheet: [null, "pen", 0],
+      saved: { ink: "#0a84ff", size: 16 },
+    });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

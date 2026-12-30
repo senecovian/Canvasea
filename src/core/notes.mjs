@@ -5,18 +5,33 @@ export const SIZES = [2, 4, 8, 16];
 export const PAPERS = { yellow: "#fff3b0", white: "#ffffff", pink: "#ffdbe6", blue: "#d6ebff", green: "#d9f5dd", dark: "#26272b" };
 export const PATTERNS = ["plain", "lines", "grid", "dots"];
 export const SPACING = 24;
+export const LIGHT_INK = "#f5f5f7";
 const SHAPES = new Set(["line", "arrow", "rect", "ellipse"]);
 const HISTORY = 100;
 
 export const SHEET = "sheet";
 
-export const createNote = (id, rect) => ({ id, ...rect, z: 1, paper: "yellow", pattern: "plain", text: "", strokes: [] });
+export const createNote = (id, rect) => ({ id, ...rect, z: 1, paper: "yellow", pattern: "plain", text: "", color: null, strokes: [] });
 
 const round = v => Math.round(v * 10) / 10;
 
 export const startStroke = (tool, color, size, x, y, pressure) => ({ tool, color, size, points: [[round(x), round(y), round(pressure)]] });
 
-export function extend(stroke, x, y, pressure) {
+function constrain(tool, [x0, y0], x, y) {
+  const dx = x - x0;
+  const dy = y - y0;
+  if (tool === "rect" || tool === "ellipse") {
+    const side = Math.max(Math.abs(dx), Math.abs(dy));
+    return [x0 + side * (Math.sign(dx) || 1), y0 + side * (Math.sign(dy) || 1)];
+  }
+  const angle = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI) / 4;
+  return [x0 + Math.hypot(dx, dy) * Math.cos(angle), y0 + Math.hypot(dx, dy) * Math.sin(angle)];
+}
+
+export function extend(stroke, x, y, pressure, snap = false) {
+  if (snap && SHAPES.has(stroke.tool)) {
+    [x, y] = constrain(stroke.tool, stroke.points[0], x, y);
+  }
   const point = [round(x), round(y), round(pressure)];
   const last = stroke.points.at(-1);
   if (SHAPES.has(stroke.tool)) {

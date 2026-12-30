@@ -1,4 +1,4 @@
-import { NOTE, PAPERS, SPACING, wrap } from "../core/notes.mjs";
+import { INKS, LIGHT_INK, NOTE, PAPERS, SPACING, wrap } from "../core/notes.mjs";
 
 function freehand(ctx, { tool, size, points }) {
   const pressured = tool === "pen" && points.some(p => p[2] !== points[0][2]);
@@ -48,13 +48,13 @@ function shape(ctx, { tool, size, points }) {
   ctx.stroke();
 }
 
-export function paint(ctx, strokes) {
+export function paint(ctx, strokes, auto = INKS[0]) {
   ctx.lineCap = ctx.lineJoin = "round";
   for (const stroke of strokes) {
     const { tool, color, size } = stroke;
     ctx.globalCompositeOperation = tool === "eraser" ? "destination-out" : "source-over";
     ctx.globalAlpha = tool === "marker" ? 0.38 : 1;
-    ctx.strokeStyle = ctx.fillStyle = color;
+    ctx.strokeStyle = ctx.fillStyle = color === INKS[0] ? auto : color;
     ctx.lineWidth = tool === "marker" ? size * 4 : tool === "eraser" ? size * 5 : size;
     (["line", "arrow", "rect", "ellipse"].includes(tool) ? shape : freehand)(ctx, stroke);
   }
@@ -72,10 +72,11 @@ export function exportCanvas(doc, note, scale = 2) {
     ctx.scale(scale, scale);
     return [canvas, ctx];
   };
-  const [ink, inkCtx] = make();
-  paint(inkCtx, note.strokes);
-  const [out, ctx] = make();
   const dark = note.paper === "dark";
+  const auto = dark ? LIGHT_INK : INKS[0];
+  const [ink, inkCtx] = make();
+  paint(inkCtx, note.strokes, auto);
+  const [out, ctx] = make();
   ctx.fillStyle = PAPERS[note.paper];
   ctx.fillRect(0, 0, note.w, height);
   ctx.fillStyle = dark ? "rgb(255 255 255 / 0.16)" : "rgb(0 0 0 / 0.12)";
@@ -91,7 +92,7 @@ export function exportCanvas(doc, note, scale = 2) {
       }
     }
   }
-  ctx.fillStyle = dark ? "#f5f5f7" : "#1d1d1f";
+  ctx.fillStyle = note.color ?? auto;
   ctx.font = "16px system-ui";
   ctx.textBaseline = "middle";
   wrap(note.text, t => ctx.measureText(t).width, note.w - 28).forEach((line, i) => ctx.fillText(line, 14, 10 + SPACING * (i + 0.5)));
