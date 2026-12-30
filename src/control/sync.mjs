@@ -1,5 +1,5 @@
+import { reopenBoard } from "../bridge/boards.mjs";
 import { watchSettings } from "../bridge/settings.mjs";
-import { refit } from "../core/layout.mjs";
 import { atRest } from "../core/view.mjs";
 
 export function attachSync(app) {
@@ -63,8 +63,7 @@ export function attachSync(app) {
       return;
     }
     const rest = atRest(model.camera.k, app.settings.zoom / 100);
-    if (refit([...model.cards.values()], app.defaultSize())) {
-      app.save([...model.cards.keys()]);
+    if (app.items.refit(app.defaultSize())) {
       const id = tabs.selectedId();
       if (rest || !camera.comfortable(id)) {
         app.setCamera(camera.at(id, rest ?? undefined));
@@ -72,6 +71,12 @@ export function attachSync(app) {
     }
     app.schedule();
   };
+  win.addEventListener("SSWindowRestored", () => {
+    const board = reopenBoard(win, app.notes.board);
+    if (board) {
+      app.notes.setBoard(board);
+    }
+  });
   new win.ResizeObserver(resize).observe(stage.host);
 
   watchSettings(win, next => {
@@ -79,6 +84,7 @@ export function attachSync(app) {
     app.settings = next;
     stage.panel.update(next);
     app.applyTabBar();
+    stage.setLook(next);
     if (next.zoom !== zoom) {
       app.rest = next.zoom / 100;
     }

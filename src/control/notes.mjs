@@ -1,153 +1,166 @@
-import { openNotes } from "../bridge/notes.mjs";
+import { closeBoard, imageUrl, saveBoards } from "../bridge/boards.mjs";
 import { toWorld } from "../core/geometry.mjs";
-import { freeSlot, groupRect } from "../core/layout.mjs";
-import { inkOf, sizeOf } from "../core/brush.mjs";
-import { commit, createNote, extend, isEmpty, NOTE, SHEET, startStroke, strokeRect } from "../core/notes.mjs";
+import { freeSlot } from "../core/layout.mjs";
+import { createHistory, createNote, isEmpty, NOTE, SHEET } from "../core/notes.mjs";
+import { moveStroke, newId, touches } from "../core/strokes.mjs";
 import { focusCamera, project } from "../core/view.mjs";
 import { createNoteView } from "../view/note.mjs";
 
-const ARM_MS = 4000;
+const PICK_PX = 6;
 
-export function createNotes(app) {
-  const { win, model, stage, tabs } = app;
+export function createNotes(app, first) {
+  const { win, model, stage } = app;
   const doc = win.document;
-  const store = openNotes();
-  const views = new Map();
   const dark = win.matchMedia("(prefers-color-scheme: dark)");
+  const views = new Map();
+  const histories = new Map();
+  let board = first;
   let active = null;
-  let live = null;
-  let armed = null;
 
-  const rects = () => store.all();
-  const inkRects = () => store.get(SHEET).strokes.filter(s => s.tool !== "eraser").map(strokeRect);
+  const all = () => [...board.notes.values()];
+  const get = id => (id === SHEET ? board.sheet : board.notes.get(id));
+
+  const drawSheet = () =>
+    stage.sheet.draw({
+      strokes: board.sheet.strokes,
+      live: app.ink.live(SHEET),
+      chosen: board.sheet.strokes.filter(s => model.selection.has(s.id)).map(s => s.id).join("|"),
+      camera: model.camera,
+      size: stage.size(),
+      dpr: win.devicePixelRatio,
+      dark: dark.matches,
+      accent: app.settings.accent,
+    });
+
+  const drawNote = note => views.get(note.id).draw(note, model.camera.k * win.devicePixelRatio, app.ink.live(note.id), dark.matches);
 
   const layout = () => {
     for (const [id, view] of views) {
-      if (!store.get(id)) {
+      if (!board.notes.has(id)) {
         view.el.remove();
         views.delete(id);
       }
     }
-    for (const note of store.all()) {
+    for (const note of all()) {
       let view = views.get(note.id);
       if (!view) {
-        view = createNoteView(doc, note.id);
+        view = createNoteView(doc, note.id, imageUrl);
         views.set(note.id, view);
         stage.notes.append(view.el);
       }
       view.update(note);
       view.place(project(model.camera, note), model.camera.k, note.z);
-      view.draw(note, model.camera.k * win.devicePixelRatio, live?.id === note.id ? live.stroke : null);
+      drawNote(note);
       view.el.classList.toggle("cv-active", note.id === active);
+      view.el.classList.toggle("cv-selected", model.selection.has(note.id));
       view.el.classList.toggle("cv-typing", note.id === active && app.paint.brush.name === "text");
     }
-    const { strokes } = store.get(SHEET);
-    stage.sheet.draw(live?.id === SHEET ? [...strokes, live.stroke] : strokes, model.camera, stage.size(), win.devicePixelRatio, dark.matches);
+    drawSheet();
     app.paint.sync();
   };
 
-  const change = (id, apply, typing) => {
-    const note = store.get(id);
-    if (note) {
-      apply(note, store.history(id));
-      store.put(note, null, typing);
-    }
-  };
-
   const notes = {
-    rects,
-    inkRects,
+    all,
+    get,
     layout,
-    change,
-    history: id => store.history(id),
-    get: id => store.get(id),
+    draw: id => (board.notes.has(id) ? drawNote(board.notes.get(id)) : drawSheet()),
+    touch: saveBoards,
     view: id => views.get(id),
+    history: id => histories.get(id) ?? histories.set(id, createHistory()).get(id),
+    strokes: () => board.sheet.strokes,
+    stroke: id => (typeof id === "string" ? board.sheet.strokes.find(s => s.id === id) : undefined),
     get active() {
       return active;
     },
-    get armed() {
-      return armed;
+    get board() {
+      return board;
     },
-    ready: store.ready,
-    activate(id) {
-      if (id !== active) {
-        active = id;
-        if (id) {
-          change(id, note => (note.z = Math.max(0, ...rects().map(n => n.z)) + 1));
-        }
+    setBoard(next) {
+      board = next;
+      active = null;
+      histories.clear();
+      app.history.clear();
+      layout();
+    },
+    setStrokes(strokes) {
+      board.sheet.strokes = strokes;
+      saveBoards();
+    },
+    strokeAt({ x, y }) {
+      return board.sheet.strokes.findLast(s => s.tool !== "eraser" && touches(s, x, y, PICK_PX / model.camera.k))?.id ?? null;
+    },
+    put(note) {
+      board.notes.set(note.id, note);
+      saveBoards();
+    },
+    erase(ids) {
+      const gone = new Set(ids);
+      active = gone.has(active) ? null : active;
+      ids.forEach(id => board.notes.delete(id));
+      if (board.sheet.strokes.some(s => gone.has(s.id))) {
+        board.sheet.strokes = board.sheet.strokes.filter(s => !gone.has(s.id));
       }
+      saveBoards();
+      layout();
+    },
+    activate(id) {
+      const left = board.notes.get(active);
+      if (id !== active && left?.paper === "clear" && isEmpty(left)) {
+        board.notes.delete(active);
+        saveBoards();
+      }
+      if (id && id !== active) {
+        get(id).z = Math.max(0, ...all().map(n => n.z)) + 1;
+        saveBoards();
+      }
+      active = id;
       layout();
     },
     focus(id) {
-      const note = store.get(id);
       const { w, h } = stage.size();
-      return note ? app.camera.fly(focusCamera(note, w, h, 1)) : Promise.resolve();
+      return board.notes.has(id) ? app.camera.fly(focusCamera(board.notes.get(id), w, h, 1)) : Promise.resolve();
     },
-    create(point) {
-      const size = { w: NOTE.w, h: NOTE.h };
+    create({ point, ...props } = {}) {
+      const { paper, pattern } = app.paint.brush;
+      const size = { w: props.w ?? NOTE.w, h: props.h ?? NOTE.h };
       let spot;
       if (point) {
         const { x, y } = toWorld(model.camera, point.x, point.y);
-        spot = { x: x - size.w / 2, y: y - size.h / 2 };
+        spot = { x: Math.round(x - size.w / 2), y: Math.round(y - size.h / 2) };
       } else {
-        const frames = tabs.groups().map(g => groupRect(g.members.map(i => model.cards.get(i)).filter(Boolean))).filter(Boolean);
-        spot = freeSlot([...model.cards.values(), ...frames, ...rects(), ...inkRects()], model.cards.get(app.anchor) ?? { x: 0, y: 0 }, size);
+        spot = freeSlot(app.items.obstacles(), model.cards.get(app.anchor) ?? { x: 0, y: 0 }, size);
       }
-      const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-      store.put(createNote(id, { ...spot, ...size }));
-      notes.activate(id);
-      app.paint.type();
-      notes.focus(id);
-      return id;
+      const note = createNote(newId("note-"), { paper, pattern, ...props, ...size, x: spot.x, y: spot.y });
+      app.history.run(() => board.notes.set(note.id, note));
+      saveBoards();
+      notes.activate(note.id);
+      return note.id;
     },
-    remove(id) {
-      const note = store.get(id);
-      if (!note) {
-        return;
-      }
-      if (armed !== id && !isEmpty(note)) {
-        armed = id;
-        views.get(id).arm(true);
-        app.paint.sync();
-        win.setTimeout(() => {
-          armed = null;
-          views.get(id)?.arm(false);
-          app.paint.sync();
-        }, ARM_MS);
-        return;
-      }
-      active = active === id ? null : active;
-      store.remove(id);
+    duplicate(id) {
+      const { id: _, x, y, ...rest } = structuredClone(board.notes.get(id));
+      const note = createNote(newId("note-"), { ...rest, x: x + 40, y: y + 40 });
+      board.notes.set(note.id, note);
+      return note.id;
     },
-    type: (id, value) => change(id, note => (note.text = value), true),
-    move: (id, rect) => change(id, note => Object.assign(note, rect), true),
-    drop: () => store.flush(),
-    begin(id, x, y, pressure, scale = 1) {
-      const { brush } = app.paint;
-      live = { id, stroke: startStroke(brush.name, inkOf(brush), Math.round(sizeOf(brush) * scale * 10) / 10, x, y, pressure) };
-      layout();
+    duplicateStroke(id) {
+      const stroke = { ...moveStroke(notes.stroke(id), 40, 40), id: newId("ink-") };
+      notes.setStrokes([...board.sheet.strokes, stroke]);
+      return stroke.id;
     },
-    extend(x, y, pressure, snap) {
-      if (live) {
-        extend(live.stroke, x, y, pressure, snap);
+    change(id, apply) {
+      const note = get(id);
+      if (note) {
+        apply(note, notes.history(id));
+        saveBoards();
         layout();
-      }
-    },
-    end() {
-      if (live) {
-        const { id, stroke } = live;
-        live = null;
-        change(id, (note, history) => commit(note, history, [...note.strokes, stroke]));
       }
     },
   };
 
   dark.addEventListener("change", layout);
-  const unsubscribe = store.subscribe(layout);
   win.addEventListener("unload", () => {
     dark.removeEventListener("change", layout);
-    unsubscribe();
-    store.flush();
+    closeBoard(board);
   });
   return notes;
 }

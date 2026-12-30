@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { defaultBrush, inked, inkOf, nextSize, restoreBrush, sized, sizeOf, withTool } from "../../src/core/brush.mjs";
-import { extend, startStroke } from "../../src/core/notes.mjs";
+import { extend, startStroke } from "../../src/core/strokes.mjs";
 
 test("width and ink leave the text tool; eraser ink goes to the pen", () => {
   const text = withTool(defaultBrush(), "text");
   assert.equal(sized(text, 8).name, "pen");
   assert.equal(inked(withTool(text, "eraser"), "#e5484d").name, "pen");
+  assert.equal(inked(text, "#e5484d").name, "text");
   assert.equal(sized(withTool(text, "eraser"), 8).name, "eraser");
 });
 

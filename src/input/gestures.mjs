@@ -1,0 +1,114 @@
+import { bounds, intersects, spanning, toWorld } from "../core/geometry.mjs";
+import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
+import { select } from "../core/model.mjs";
+import { NOTE } from "../core/notes.mjs";
+import { snap } from "../core/snap.mjs";
+
+const SNAP_PX = 7;
+
+export function createGestures(app) {
+  const { model, tabs, stage, items, notes } = app;
+
+  const regroup = moved => {
+    const all = tabs.groups();
+    const groups = all.map(g => ({
+      id: g.id,
+      rect: groupRect(g.members.filter(id => !moved.includes(id)).map(id => model.cards.get(id)).filter(Boolean)),
+    }));
+    for (const id of moved) {
+      const current = all.find(g => g.members.includes(id))?.id ?? null;
+      if (current && !groups.find(g => g.id === current).rect) {
+        continue;
+      }
+      const target = dropTarget(model.cards.get(id), groups);
+      if (target === current) {
+        continue;
+      }
+      if (target) {
+        tabs.join(id, target);
+      } else {
+        tabs.leave(id);
+      }
+    }
+  };
+
+  return {
+    pan() {
+      const start = model.camera;
+      return { move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
+    },
+
+    marquee(from) {
+      const base = [...model.selection];
+      return {
+        move(dx, dy) {
+          const box = spanning(from, { x: from.x + dx, y: from.y + dy });
+          stage.setMarquee(box);
+          const world = { ...toWorld(model.camera, box.x, box.y), w: box.w / model.camera.k, h: box.h / model.camera.k };
+          select(model, [...base, ...items.all().filter(i => intersects(world, i.rect)).map(i => i.id)]);
+          app.schedule();
+        },
+        end: () => stage.setMarquee(null),
+      };
+    },
+
+    move(ids, rejoin, click) {
+      const done = app.history.track();
+      const mover = items.mover(ids);
+      const start = bounds(ids.map(items.rect).filter(Boolean).map(({ x, y, w, h }) => ({ x, y, w, h })));
+      const { w, h } = stage.size();
+      const { k } = model.camera;
+      const seen = { ...toWorld(model.camera, 0, 0), w: w / k, h: h / k };
+      const others = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id) && intersects(seen, i.rect)).map(i => i.rect);
+      return {
+        move(dx, dy, event) {
+          let x = dx / k;
+          let y = dy / k;
+          if (app.settings.snap && start && !event.altKey) {
+            const pull = snap({ ...start, x: start.x + x, y: start.y + y }, others, SNAP_PX / k);
+            x += pull.dx;
+            y += pull.dy;
+            stage.setGuides(model.camera, pull.guides);
+          } else {
+            stage.setGuides(model.camera, []);
+          }
+          mover(x, y);
+          app.layout();
+        },
+        end() {
+          stage.setGuides(model.camera, []);
+          if (rejoin) {
+            regroup(ids.filter(id => model.cards.has(id)));
+          }
+          items.save(ids);
+          done();
+          app.render();
+        },
+        click,
+      };
+    },
+
+    resize(id) {
+      const done = app.history.track();
+      const item = items.rect(id);
+      const { w, h } = item;
+      const min = model.cards.has(id) ? CARD : NOTE;
+      const picture = notes.get(id)?.image;
+      if (model.cards.has(id)) {
+        item.fit = false;
+      }
+      return {
+        move(dx, dy) {
+          item.w = Math.round(Math.max(min.minW, w + dx / model.camera.k));
+          item.h = picture ? Math.round(((h - NOTE.head) * item.w) / w) + NOTE.head : Math.round(Math.max(min.minH, h + dy / model.camera.k));
+          app.layout();
+        },
+        end() {
+          items.save([id]);
+          done();
+          app.layout();
+        },
+      };
+    },
+  };
+}

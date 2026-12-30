@@ -5,7 +5,7 @@ import { launch, prepare } from "../../tools/browser.mjs";
 describe("self update", () => {
   let browser;
   before(async () => {
-    browser = await launch(prepare(), { prefs: { "canvasfox.updates": false, canvasfox_hint: 3 } });
+    browser = await launch(prepare(), { prefs: { "canvasfox.updates": false, canvasfox_hint: 9 } });
   }, { timeout: 180000 });
   after(() => browser?.close());
 

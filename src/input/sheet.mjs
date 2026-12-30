@@ -1,14 +1,31 @@
 import { toWorld } from "../core/geometry.mjs";
+import { inkOf } from "../core/brush.mjs";
+import { INKS, NOTE, SHEET } from "../core/notes.mjs";
+
+const LABEL = { w: 360, h: 100, font: 24 };
 
 export function attachSheet(app) {
-  const { model, stage, notes, paint } = app;
-  const { host, under } = stage;
+  const { model, stage, notes, paint, ink } = app;
+  const { host, map, under } = stage;
   let pointer = null;
+  let writing = false;
 
   const at = event => {
     const local = stage.local(event);
     const { x, y } = toWorld(model.camera, local.x, local.y);
     return [x, y, event.pointerType === "pen" ? event.pressure : 0.5];
+  };
+
+  const write = event => {
+    if (notes.active) {
+      notes.activate(null);
+      return;
+    }
+    const { k } = model.camera;
+    const { x, y } = stage.local(event);
+    const color = inkOf(paint.brush);
+    notes.create({ point: { x: x + (LABEL.w / 2 - 14) * k, y: y + (LABEL.h / 2 - NOTE.head - 28) * k }, ...LABEL, paper: "clear", pattern: "plain", color: color === INKS[0] ? null : color });
+    paint.type();
   };
 
   under.addEventListener("pointerdown", event => {
@@ -18,26 +35,49 @@ export function attachSheet(app) {
     event.preventDefault();
     event.stopPropagation();
     app.camera.stop();
-    under.focus();
     under.setPointerCapture(event.pointerId);
-    host.classList.add("cv-held");
     pointer = event.pointerId;
-    paint.scribble(...at(event));
+    writing = paint.brush.name === "text";
+    if (writing) {
+      return;
+    }
+    notes.activate(null);
+    under.focus();
+    host.classList.add("cv-held");
+    ink.begin(SHEET, ...at(event), 1 / model.camera.k);
   });
 
   under.addEventListener("pointermove", event => {
-    if (event.pointerId === pointer) {
-      notes.extend(...at(event), event.shiftKey);
+    if (event.pointerId === pointer && !writing) {
+      ink.extend(...at(event), event.shiftKey);
     }
   });
 
   const finish = event => {
     if (event.pointerId === pointer) {
       pointer = null;
+      if (writing) {
+        writing = false;
+        write(event);
+        return;
+      }
       host.classList.remove("cv-held");
-      notes.end();
+      ink.end();
     }
   };
   under.addEventListener("pointerup", finish);
   under.addEventListener("pointercancel", finish);
+
+  const travel = event => {
+    const { x, y } = map.toWorld(event);
+    const { w, h } = stage.size();
+    const { k } = model.camera;
+    app.camera.set({ k, x: w / 2 - x * k, y: h / 2 - y * k });
+  };
+  map.el.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    map.el.setPointerCapture(event.pointerId);
+    travel(event);
+  });
+  map.el.addEventListener("pointermove", event => event.buttons & 1 && travel(event));
 }

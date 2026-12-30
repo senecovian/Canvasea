@@ -1,0 +1,128 @@
+#tabbrowser-tabbox {
+  &[cv-backdrop="paper"] {
+    --cv-bg: linear-gradient(#fafafa, #f3f3f4);
+  }
+  &[cv-backdrop="sand"] {
+    --cv-bg: linear-gradient(160deg, #faf5ea, #f3e9da);
+  }
+  &[cv-backdrop="sky"] {
+    --cv-bg: linear-gradient(160deg, #eaf3fe, #dbe8fb);
+  }
+  &[cv-backdrop="slate"] {
+    --cv-bg: linear-gradient(160deg, #dde1e7, #ccd2da);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #tabbrowser-tabbox {
+    &[cv-backdrop="paper"] {
+      --cv-bg: linear-gradient(#1b1b1d, #161617);
+    }
+    &[cv-backdrop="sand"] {
+      --cv-bg: linear-gradient(160deg, #211d18, #1a1714);
+    }
+    &[cv-backdrop="sky"] {
+      --cv-bg: linear-gradient(160deg, #141c2b, #101723);
+    }
+    &[cv-backdrop="slate"] {
+      --cv-bg: linear-gradient(160deg, #2a2f37, #23272e);
+    }
+  }
+}
+
+[cv-grid="lines"] #canvasfox {
+  background-image: conic-gradient(from 90deg at 1px 1px, transparent 90deg, var(--cv-grid) 0), var(--cv-bg);
+}
+
+[cv-grid="none"] #canvasfox {
+  background-image: linear-gradient(transparent, transparent), var(--cv-bg);
+}
+
+.cv-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cv-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--cv-accent);
+}
+
+.cv-map {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 200px;
+  height: 130px;
+  border-radius: 14px;
+  background: var(--cv-glass);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  pointer-events: auto;
+  cursor: pointer;
+
+  &[hidden] {
+    display: none;
+  }
+
+  canvas {
+    display: block;
+    width: 200px;
+    height: 130px;
+  }
+}
+
+@media (width < 1250px) {
+  .cv-map {
+    bottom: 76px;
+  }
+}
+
+.cv-toast {
+  position: absolute;
+  bottom: 76px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 9px 10px 9px 16px;
+  border-radius: 14px;
+  background: #26272b;
+  color: #f5f5f7;
+  box-shadow: var(--cv-shadow);
+  pointer-events: auto;
+  z-index: 2147483647;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:not([hidden]) ~ .cv-hint {
+    display: none;
+  }
+
+  button {
+    appearance: none;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.16);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+
+    &:hover {
+      background: rgb(255 255 255 / 0.28);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}

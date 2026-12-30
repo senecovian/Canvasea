@@ -1,5 +1,6 @@
 @import url("chrome://canvasfox/content/css/tokens.css");
 @import url("chrome://canvasfox/content/css/chrome.css");
+@import url("chrome://canvasfox/content/css/look.css");
 @import url("chrome://canvasfox/content/css/card.css");
 @import url("chrome://canvasfox/content/css/note.css");
 @import url("chrome://canvasfox/content/css/paintbar.css");
@@ -8,4 +9,5 @@
 @import url("chrome://canvasfox/content/css/group.css");
 @import url("chrome://canvasfox/content/css/hud.css");
 @import url("chrome://canvasfox/content/css/settings.css");
+@import url("chrome://canvasfox/content/css/popups.css");
 @import url("chrome://canvasfox/content/css/hints.css");

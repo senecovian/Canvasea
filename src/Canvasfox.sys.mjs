@@ -1,4 +1,5 @@
 import { createApp } from "chrome://canvasfox/content/app.mjs";
+import { openBoard } from "chrome://canvasfox/content/bridge/boards.mjs";
 import { hookTabbrowser } from "chrome://canvasfox/content/bridge/hook.mjs";
 import { restored } from "chrome://canvasfox/content/bridge/persist.mjs";
 import { loadSettings } from "chrome://canvasfox/content/bridge/settings.mjs";
@@ -17,8 +18,12 @@ export const Canvasfox = {
     if (win.closed) {
       return;
     }
+    const board = await openBoard(win);
+    if (win.closed) {
+      return;
+    }
     hookTabbrowser(win);
-    apps.set(win, createApp(win));
+    apps.set(win, createApp(win, board));
     if (loadSettings().updates) {
       update(win).catch(error => console.error(error));
     }

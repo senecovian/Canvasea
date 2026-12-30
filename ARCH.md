@@ -6,7 +6,7 @@ Official Firefox (latest or ESR) + autoconfig loader + `src/`, installed by the 
 ## Boot
 `loader/autoconfig.js` -> `loader/canvasfox.cfg`: registers the chrome manifest, applies `canvasfox.js` as default prefs, on each window runs `Canvasfox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasfox.disabled` -> tabs restored.
 Module URL `chrome://canvasfox/content/` = `src/`. Firefox internals hooked at runtime by `bridge/hook.mjs`.
-Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasfox-top` (z2: titles, resize handles, HUD).
+Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasfox-top` (z2: titles, notes, panels, HUD).
 
 ## Map (paths relative to src/)
 | file | owns |
@@ -15,7 +15,11 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
 | `control/camera.mjs` | focus (80% / 100%), overview, toggle, zoom with snap |
-| `control/commands.mjs` | every user command (HUD `data-cmd` and key maps name these) |
+| `control/commands.mjs` `control/edit.mjs` | every user command (HUD `data-cmd`, `core/keys.mjs` ids and the menu name these); edit: delete, duplicate, paste, copy, page size |
+| `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
+| `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
+| `control/find.mjs` `view/find.mjs` `core/search.mjs` | find panel |
+| `control/menu.mjs` `view/menu.mjs` | right-click menus |
 | `control/sync.mjs` | tab events, page focus/click to selection, window-resize refit, setting changes |
 | `control/hints.mjs` | first-run hints, progress in pref `canvasfox_hint` |
 | `core/geometry.mjs` | camera math, rects |
@@ -33,8 +37,12 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from `main` |
-| `core/notes.mjs` `bridge/notes.mjs` | note model, strokes, undo; profile file `canvasfox-notes.json` shared by all windows |
-| `control/notes.mjs` `input/notes.mjs` | create, delete, draw, move, resize, type |
+| `core/notes.mjs` `core/strokes.mjs` | note model and its ink undo; stroke points, bounds, hit test |
+| `core/boards.mjs` `bridge/boards.mjs` | one board (notes + canvas strokes) per window: file, backups, pictures |
+| `bridge/notes.mjs` `bridge/clipboard.mjs` | brush pref, PNG export; copy, paste, drop reading, show file |
+| `control/notes.mjs` `control/ink.mjs` `input/notes.mjs` | notes on screen, create, activate; the stroke being drawn; typing and drawing input |
+| `core/snap.mjs` `core/export.mjs` | lining up while dragging; Markdown |
+| `core/keys.mjs` | every shortcut, custom keys, `everywhere` |
 | `core/brush.mjs` `control/paint.mjs` `css/paintbar.css` | tool, ink and size per brush family, draw mode, tool bar state and shortcuts |
 | `view/note.mjs` `view/paint.mjs` `view/paintbar.mjs` `view/icons.mjs` `css/note.css` | note, stroke painting and PNG export, tool bar, icons |
 | `view/sheet.mjs` `input/sheet.mjs` `css/sheet.css` | draw mode on empty canvas: world-space strokes behind pages, kept as `sheet` in the notes file |
@@ -43,12 +51,14 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
 | `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel, hint box |
+| `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `view/dom.mjs` | `h`, `place`, `setText` |
-| `input/pointer.mjs` | drag, resize, pan, marquee, click, dblclick |
-| `input/wheel.mjs` | pan, ctrl/pinch zoom, wheel hand-over to far pages |
-| `input/keys.mjs` `input/settings.mjs` | shortcuts; settings panel clicks |
+| `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize |
+| `input/wheel.mjs` | pan, alt = sideways, ctrl/pinch zoom, wheel hand-over to far pages |
+| `input/keys.mjs` `input/popups.mjs` `input/drop.mjs` | shortcuts; settings, help and find panels; files, links and text dropped in |
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
+| `css/look.css` `css/popups.css` | backgrounds, grid, guides, map, toast; help and find |
 | `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
 | `icon.svg` | Linux launcher icon |
 | `canvasfox.js` | default prefs (override firefox.js) |
@@ -71,7 +81,7 @@ Linux and macOS: never run.
 `tools/browser.mjs`: copies an installed Firefox (`CANVASFOX_FIREFOX` or the default folder) to `.firefox/`, adds Canvasfox with `installer/`'s `existing` mode, launches it on a temp profile. `tools/marionette.mjs`: protocol client. Used by `tests/browser/`, `tools/run.mjs`, `tools/shots.mjs` (`tools/shots/pages/` demo pages to `docs/*.png`).
 
 ## Contracts
-- `app = {win, model, tabs, panels, stage, camera, cards, groups, live, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
+- `app = {win, model, tabs, panels, stage, camera, cards, groups, live, notes, ink, items, history, paint, find, menu, keymap, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
 - Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 80% -> 125%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
@@ -85,13 +95,18 @@ Linux and macOS: never run.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
 - Wheel zoom-in crossing `SNAP_K` 0.55 flies to the page nearest the pointer at 100%; further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
-- Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas. Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
+- Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
-- Notes: world rect like a card, drawn above pages in `.cv-notes`; strokes are vectors in paper px, repainted per zoom step. Deleting a non-empty note takes two clicks. A damaged notes file is renamed, never overwritten.
-- Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; marker and eraser keep their own ink/size; new note starts in text; drawing on the canvas leaves text. Default ink turns light on dark paper and dark canvas. Brush persists in pref `canvasfox.brush`. The tool bar never takes focus.
+- Selection holds pages (int ids), notes and strokes (string ids). Everything that moves, creates or deletes notes, strokes or rects goes through `history`; a note's own ink has its own undo. Window refit clears history.
+- Deleting is one step with an Undo toast; tabs come back through SessionStore, which lists a closed tab a moment late, so Undo retries.
+- Notes: world rect like a card, drawn above pages in `.cv-notes`; strokes are vectors in paper px. `clear` paper = text on the canvas, removed when left empty. `image` = file name in profile folder `canvasfox-images/` (a blob URL in private windows); unused files go at the next start.
+- Boards: `canvasfox-notes.json` v2 `{boards}`; window value `canvasfox-board` picks one, the first window falls back to the latest. Private windows never write. Saves are debounced, serialized, with `.bak`; a damaged file is renamed, never overwritten. Notes of closed windows return through Find.
+- Strokes are cached per `points` array: replace a stroke to change it, never edit points in place after it is committed.
+- Only shortcuts marked `everywhere` work while a web page has focus. Custom keys: pref `canvasfox_keys`.
+- Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; pen, marker, eraser and text keep their own ink; new notes reuse the last paper; on the canvas the eraser removes whole strokes and text makes a `clear` note. Default ink turns light on dark paper and dark canvas. Brush persists in pref `canvasfox_brush`. The tool bar never takes focus.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 ## Test gotchas
@@ -106,7 +121,7 @@ Linux and macOS: never run.
 - Parked pages never visited show icon only.
 - Mozilla privacy notice tab on first launch.
 - 30 live pages stutter (median 125 ms frames while zooming), hence `LIVE_LIMIT`.
-- Not tried by hand: right-click menus at k<1 (opened within 2px in prototype), video fullscreen.
+- Not tried by hand: pen tablets, video fullscreen, Alt+wheel with a visible menu bar.
 
 ## Decisions
 - The canvas is the browser: real pages as cards, no open/close mode, no thumbnails for near pages. Snapshot-card design rejected by director.

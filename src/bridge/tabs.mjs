@@ -17,6 +17,8 @@ const CHANGE_EVENTS = [
   "SSTabRestored",
 ];
 
+const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
+
 export function createTabs(win) {
   const ids = new WeakMap();
   const byId = new Map();
@@ -71,6 +73,33 @@ export function createTabs(win) {
       win.BrowserCommands.openTab();
       return idOf(win.gBrowser.selectedTab);
     },
+    openUrl(url) {
+      const tab = win.gBrowser.addTab(url, { triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}) });
+      win.gBrowser.selectedTab = tab;
+      return idOf(tab);
+    },
+    duplicate(id) {
+      const tab = get(id);
+      return tab ? win.duplicateTabIn(tab, "tabshifted") : null;
+    },
+    reload(id) {
+      const tab = get(id);
+      if (tab) {
+        win.gBrowser.reloadTab(tab);
+      }
+    },
+    focusPage() {
+      win.gBrowser.selectedBrowser.focus();
+    },
+    closedIds: () => SessionStore.getClosedTabDataForWindow(win).map(t => t.closedId),
+    reopen(closed) {
+      for (const closedId of closed) {
+        const index = this.closedIds().indexOf(closedId);
+        if (index >= 0) {
+          SessionStore.undoCloseTab(win, index);
+        }
+      }
+    },
     close(list) {
       const doomed = list.map(get).filter(Boolean);
       const opened = doomed.length >= all().length ? this.open() : null;
@@ -116,6 +145,7 @@ export function createTabs(win) {
       for (const type of CHANGE_EVENTS) {
         box.addEventListener(type, e => change(e, idOf));
       }
+      box.addEventListener("TabClose", e => byId.delete(ids.get(e.target)));
       box.addEventListener("TabSelect", select);
       box.addEventListener("SSTabRestoring", e => restoring(idOf(e.target)));
     },

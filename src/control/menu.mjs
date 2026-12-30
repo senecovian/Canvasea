@@ -1,0 +1,93 @@
+import { copyText } from "../bridge/clipboard.mjs";
+import { openImport } from "../bridge/import.mjs";
+import { select } from "../core/model.mjs";
+import { openMenu } from "../view/menu.mjs";
+
+const SIZES = [["Fit the window"], ["Phone, 390 \u00d7 844", 390, 844], ["Tablet, 820 \u00d7 1180", 820, 1180], ["Laptop, 1440 \u00d7 900", 1440, 900], ["Desktop, 1920 \u00d7 1080", 1920, 1080]];
+
+export function createMenu(app) {
+  const { win, model, tabs, notes, commands, stage } = app;
+
+  const page = id => {
+    const info = app.list.find(i => i.id === id);
+    return [
+      ["Go to page", () => app.camera.focus(id)],
+      ["Reload", () => tabs.reload(id)],
+      ["Duplicate", () => commands.duplicate()],
+      ["Copy link", () => copyText(info.url)],
+      ["Page size", SIZES.map(([label, w, h]) => [label, () => commands.pageSize(id, w, h)])],
+      null,
+      info.group ? ["Ungroup", () => commands.ungroup()] : ["Group", () => commands.group()],
+      null,
+      ["Close", () => commands.deleteSelected()],
+    ];
+  };
+
+  const note = id => [
+    ["Go to note", () => (notes.activate(id), notes.focus(id))],
+    ["Duplicate", () => commands.duplicate()],
+    ["Copy text", () => copyText(notes.get(id).text), !notes.get(id).text],
+    ["Save as image", () => app.paint.save(notes.get(id))],
+    null,
+    ["Delete", () => commands.deleteSelected()],
+  ];
+
+  const many = () => [
+    ["Group pages", () => commands.group(), ![...model.selection].some(id => model.cards.has(id))],
+    ["Duplicate", () => commands.duplicate()],
+    ["Copy as Markdown", () => commands.copyMarkdown()],
+    null,
+    ["Delete or close", () => commands.deleteSelected()],
+  ];
+
+  const group = id => {
+    const members = tabs.groups().find(g => g.id === id).members;
+    return [
+      ["Rename", () => app.rename(id)],
+      ["Change color", () => tabs.recolor(id)],
+      ["Copy as Markdown", () => (select(model, app.items.inGroup(id)), commands.copyMarkdown())],
+      null,
+      ["Ungroup", () => (select(model, members), commands.ungroup())],
+      ["Close all in group", () => commands.deleteItems(members)],
+    ];
+  };
+
+  const canvas = point => [
+    ["New tab here", () => commands.newTab(point)],
+    ["New note here", () => commands.newNote(point)],
+    ["Paste here", () => commands.paste(point)],
+    ["Draw", () => commands.draw()],
+    null,
+    ["Undo", () => commands.undo(), !app.history.canUndo],
+    ["Redo", () => commands.redo(), !app.history.canRedo],
+    ["Select everything", () => commands.selectAll()],
+    ["Tidy", () => commands.tidy()],
+    ["See everything", () => commands.overview()],
+    null,
+    ["Copy as Markdown", () => commands.copyMarkdown()],
+    ["Find", () => commands.find()],
+    ["Import from another browser", () => openImport(win)],
+    ["Settings", () => commands.settings()],
+  ];
+
+  return {
+    itemsFor(target, point) {
+      const id = app.pick(target, point);
+      if (id !== null) {
+        if (!model.selection.has(id)) {
+          select(model, [id]);
+        }
+        app.render();
+        if (model.selection.size > 1) {
+          return many();
+        }
+        return model.cards.has(id) ? page(id) : notes.get(id) ? note(id) : many();
+      }
+      const frame = target.closest(".cv-group")?.dataset.group;
+      return frame ? [...group(frame), null, ...canvas(point).slice(0, 4)] : canvas(point);
+    },
+    open(event) {
+      return openMenu(win, this.itemsFor(event.target, stage.local(event)), event);
+    },
+  };
+}

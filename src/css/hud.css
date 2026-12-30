@@ -99,7 +99,7 @@
   pointer-events: none;
 }
 
-.cv-tuck .cv-panel[hidden] + .cv-hud:not(:hover, :focus-within) {
+.cv-tuck:not(.cv-open) .cv-hud:not(:hover, :focus-within) {
   translate: 0 calc(100% - 4px);
   box-shadow: 0 0 0 1px var(--cv-dim), var(--cv-shadow);
 
@@ -119,6 +119,6 @@
 }
 
 .cv-hud .cv-armed {
-  background: #ff453a;
+  background-color: #ff453a;
   color: #fff;
 }

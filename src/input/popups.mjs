@@ -1,0 +1,95 @@
+import { openImport } from "../bridge/import.mjs";
+import { loadKeys, resetSettings, saveKeys, saveSetting } from "../bridge/settings.mjs";
+import { bindable, combo } from "../core/keys.mjs";
+
+export function attachPopups(app) {
+  const { win, stage } = app;
+  const { finder, help, over, panel } = stage;
+  let waiting = null;
+
+  const wait = id => {
+    waiting = id;
+    help.update(app.keymap, id);
+    if (id) {
+      help.el.querySelector(`[data-key="${id}"]`).focus();
+    }
+  };
+
+  const close = () => {
+    waiting = null;
+    stage.show(null);
+    stage.under.focus();
+    app.layout();
+  };
+
+  const links = { help: () => stage.show("help"), import: () => openImport(win), reset: resetSettings };
+
+  panel.el.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button?.dataset.set) {
+      saveSetting(button.dataset.set, JSON.parse(button.dataset.value));
+    } else if (button?.dataset.link) {
+      links[button.dataset.link]();
+    }
+  });
+
+  help.el.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button?.dataset.reset) {
+      saveKeys({});
+    } else if (button) {
+      wait(button.dataset.key);
+    }
+  });
+
+  finder.input.addEventListener("input", () => app.find.update());
+  finder.el.addEventListener("click", event => {
+    const row = event.target.closest("[data-hit]");
+    if (row) {
+      app.find.run(Number(row.dataset.hit));
+    }
+  });
+
+  over.addEventListener("wheel", event => event.target.closest(".cv-panel") && event.stopPropagation());
+
+  win.addEventListener(
+    "mousedown",
+    event => {
+      if (stage.popup && !event.target.closest?.(".cv-panel, .cv-hud")) {
+        waiting = null;
+        stage.show(null);
+        app.layout();
+      }
+    },
+    true
+  );
+
+  win.addEventListener(
+    "keydown",
+    event => {
+      if (!stage.popup) {
+        return;
+      }
+      if (waiting && event.key !== "Escape") {
+        const name = combo(event);
+        if (bindable(name)) {
+          saveKeys({ ...loadKeys(), [waiting]: name });
+          wait(null);
+        }
+      } else if (waiting) {
+        wait(null);
+      } else if (event.key === "Escape") {
+        close();
+      } else if (stage.popup === "find" && event.key === "Enter") {
+        app.find.run();
+      } else if (stage.popup === "find" && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+        finder.move(event.key === "ArrowDown" ? 1 : -1);
+      } else {
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    true
+  );
+}

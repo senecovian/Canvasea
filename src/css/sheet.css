@@ -14,7 +14,7 @@
   display: contents;
 }
 
-.cv-paintbar[data-mode="sheet"] :is(.cv-noteonly, [data-tool="text"]) {
+.cv-paintbar[data-mode="sheet"] .cv-noteonly {
   display: none;
 }
 

@@ -2,6 +2,7 @@ import { clamp } from "../core/geometry.mjs";
 
 const RELEASE_MS = 1500;
 const MOVED_PX = 4;
+const LINE = { zoom: 16, pan: 36 };
 
 export function attachWheel(app) {
   const { win, stage } = app;
@@ -36,11 +37,13 @@ export function attachWheel(app) {
     "wheel",
     event => {
       const { target } = event;
-      if (target.closest(".cv-hud, .cv-panel, .cv-hint, .cv-paintbar") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight)) {
+      const zooming = event.ctrlKey || event.metaKey;
+      const sideways = event.altKey && !zooming;
+      if (!zooming && !sideways && (target.closest(".cv-panel") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight))) {
         return;
       }
-      const zooming = event.ctrlKey || event.metaKey;
-      if (!zooming && !app.spaceHeld) {
+      app.altUsed ||= sideways;
+      if (!zooming && !sideways && !app.spaceHeld) {
         if (host.classList.contains("cv-through")) {
           win.clearTimeout(timer);
           timer = win.setTimeout(release, RELEASE_MS);
@@ -59,12 +62,14 @@ export function attachWheel(app) {
       event.preventDefault();
       event.stopPropagation();
       release();
-      const unit = event.deltaMode === win.WheelEvent.DOM_DELTA_LINE ? 16 : 1;
-      if (zooming || (!app.spaceHeld && app.settings.wheel === "zoom")) {
-        app.camera.zoom(Math.exp(-clamp(event.deltaY * unit, -60, 60) * 0.004), stage.local(event));
-      } else {
-        app.commands.pan(event.deltaX * unit, event.deltaY * unit);
+      const lines = event.deltaMode === win.WheelEvent.DOM_DELTA_LINE;
+      if (zooming || (!sideways && !app.spaceHeld && app.settings.wheel === "zoom")) {
+        app.camera.zoom(Math.exp(-clamp(event.deltaY * (lines ? LINE.zoom : 1), -60, 60) * 0.004), stage.local(event));
+        return;
       }
+      const unit = lines ? LINE.pan : 1;
+      const turned = (sideways || event.shiftKey) && !event.deltaX;
+      app.commands.pan((turned ? event.deltaY : event.deltaX) * unit, (turned || sideways ? 0 : event.deltaY) * unit);
     },
     { capture: true, passive: false }
   );

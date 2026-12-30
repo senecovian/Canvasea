@@ -2,18 +2,22 @@ import { h, setText } from "./dom.mjs";
 
 const ITEMS = [
   ["newTab", "New", "New tab"],
-  ["newNote", "Note", "New note (M)"],
-  ["draw", "Draw", "Draw on the canvas (D)"],
-  ["group", "Group", "Group selection (G)"],
-  ["ungroup", "Ungroup", "Ungroup selection (Shift+G)"],
-  ["tidy", "Tidy", "Arrange pages (T)"],
+  ["newNote", "Note", "New note"],
+  ["draw", "Draw", "Draw on the canvas"],
+  ["find", "Find", "Find a page, note or command"],
+  null,
+  ["group", "Group", "Group selected pages"],
+  ["ungroup", "Ungroup", "Ungroup selected pages"],
+  ["deleteSelected", "Delete", "Delete or close selection"],
+  ["tidy", "Tidy", "Tidy the canvas"],
   ["closeAll", "Close all", "Close every unpinned tab (click twice)"],
   null,
   ["zoomOut", "", "Zoom out"],
-  ["actual", "100%", "Switch between page zoom and full size"],
+  ["actual", "100%", "Page zoom or full size"],
   ["zoomIn", "", "Zoom in"],
-  ["overview", "Overview", "Show everything (Ctrl+Shift+Space)"],
+  ["overview", "Overview", "See everything"],
   null,
+  ["help", "?", "Keyboard shortcuts"],
   ["settings", "Settings", "Canvas settings"],
 ];
 
@@ -41,9 +45,17 @@ export function createHud(doc) {
       buttons.draw.classList.toggle("cv-on", on);
       buttons.draw.setAttribute("aria-pressed", String(on));
     },
-    setSelection(count, grouped) {
-      buttons.group.hidden = !count;
+    setSelection({ pages, grouped, total }) {
+      buttons.group.hidden = !pages;
       buttons.ungroup.hidden = !grouped;
+      buttons.deleteSelected.hidden = !total;
+      buttons.closeAll.hidden = total > 0;
+    },
+    setKeys(name) {
+      for (const [cmd, , title] of ITEMS.filter(Boolean)) {
+        const key = name(cmd);
+        buttons[cmd].title = key ? `${title} (${key})` : title;
+      }
     },
   };
 }

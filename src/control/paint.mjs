@@ -1,18 +1,20 @@
+import { imageUrl } from "../bridge/boards.mjs";
+import { reveal } from "../bridge/clipboard.mjs";
 import { loadBrush, saveBrush, saveImage } from "../bridge/notes.mjs";
 import { drawable, inked, inkOf, nextSize, restoreBrush, sized, sizeOf, TOOL_KEYS, withTool } from "../core/brush.mjs";
-import { commit, INKS, PATTERNS, SHEET, step } from "../core/notes.mjs";
+import { commit, FONTS, INKS, nextOf, PATTERNS, SHEET, step } from "../core/notes.mjs";
 import { intersects } from "../core/geometry.mjs";
 import { INTERACT_K, project } from "../core/view.mjs";
 import { exportCanvas } from "../view/paint.mjs";
 import { createPaintbar } from "../view/paintbar.mjs";
 
 export function createPaint(app) {
-  const { win, model, stage, notes } = app;
+  const { win, model, stage, notes, history } = app;
   const doc = win.document;
   const bar = createPaintbar(doc);
   let brush = restoreBrush(loadBrush());
   let drawing = false;
-  stage.over.insertBefore(bar.el, stage.hud.el);
+  stage.over.insertBefore(bar.el, stage.map.el);
 
   const writing = id => brush.name === "text" && id !== SHEET;
   const target = () => (!bar.el.hidden && bar.el.dataset.mode === "sheet" ? SHEET : notes.active);
@@ -36,31 +38,70 @@ export function createPaint(app) {
     const size = stage.size();
     const box = note && project(model.camera, note);
     const beside = !!note && model.camera.k >= INTERACT_K && intersects({ x: 0, y: 0, ...size }, box);
-    if (!note && drawing) {
-      brush = drawable(brush);
-    }
     if (!beside && !drawing) {
       bar.el.hidden = true;
       return;
     }
     const id = beside ? notes.active : SHEET;
     const text = writing(id);
-    const history = notes.history(id);
+    const past = notes.history(id);
     bar.update(brush, {
       mode: beside ? "note" : "sheet",
       paper: beside ? note.paper : null,
       ink: text ? (note.color ?? INKS[0]) : brush.name === "eraser" ? null : inkOf(brush),
       size: brush.name === "text" ? null : sizeOf(brush),
-      undo: text || history.past.length > 0,
-      redo: text || history.future.length > 0,
+      undo: text || (beside ? past.past.length > 0 : history.canUndo),
+      redo: text || (beside ? past.future.length > 0 : history.canRedo),
       clear: notes.get(id).strokes.length > 0,
-      armed: notes.armed === notes.active,
     });
     bar.place(beside ? box : null, size);
   };
 
+  const save = async note => {
+    let picture = null;
+    if (note.image) {
+      picture = new win.Image();
+      picture.src = await imageUrl(note.image);
+      await picture.decode();
+    }
+    const path = await saveImage(exportCanvas(doc, note, picture));
+    stage.toast.show("Saved to your downloads", "Show file", () => reveal(path));
+    return path;
+  };
+
+  const actions = {
+    font: id => notes.change(id, note => (note.font = nextOf(FONTS, note.font))),
+    pattern(id) {
+      notes.change(id, note => (note.pattern = nextOf(PATTERNS, note.pattern)));
+      set({ ...brush, pattern: notes.get(id).pattern });
+    },
+    undo: id => rewind(id, true),
+    redo: id => rewind(id, false),
+    clear(id) {
+      if (id === SHEET) {
+        history.run(() => notes.setStrokes([]));
+      } else {
+        notes.change(id, (note, past) => note.strokes.length && commit(note, past, []));
+      }
+    },
+    delete: id => app.commands.deleteItems([id]),
+    save: id => save(notes.get(id)),
+  };
+
+  const rewind = (id, back) => {
+    if (id === SHEET) {
+      history[back ? "undo" : "redo"]();
+    } else if (writing(id)) {
+      notes.view(id).text.focus({ preventScroll: true });
+      doc.execCommand(back ? "undo" : "redo");
+    } else {
+      notes.change(id, (note, past) => step(note, past, back));
+    }
+  };
+
   const paint = {
     sync,
+    save,
     get brush() {
       return brush;
     },
@@ -71,25 +112,22 @@ export function createPaint(app) {
       drawing = on;
       if (on) {
         brush = drawable(brush);
+        model.selection.clear();
         notes.activate(null);
         stage.under.focus();
       }
       stage.host.classList.toggle("cv-drawing", on);
       stage.hud.setDrawing(on);
-      notes.layout();
+      app.render();
     },
     type() {
       brush = withTool(brush, "text");
       notes.layout();
       refocus();
     },
-    scribble(x, y, pressure) {
-      brush = drawable(brush);
-      notes.activate(null);
-      notes.begin(SHEET, x, y, pressure, 1 / model.camera.k);
-    },
     async act(name, value) {
       const id = target();
+      let result;
       if (name === "tool") {
         set(withTool(brush, value));
       } else if (name === "size") {
@@ -100,26 +138,15 @@ export function createPaint(app) {
         set(inked(brush, value));
       } else if (name === "paper") {
         notes.change(id, note => (note.paper = value));
-      } else if (value === "pattern") {
-        notes.change(id, note => (note.pattern = PATTERNS[(PATTERNS.indexOf(note.pattern) + 1) % PATTERNS.length]));
-      } else if ((value === "undo" || value === "redo") && writing(id)) {
-        notes.view(id).text.focus({ preventScroll: true });
-        doc.execCommand(value);
-      } else if (value === "undo" || value === "redo") {
-        notes.change(id, (note, history) => step(note, history, value === "undo"));
-      } else if (value === "clear") {
-        notes.change(id, (note, history) => note.strokes.length && commit(note, history, []));
-      } else if (value === "delete") {
-        notes.remove(id);
-      } else if (value === "save") {
-        const path = await saveImage(exportCanvas(doc, notes.get(id)));
-        win.gNotificationBox?.appendNotification("canvasfox-saved", { label: `Note saved to ${path}`, priority: win.gNotificationBox.PRIORITY_INFO_LOW });
-        return path;
+        set(value === "clear" ? brush : { ...brush, paper: value });
+      } else {
+        result = await actions[value](id);
       }
       notes.layout();
-      if (name !== "act") {
+      if (name !== "act" || value === "font") {
         refocus();
       }
+      return result;
     },
     shortcut(event) {
       const id = target();
@@ -132,7 +159,7 @@ export function createPaint(app) {
           return false;
         }
         paint.act("act", key === "y" || event.shiftKey ? "redo" : "undo");
-      } else if (TOOL_KEYS[key] && (key !== "t" || id !== SHEET)) {
+      } else if (TOOL_KEYS[key]) {
         paint.act("tool", TOOL_KEYS[key]);
       } else if (key === "[" || key === "]") {
         paint.act("size", nextSize(brush, key === "]" ? 1 : -1));

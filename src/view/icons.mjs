@@ -1,5 +1,6 @@
 const PATHS = {
   text: "M3 4h10M8 4v9",
+  font: "M1.5 13L5 4l3.5 9M2.8 10h4.4M10 13l2.2-5.5L14.5 13M10.8 11.2h2.9",
   pen: "M3 13l1-3.5L11 2.5l2.5 2.5L6.5 12z",
   marker: "M4 10l6-7 3 3-6 7H4zM3 14h9",
   eraser: "M6 13l-3-3 7-7 4 4-6 6H6zM6 7l4 4M8 13h6",

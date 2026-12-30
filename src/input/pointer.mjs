@@ -1,144 +1,102 @@
-import { intersects, spanning, toWorld } from "../core/geometry.mjs";
-import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
+import { toWorld } from "../core/geometry.mjs";
 import { select, toggle } from "../core/model.mjs";
+import { INTERACT_K } from "../core/view.mjs";
+import { createGestures } from "./gestures.mjs";
 
 const SLOP = 4;
+const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, button, [contenteditable=plaintext-only]";
 
 export function attachPointer(app) {
-  const { model, tabs, stage } = app;
+  const { model, tabs, stage, notes, items } = app;
   const { host, under } = stage;
+  const gestures = createGestures(app);
   let drag = null;
 
-  const idFrom = el => Number(el.closest("[data-id]")?.dataset.id);
   const groupFrom = el => el.closest(".cv-group")?.dataset.group;
+  const ours = target => target.closest?.("#canvasfox, #canvasfox-top");
 
-  const pan = () => {
-    const start = model.camera;
-    return { move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
-  };
-
-  const marquee = from => {
-    const base = [...model.selection];
-    return {
-      move(dx, dy) {
-        const box = spanning(from, { x: from.x + dx, y: from.y + dy });
-        stage.setMarquee(box);
-        const world = { ...toWorld(model.camera, box.x, box.y), w: box.w / model.camera.k, h: box.h / model.camera.k };
-        const hit = [...model.cards].filter(([, c]) => intersects(world, c)).map(([id]) => id);
-        select(model, [...base, ...hit]);
-        app.schedule();
-      },
-      end: () => stage.setMarquee(null),
-    };
-  };
-
-  const regroup = moved => {
-    const all = tabs.groups();
-    const groups = all.map(g => ({
-      id: g.id,
-      rect: groupRect(g.members.filter(id => !moved.includes(id)).map(id => model.cards.get(id))),
-    }));
-    for (const id of moved) {
-      const current = all.find(g => g.members.includes(id))?.id ?? null;
-      if (current && !groups.find(g => g.id === current).rect) {
-        continue;
-      }
-      const target = dropTarget(model.cards.get(id), groups);
-      if (target === current) {
-        continue;
-      }
-      if (target) {
-        tabs.join(id, target);
-      } else {
-        tabs.leave(id);
-      }
+  app.pick = (target, point) => {
+    const el = target.closest("[data-note], .cv-head, .cv-shield, .cv-size");
+    if (el) {
+      return el.dataset.note ?? Number(el.dataset.id);
     }
+    return ours(target) && !target.closest(".cv-group-head") ? notes.strokeAt(toWorld(model.camera, point.x, point.y)) : null;
   };
 
-  const moveCards = (ids, rejoin, click) => {
-    const start = ids.map(id => [id, { ...model.cards.get(id) }]);
-    return {
-      move(dx, dy) {
-        for (const [id, o] of start) {
-          Object.assign(model.cards.get(id), { x: o.x + dx / model.camera.k, y: o.y + dy / model.camera.k });
-        }
-        app.layout();
-      },
-      end() {
-        if (rejoin) {
-          regroup(ids);
-        }
-        app.save(ids);
-        app.render();
-      },
-      click,
-    };
-  };
-
-  const resize = id => {
-    const card = model.cards.get(id);
-    const { w, h } = card;
-    card.fit = false;
-    return {
-      move(dx, dy) {
-        card.w = Math.round(Math.max(CARD.minW, w + dx / model.camera.k));
-        card.h = Math.round(Math.max(CARD.minH, h + dy / model.camera.k));
-        app.layout();
-      },
-      end: () => app.save([id]),
-    };
-  };
-
-  const begin = (event, target) => {
-    if (event.button === 1 || app.spaceHeld) {
-      return pan();
-    }
-    if (target.closest(".cv-size")) {
-      return resize(idFrom(target));
-    }
-    if (target.closest(".cv-head, .cv-shield")) {
-      const id = idFrom(target);
-      if (event.shiftKey || event.ctrlKey) {
-        toggle(model, id);
-      } else if (!model.selection.has(id)) {
-        select(model, [id]);
+  app.rename = id =>
+    app.groups.get(id).rename(label => {
+      if (label !== null) {
+        tabs.rename(id, label);
       }
+      under.focus();
+      app.schedule();
+    });
+
+  const grab = (event, id) => {
+    const adding = event.shiftKey || event.ctrlKey || event.metaKey;
+    if (adding) {
+      toggle(model, id);
+    } else if (!model.selection.has(id)) {
+      select(model, [id]);
+    }
+    const far = model.camera.k < INTERACT_K && !adding;
+    let click = null;
+    if (model.cards.has(id)) {
       app.select(id);
-      app.render();
-      const far = target.closest(".cv-shield") && !event.shiftKey && !event.ctrlKey;
-      const ids = model.selection.has(id) ? [...model.selection] : [];
-      return moveCards(ids, true, far ? () => app.camera.focus(id) : null);
+      click = far && event.target.closest(".cv-shield") ? () => app.camera.focus(id) : null;
+    } else if (notes.get(id)) {
+      const waits = notes.get(id).image && notes.active !== id;
+      if (!waits) {
+        notes.activate(id);
+      }
+      click = far ? () => notes.focus(id) : waits ? () => notes.activate(id) : null;
     }
-    if (target.closest(".cv-group")) {
-      const members = tabs.groups().find(g => g.id === groupFrom(target))?.members ?? [];
-      select(model, members);
+    under.focus();
+    app.render();
+    return gestures.move(model.selection.has(id) ? [...model.selection].filter(items.rect) : [], true, click);
+  };
+
+  const begin = event => {
+    const { target } = event;
+    const point = stage.local(event);
+    if (event.button === 1 || app.spaceHeld) {
+      return gestures.pan();
+    }
+    const id = app.pick(target, point);
+    if (id !== null && target.closest(".cv-size, .cv-note-size") && model.camera.k >= (notes.get(id) ? INTERACT_K : 0)) {
+      return gestures.resize(id);
+    }
+    if (id !== null) {
+      return grab(event, id);
+    }
+    const group = groupFrom(target);
+    if (group && !event.shiftKey) {
+      select(model, items.inGroup(group));
       app.render();
-      return moveCards(members, false);
+      return gestures.move([...model.selection], false);
     }
     under.focus();
     if (event.shiftKey) {
-      return marquee(stage.local(event));
+      return gestures.marquee(point);
     }
     model.selection.clear();
     app.render();
-    return pan();
+    return gestures.pan();
   };
-
-  const ours = target => target.closest("#canvasfox, #canvasfox-top");
 
   host.addEventListener("dragstart", event => ours(event.target) && event.preventDefault());
 
   host.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (button > 1 || !ours(target) || target.closest(".cv-hud, .cv-panel, .cv-hint, .cv-paintbar, button, [contenteditable=plaintext-only]")) {
-      return;
+    if (notes.active && !target.closest?.(".cv-note, .cv-paintbar, .cv-hud, .cv-panel")) {
+      notes.activate(null);
     }
-    if (target.closest(".cv-note") && button === 0 && !app.spaceHeld) {
+    if (button > 1 || !ours(target) || target.closest(CONTROLS)) {
       return;
     }
     event.preventDefault();
     app.camera.stop();
-    drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...begin(event, target) };
+    drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...begin(event) };
     host.classList.add("cv-held");
   });
 
@@ -156,7 +114,7 @@ export function attachPointer(app) {
       host.setPointerCapture(event.pointerId);
       host.classList.add("cv-dragging");
     }
-    drag.move(dx, dy);
+    drag.move(dx, dy, event);
   });
 
   const finish = () => {
@@ -175,12 +133,15 @@ export function attachPointer(app) {
     const { target } = event;
     const cmd = target.closest("[data-cmd]")?.dataset.cmd;
     const zoom = target.closest("[data-zoom]")?.dataset.zoom;
+    const card = target.closest("[data-id]");
     if (cmd) {
       app.commands[cmd]();
     } else if (zoom !== undefined) {
-      app.commands.pageZoom(idFrom(target), Number(zoom));
+      app.commands.pageZoom(Number(card.dataset.id), Number(zoom));
     } else if (target.closest(".cv-close")) {
-      app.commands.closeSelected([idFrom(target)]);
+      app.commands.deleteItems([Number(card.dataset.id)]);
+    } else if (target.closest(".cv-note-delete")) {
+      app.commands.deleteItems([target.closest(".cv-note").dataset.note]);
     } else if (target.closest(".cv-dot")) {
       tabs.recolor(groupFrom(target));
     }
@@ -188,22 +149,26 @@ export function attachPointer(app) {
 
   host.addEventListener("dblclick", event => {
     const { target } = event;
-    if (!ours(target) || target.closest(".cv-hud, .cv-panel, .cv-note, .cv-paintbar, button")) {
+    if (!ours(target) || target.closest(CONTROLS) || target.closest(".cv-note-paper, .cv-note-size, .cv-size")) {
       return;
     }
-    if (target.closest(".cv-head")) {
-      app.camera.focus(idFrom(target));
+    const id = app.pick(target, stage.local(event));
+    if (model.cards.has(id)) {
+      app.camera.focus(id);
+    } else if (notes.get(id)) {
+      notes.focus(id);
     } else if (target.closest(".cv-group-head")) {
-      const id = groupFrom(target);
-      app.groups.get(id).rename(label => {
-        if (label !== null) {
-          tabs.rename(id, label);
-        }
-        under.focus();
-        app.schedule();
-      });
-    } else if (target === under && !app.paint.drawing) {
+      app.rename(groupFrom(target));
+    } else if (id === null && target === under && !app.paint.drawing) {
       app.commands.newTab(stage.local(event));
+    }
+  });
+
+  host.addEventListener("contextmenu", event => {
+    if (ours(event.target) && !event.target.closest("textarea, input, .cv-panel, .cv-hud, .cv-paintbar")) {
+      event.preventDefault();
+      event.stopPropagation();
+      app.menu.open(event);
     }
   });
 }

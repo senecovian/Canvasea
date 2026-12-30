@@ -1,28 +1,40 @@
-import { INTERACT_K } from "../core/view.mjs";
+import { INTERACT_K, project } from "../core/view.mjs";
 import { h, place } from "./dom.mjs";
+import { createFinder } from "./find.mjs";
+import { createHelp } from "./help.mjs";
 import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
+import { createMinimap } from "./minimap.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 import { createSheet } from "./sheet.mjs";
+import { createToast } from "./toast.mjs";
 
 const SHEET = "chrome://canvasfox/content/css/index.css";
 
 export function createStage(doc, host) {
-  const groups = h(doc, "div", { class: "cv-groups" });
-  const frames = h(doc, "div", { class: "cv-frames" });
+  const layer = name => h(doc, "div", { class: `cv-${name}` });
+  const groups = layer("groups");
+  const frames = layer("frames");
   const links = createLinks(doc);
   const sheet = createSheet(doc);
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
   const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, sheet.el, links.el, frames, marquee);
-  const cards = h(doc, "div", { class: "cv-cards" });
-  const notes = h(doc, "div", { class: "cv-notes" });
+  const cards = layer("cards");
+  const notes = layer("notes");
+  const guides = layer("guides");
   const hud = createHud(doc);
   const panel = createSettingsPanel(doc);
-  const over = h(doc, "div", { id: "canvasfox-top" }, cards, notes, panel.el, hud.el);
+  const help = createHelp(doc);
+  const finder = createFinder(doc);
+  const map = createMinimap(doc);
+  const toast = createToast(doc);
+  const popups = { settings: panel, help, find: finder };
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, notes, guides, map.el, toast.el, panel.el, help.el, finder.el, hud.el);
   doc.documentElement.append(h(doc, "link", { rel: "stylesheet", href: SHEET }));
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
   host.append(over);
+  let popup = null;
 
   return {
     host,
@@ -36,6 +48,21 @@ export function createStage(doc, host) {
     sheet,
     hud,
     panel,
+    help,
+    finder,
+    map,
+    toast,
+    get popup() {
+      return popup;
+    },
+    show(name) {
+      popup = name === popup ? null : name;
+      for (const [key, { el }] of Object.entries(popups)) {
+        el.hidden = key !== popup;
+      }
+      host.classList.toggle("cv-open", !!popup);
+      return popup === name;
+    },
     size() {
       const { width, height } = host.getBoundingClientRect();
       return { w: width || 1280, h: height || 800 };
@@ -43,6 +70,11 @@ export function createStage(doc, host) {
     local(event) {
       const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
+    },
+    setLook({ backdrop, grid, accent }) {
+      host.setAttribute("cv-backdrop", backdrop);
+      host.setAttribute("cv-grid", grid);
+      host.style.setProperty("--cv-accent", accent);
     },
     setCamera({ x, y, k }, toolbar, browsing) {
       doc.documentElement.toggleAttribute("cv-away", !browsing);
@@ -62,6 +94,16 @@ export function createStage(doc, host) {
       if (rect) {
         place(marquee, rect);
       }
+    },
+    setGuides(camera, lines) {
+      guides.replaceChildren(
+        ...lines.map(line => {
+          const el = h(doc, "div", { class: "cv-guide" });
+          const box = project(camera, line);
+          place(el, { ...box, w: Math.max(1, box.w), h: Math.max(1, box.h) });
+          return el;
+        })
+      );
     },
   };
 }

@@ -23,7 +23,7 @@ export function createCamera(app) {
     return running.finished;
   };
 
-  const everything = () => bounds([...model.cards.values(), ...app.notes.rects(), ...app.notes.inkRects()]);
+  const everything = () => bounds(app.items.all().map(i => i.rect));
 
   const measure = id => {
     const { w, h } = stage.size();
@@ -45,10 +45,17 @@ export function createCamera(app) {
       }
       raise(model, id);
       app.select(id);
-      return fly(camera.at(id, k));
+      const flight = fly(camera.at(id, k));
+      flight.then(landed => landed && win.document.activeElement === stage.under && !app.paint.drawing && tabs.focusPage());
+      return flight;
+    },
+    show(rect) {
+      const { w, h } = stage.size();
+      return rect ? fly(fit(rect, w, h, 72, 1)) : Promise.resolve();
     },
     overview() {
       const { w, h } = stage.size();
+      stage.under.focus();
       return fly(fit(everything(), w, h, 72, 1));
     },
     toggle() {

@@ -31,7 +31,7 @@ export function createPaintbar(doc) {
       sep(),
       button("act", "undo", "Undo (Ctrl+Z)", icon(doc, "undo")),
       button("act", "redo", "Redo (Ctrl+Y)", icon(doc, "redo")),
-      button("act", "clear", "Clear drawing", icon(doc, "clear"))
+      button("act", "clear", "Clear all drawing here", icon(doc, "clear"))
     ),
     h(
       doc,
@@ -43,8 +43,9 @@ export function createPaintbar(doc) {
         "span",
         { class: "cv-noteonly" },
         sep(),
-        ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, `${name} paper`)),
+        ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, name === "clear" ? "No paper" : `${name} paper`)),
         sep(),
+        button("act", "font", "Text size", icon(doc, "font")),
         button("act", "pattern", "Plain, lines, grid or dots", icon(doc, "pattern")),
         button("act", "save", "Save as image to Downloads", icon(doc, "save")),
         button("act", "delete", "Delete note (Del)", icon(doc, "trash"))
@@ -67,7 +68,6 @@ export function createPaintbar(doc) {
       for (const name of ["undo", "redo", "clear"]) {
         act(name).disabled = !state[name];
       }
-      act("delete").classList.toggle("cv-armed", state.armed);
       el.style.setProperty("--cv-now", state.size && state.ink ? state.ink : "currentColor");
     },
     place(box, view) {

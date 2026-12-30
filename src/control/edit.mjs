@@ -1,0 +1,148 @@
+import { copyText, readClipboard } from "../bridge/clipboard.mjs";
+import { storeImage } from "../bridge/boards.mjs";
+import { bounds, toWorld } from "../core/geometry.mjs";
+import { toMarkdown } from "../core/export.mjs";
+import { NOTE } from "../core/notes.mjs";
+import { newId } from "../core/strokes.mjs";
+import { select } from "../core/model.mjs";
+
+const PICTURE_MAX = 640;
+const REOPEN_TRIES = 20;
+const REOPEN_MS = 100;
+const BLANK = /^about:(blank|newtab|home|privatebrowsing)/;
+const count = (n, one) => (n ? [`${n} ${one}${n === 1 ? "" : "s"}`] : []);
+
+export function createEdit(app) {
+  const { win, model, tabs, stage, notes, items, history } = app;
+  const chosen = () => [...model.selection].filter(id => items.rect(id));
+
+  const closePages = ids => {
+    const before = new Set(tabs.closedIds());
+    const worth = app.list.filter(i => ids.includes(i.id) && !BLANK.test(i.url)).length;
+    app.quiet = true;
+    const opened = tabs.close(ids);
+    app.quiet = false;
+    app.render();
+    if (opened) {
+      app.camera.focus(opened);
+    }
+    const reopen = (tries = REOPEN_TRIES) => {
+      const closed = tabs.closedIds().filter(id => !before.has(id)).sort((a, b) => a - b).slice(0, worth);
+      if (closed.length < worth && tries) {
+        win.setTimeout(reopen, REOPEN_MS, tries - 1);
+      } else {
+        tabs.reopen(closed);
+      }
+    };
+    return worth ? reopen : null;
+  };
+
+  const edit = {
+    closeSelected(ids = [...model.selection]) {
+      const pages = ids.filter(id => model.cards.has(id));
+      if (pages.length) {
+        edit.deleteItems(pages);
+      }
+    },
+    deleteSelected: () => edit.deleteItems(chosen()),
+    deleteItems(ids) {
+      const pages = ids.filter(id => model.cards.has(id));
+      const rest = ids.filter(id => !model.cards.has(id));
+      if (!ids.length) {
+        return;
+      }
+      const noteCount = rest.filter(id => notes.get(id)).length;
+      if (rest.length) {
+        history.run(() => notes.erase(rest));
+      }
+      const reopen = pages.length ? closePages(pages) : null;
+      model.selection.clear();
+      app.render();
+      if (rest.length || reopen) {
+        const what = [...count(pages.length, "tab"), ...count(noteCount, "note"), ...count(rest.length - noteCount, "drawing")].join(", ");
+        stage.toast.show(rest.length ? `Deleted ${what}` : `Closed ${what}`, "Undo", () => {
+          if (rest.length) {
+            history.undo();
+          }
+          reopen?.();
+        });
+      }
+    },
+    duplicate() {
+      const ids = chosen();
+      ids.filter(id => model.cards.has(id)).forEach(id => tabs.duplicate(id));
+      const copies = history.run(() => ids.filter(id => !model.cards.has(id)).map(id => (notes.get(id) ? notes.duplicate(id) : notes.duplicateStroke(id))));
+      if (copies.length) {
+        select(model, copies);
+        notes.touch();
+        app.render();
+      }
+    },
+    nudge(dx, dy) {
+      const ids = chosen();
+      history.run(() => items.mover(ids)(dx, dy));
+      items.save(ids);
+      app.layout();
+    },
+    pageSize(id, w, h) {
+      const card = model.cards.get(id);
+      const size = w ? { w, h, fit: false } : { ...app.defaultSize(), fit: true };
+      history.run(() => Object.assign(card, size));
+      app.save([id]);
+      app.layout();
+    },
+    copyMarkdown() {
+      const list = items.all().filter(i => !model.selection.size || model.selection.has(i.id));
+      const info = new Map(app.list.map(i => [i.id, i]));
+      const pages = list.filter(i => i.kind === "page" && info.has(i.id)).map(i => info.get(i.id));
+      const found = list.filter(i => i.kind === "note").map(i => ({ text: notes.get(i.id).text, group: i.group }));
+      copyText(toMarkdown({ pages, notes: found, groups: tabs.groups() }));
+      stage.toast.show(`Copied ${[...count(pages.length, "link"), ...count(found.filter(n => n.text.trim()).length, "note")].join(" and ") || "nothing"} as Markdown`);
+    },
+    async paste(point) {
+      edit.insert(await readClipboard(win), point);
+    },
+    async insert({ image, images = image ? [image] : [], text }, point) {
+      const at = point ?? { x: stage.size().w / 2, y: stage.size().h / 2 };
+      for (const [i, blob] of images.entries()) {
+        await edit.addPicture(blob, { x: at.x + i * 30, y: at.y + i * 30 });
+      }
+      const words = images.length ? "" : (text ?? "").trim();
+      if (/^https?:\/\/\S+$/i.test(words)) {
+        const { x, y } = toWorld(model.camera, at.x, at.y);
+        const size = app.defaultSize();
+        app.spawnAt = { x: x - size.w / 2, y: y - size.h / 2, ...size };
+        tabs.openUrl(words);
+      } else if (words) {
+        const lines = words.split("\n").reduce((sum, line) => sum + Math.ceil((line.length + 1) / 56), 0);
+        notes.create({ point: at, text: words, h: Math.min(900, Math.max(NOTE.h / 2, NOTE.head + 24 + lines * 24)) });
+      }
+    },
+    async addPicture(blob, point) {
+      const bitmap = await win.createImageBitmap(blob);
+      const shrink = Math.min(1, PICTURE_MAX / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(NOTE.minW, Math.round(bitmap.width * shrink));
+      const h = Math.round((w * bitmap.height) / bitmap.width) + NOTE.head;
+      bitmap.close();
+      const image = await storeImage(win, newId("picture-"), blob);
+      const id = notes.create({ point, w, h, image, paper: "white", pattern: "plain" });
+      notes.activate(null);
+      select(model, [id]);
+      app.render();
+      return id;
+    },
+    bringNotes(lists) {
+      history.run(() => {
+        for (const list of lists) {
+          const from = bounds(list);
+          const all = bounds(items.obstacles());
+          for (const note of list) {
+            notes.put(Object.assign(note, all && { x: note.x - from.x + all.x, y: note.y - from.y + all.y + all.h + 200 }));
+          }
+        }
+      });
+      app.render();
+    },
+  };
+  return edit;
+}

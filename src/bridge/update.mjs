@@ -82,6 +82,7 @@ export async function update(win) {
     const label = result.blocked
       ? `Canvasfox ${result.version} is out. Run the installer again to get it.`
       : `Canvasfox ${result.version} is ready. Restart to use it.`;
-    win.gNotificationBox?.appendNotification("canvasfox-update", { label, priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM });
+    const restart = { label: "Restart now", accessKey: "R", callback: () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart) };
+    win.gNotificationBox?.appendNotification("canvasfox-update", { label, priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked ? [] : [restart]);
   }
 }

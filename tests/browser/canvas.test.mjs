@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 3, "canvasfox.updates": false };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -21,6 +21,7 @@ describe("canvasfox on official Firefox", () => {
         gBrowser.removeTab(gBrowser.tabs.at(-1), { animate: false });
       }
       app.model.selection.clear();
+      app.stage.toast.close();
       app.render();
       await app.camera.focus(app.tabs.selectedId());
     })
@@ -242,7 +243,6 @@ describe("canvasfox on official Firefox", () => {
 
   it("types, paints, undoes and saves a note", async () => {
     const r = await browser.run(async () => {
-      await app.notes.ready;
       app.commands.newNote();
       const id = app.notes.active;
       await frames();
@@ -265,27 +265,26 @@ describe("canvasfox on official Firefox", () => {
       const size = (await IOUtils.stat(path)).size;
       await IOUtils.remove(path);
       view.el.querySelector(".cv-note-delete").click();
-      const kept = !!app.notes.get(id);
+      const gone = !app.notes.get(id);
+      app.stage.toast.el.querySelector("button").click();
+      const kept = gone && !!app.notes.get(id);
       return { drawn, painted, undone, redone: app.notes.get(id).strokes.length, text: app.notes.get(id).text, saved: size > 1000, kept };
     });
     assert.deepEqual(r, { drawn: 1, painted: true, undone: [0, false], redone: 1, text: "remember this", saved: true, kept: true });
     await browser.restart();
     const after = await browser.run(async () => {
       await waitFor(() => app, "app ready");
-      await app.notes.ready;
-      const [note] = app.notes.rects();
-      const result = [app.notes.rects().length, note.text, note.strokes.length];
-      app.notes.remove(note.id);
-      app.notes.remove(note.id);
-      return [...result, app.notes.rects().length];
+      const [note] = app.notes.all();
+      const result = [app.notes.all().length, note.text, note.strokes.length];
+      app.notes.erase([note.id]);
+      return [...result, app.notes.all().length];
     });
     assert.deepEqual(after, [1, "remember this", 1, 0]);
   });
 
   it("deletes notes with the mouse, the bar and the Delete key", async () => {
     const r = await browser.run(async () => {
-      await app.notes.ready;
-      const count = () => app.notes.rects().length;
+      const count = () => app.notes.all().length;
       const make = async () => {
         app.commands.newNote();
         await frames();
@@ -308,7 +307,7 @@ describe("canvasfox on official Firefox", () => {
       app.camera.set({ ...app.model.camera, k: 0.3 });
       await frames();
       const far = getComputedStyle(view.el.querySelector(".cv-note-delete")).pointerEvents;
-      app.notes.remove(app.notes.rects()[0].id);
+      app.notes.erase([app.notes.all()[0].id]);
       return { byMouse, byBar, byKey, far, left: count() };
     });
     assert.deepEqual(r, { byMouse: 0, byBar: 0, byKey: 0, far: "auto", left: 0 });
@@ -331,16 +330,15 @@ describe("canvasfox on official Firefox", () => {
 
   it("draws on the empty canvas and keeps it", async () => {
     const r = await browser.run(async () => {
-      await app.notes.ready;
       await app.commands.overview();
       const under = document.getElementById("canvasfox");
       const sheet = () => under.querySelector(".cv-sheet");
       const inked = () => sheet().getContext("2d").getImageData(0, 0, sheet().width, sheet().height).data.some(v => v > 0);
-      const strokes = () => app.notes.inkRects().length;
-      const drag = () => {
-        mouse(under, "mousedown", 12, 90);
-        mouse(under, "mousemove", 60, 130);
-        mouse(under, "mouseup", 60, 130);
+      const strokes = () => app.notes.strokes().length;
+      const drag = (y = 90) => {
+        mouse(under, "mousedown", 12, y);
+        mouse(under, "mousemove", 60, y + 40);
+        mouse(under, "mouseup", 60, y + 40);
       };
       const tabs = gBrowser.tabs.length;
       document.querySelector('[data-cmd="draw"]').click();
@@ -353,26 +351,24 @@ describe("canvasfox on official Firefox", () => {
       document.querySelector('.cv-paintbar [data-act="redo"]').click();
       app.commands.dismiss();
       const off = [app.paint.drawing, document.querySelector(".cv-paintbar").hidden];
-      drag();
+      drag(300);
       return { drawn, undone, redone: strokes(), off, panned: JSON.stringify(app.model.camera) !== camera };
     });
     assert.deepEqual(r, { drawn: [1, true, true, true], undone: [0, false], redone: 1, off: [false, true], panned: true });
     await browser.restart();
     const after = await browser.run(async () => {
       await waitFor(() => app, "app ready");
-      await app.notes.ready;
-      const count = app.notes.inkRects().length;
+      const count = app.notes.strokes().length;
       app.paint.setDrawing(true);
       await app.paint.act("act", "clear");
       app.paint.setDrawing(false);
-      return [count, app.notes.inkRects().length];
+      return [count, app.notes.strokes().length];
     });
     assert.deepEqual(after, [1, 0]);
   });
 
   it("connects typing, colours and brushes", async () => {
     const r = await browser.run(async () => {
-      await app.notes.ready;
       app.commands.newNote();
       const id = app.notes.active;
       await frames();
@@ -402,20 +398,19 @@ describe("canvasfox on official Firefox", () => {
       key(view.el, "]");
       out.bigger = brush().pen.size;
       key(view.el, "l");
-      app.notes.begin(id, 10, 10, 0.5);
-      app.notes.extend(110, 14, 0.5, true);
-      app.notes.end();
+      app.ink.begin(id, 10, 10, 0.5);
+      app.ink.extend(110, 14, 0.5, true);
+      app.ink.end();
       out.snapped = app.notes.get(id).strokes.at(-1).points.at(-1).slice(0, 2);
       key(view.el, "z", { ctrlKey: true });
       out.undoStroke = [app.notes.get(id).strokes.length, bar('[data-act="redo"]').disabled, bar('[data-act="clear"]').disabled];
       bar('[data-tool="text"]').click();
       out.backToText = [document.activeElement === view.text, pressed('[data-ink="#e5484d"]'), pressed('[data-size="8"]')];
       app.paint.setDrawing(true);
-      out.sheet = [app.notes.active, brush().name, bar('[data-tool="text"]').getBoundingClientRect().width];
+      out.sheet = [app.notes.active, brush().name, bar('[data-tool="text"]').getBoundingClientRect().width > 0];
       app.paint.setDrawing(false);
-      out.saved = JSON.parse(Services.prefs.getStringPref("canvasfox.brush")).pen;
-      app.notes.remove(id);
-      app.notes.remove(id);
+      out.saved = JSON.parse(Services.prefs.getStringPref("canvasfox_brush")).pen;
+      app.notes.erase([id]);
       return out;
     });
     assert.deepEqual(r, {
@@ -430,9 +425,216 @@ describe("canvasfox on official Firefox", () => {
       snapped: [110.1, 10],
       undoStroke: [0, false, true],
       backToText: [true, "true", "false"],
-      sheet: [null, "pen", 0],
+      sheet: [null, "pen", true],
       saved: { ink: "#0a84ff", size: 16 },
     });
+  });
+
+  it("moves left and right with alt+wheel, over pages too", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Side", "#eef");
+      app.render();
+      await app.camera.focus(app.tabs.idOf(tab));
+      await frames();
+      const before = { ...app.model.camera };
+      window.windowUtils.sendWheelEvent(...at(tab.linkedBrowser), 0, 120, 0, 0, window.windowUtils.MODIFIER_ALT, 0, 1, 0);
+      await waitFor(() => app.model.camera.x !== before.x, "canvas moves sideways");
+      const { x, y, k } = app.model.camera;
+      return [x < before.x, y === before.y, k === before.k, tab.label];
+    });
+    assert.deepEqual(r, [true, true, true, "Side"]);
+  });
+
+  it("undoes moves, tidy and closed tabs", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Back", "#ffe");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const card = () => app.model.cards.get(id);
+      const x = card().x;
+      app.model.selection = new Set([id]);
+      app.commands.nudge(300, 0);
+      const moved = card().x - x;
+      app.commands.undo();
+      const undone = card().x === x;
+      app.commands.redo();
+      const redone = card().x - x;
+      app.commands.tidy();
+      app.commands.undo();
+      const untidied = card().x - x;
+      app.commands.deleteItems([id]);
+      const closed = gBrowser.tabs.length;
+      app.stage.toast.el.querySelector("button").click();
+      await waitFor(() => gBrowser.tabs.some(t => t.label === "Back"), "tab reopened");
+      const again = await waitFor(() => {
+        const found = app.model.cards.get(app.tabs.idOf(gBrowser.tabs.find(t => t.label === "Back")));
+        return found && Math.round(found.x - x) === 300 && found;
+      }, "place restored");
+      return { moved, undone, redone, untidied, closed, place: Math.round(again.x - x) };
+    });
+    assert.deepEqual(r, { moved: 300, undone: true, redone: 300, untidied: 300, closed: 1, place: 300 });
+  });
+
+  it("selects and moves pages, notes and drawings together", async () => {
+    const r = await browser.run(async () => {
+      const page = app.tabs.selectedId();
+      const note = app.notes.create({ text: "with" });
+      app.notes.activate(null);
+      const { SHEET } = ChromeUtils.importESModule("chrome://canvasfox/content/core/notes.mjs");
+      app.paint.act("tool", "pen");
+      app.ink.begin(SHEET, -300, -300, 0.5);
+      app.ink.extend(-200, -200, 0.5);
+      app.ink.end();
+      const ink = app.notes.strokes().at(-1).id;
+      app.commands.selectAll();
+      const all = [page, note, ink].every(id => app.model.selection.has(id));
+      const spots = () => [page, note, ink].map(id => app.items.rect(id).x);
+      const from = spots();
+      app.commands.nudge(100, 0);
+      const by = spots().map((x, i) => Math.round(x - from[i]));
+      app.commands.duplicate();
+      const copies = [app.notes.all().length, app.notes.strokes().length];
+      app.commands.undo();
+      app.commands.undo();
+      const back = spots().every((x, i) => Math.round(x - from[i]) === 0);
+      app.model.selection = new Set([note, ink]);
+      app.commands.deleteSelected();
+      const gone = [app.notes.all().length, app.notes.strokes().length];
+      app.commands.undo();
+      const restored = [app.notes.all().length, app.notes.strokes().length];
+      app.notes.erase([note, ink]);
+      return { all, by, copies, back, gone, restored };
+    });
+    assert.deepEqual(r, { all: true, by: [100, 100, 100], copies: [2, 2], back: true, gone: [0, 0], restored: [1, 1] });
+  });
+
+  it("finds pages, notes and commands", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Bananas", "#ffe");
+      gBrowser.selectedTab = gBrowser.tabs[0];
+      const note = app.notes.create({ text: "Grocery list" });
+      app.notes.activate(null);
+      app.render();
+      const { finder } = app.stage;
+      const ask = text => {
+        finder.input.value = text;
+        finder.input.dispatchEvent(new Event("input", { bubbles: true }));
+        return finder.el.querySelector(".cv-find-row b")?.textContent;
+      };
+      const key = k => finder.input.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+      document.getElementById("canvasfox").focus();
+      document.getElementById("canvasfox").dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }));
+      const open = !finder.el.hidden && document.activeElement === finder.input;
+      const hits = [ask("grocer"), ask("tidy"), ask("banan")];
+      key("Enter");
+      const went = gBrowser.selectedTab === tab;
+      app.commands.find();
+      key("Escape");
+      app.notes.erase([note]);
+      return { open, hits, went, closed: finder.el.hidden };
+    });
+    assert.deepEqual(r, { open: true, hits: ["Grocery list", "Tidy the canvas", "Bananas"], went: true, closed: true });
+  });
+
+  it("pastes text, links and pictures onto the canvas", async () => {
+    const r = await browser.run(async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 300;
+      canvas.height = 150;
+      canvas.getContext("2d").fillRect(0, 0, 300, 150);
+      const blob = await new Promise(done => canvas.toBlob(done, "image/png"));
+      const { copyText } = ChromeUtils.importESModule("chrome://canvasfox/content/bridge/clipboard.mjs");
+      copyText("pasted words");
+      await app.commands.paste();
+      const text = app.notes.all().at(-1).text;
+      const tabs = gBrowser.tabs.length;
+      await app.commands.insert({ text: "https://example.invalid/" });
+      const opened = gBrowser.tabs.length - tabs;
+      await app.commands.insert({ images: [blob] });
+      const picture = app.notes.all().at(-1);
+      const view = app.notes.view(picture.id);
+      await waitFor(() => !view.picture.hidden && view.picture.naturalWidth === 300, "picture shown");
+      return { text, opened, size: [picture.w, picture.h - 32], file: picture.image.endsWith(".png"), chosen: app.model.selection.has(picture.id) };
+    });
+    assert.deepEqual(r, { text: "pasted words", opened: 1, size: [300, 150], file: true, chosen: true });
+    await browser.restart();
+    const after = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      const picture = app.notes.all().find(n => n.image);
+      await waitFor(() => app.notes.view(picture.id).picture.naturalWidth === 300, "picture loads again");
+      const count = app.notes.all().length;
+      app.notes.erase(app.notes.all().map(n => n.id));
+      return count;
+    });
+    assert.equal(after, 2);
+  });
+
+  it("types straight on the canvas and drops empty text", async () => {
+    const r = await browser.run(async () => {
+      await app.commands.overview();
+      const under = document.getElementById("canvasfox");
+      app.commands.draw();
+      document.querySelector('.cv-paintbar [data-tool="text"]').click();
+      mouse(under, "mousedown", 12, 90);
+      mouse(under, "mouseup", 12, 90);
+      const id = app.notes.active;
+      const made = [app.notes.get(id).paper, document.activeElement === app.notes.view(id).text];
+      app.notes.activate(null);
+      const dropped = !app.notes.get(id);
+      app.commands.dismiss();
+      return { made, dropped };
+    });
+    assert.deepEqual(r, { made: ["clear", true], dropped: true });
+  });
+
+  it("changes a shortcut, the look and the page size", async () => {
+    const r = await browser.run(async () => {
+      const under = document.getElementById("canvasfox");
+      const { help, host, panel } = app.stage;
+      app.commands.help();
+      help.el.querySelector('[data-key="settings"]').click();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "j", bubbles: true, cancelable: true }));
+      const shown = help.el.querySelector('[data-key="settings"]').textContent;
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      under.focus();
+      under.dispatchEvent(new KeyboardEvent("keydown", { key: "j", bubbles: true, cancelable: true }));
+      const opened = !panel.el.hidden && help.el.hidden;
+      panel.el.querySelector(`[data-set="backdrop"][data-value='"slate"']`).click();
+      panel.el.querySelector(`[data-set="accent"][data-value='"#e93d82"']`).click();
+      const look = [host.getAttribute("cv-backdrop"), getComputedStyle(under).getPropertyValue("--cv-accent")];
+      panel.el.querySelector('[data-link="reset"]').click();
+      const reset = host.getAttribute("cv-backdrop");
+      app.commands.settings();
+      Services.prefs.clearUserPref("canvasfox_keys");
+      const id = app.tabs.selectedId();
+      const point = { x: 5, y: 5 };
+      const menu = app.menu.itemsFor(app.cards.get(id).head, point).filter(Boolean);
+      menu.find(([label]) => label === "Page size")[1][1][1]();
+      const { w, h, fit } = app.model.cards.get(id);
+      app.commands.pageSize(id);
+      const canvas = app.menu.itemsFor(under, point).filter(Boolean).map(([label]) => label);
+      return { shown, opened, look, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
+    });
+    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: "mint", phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+  });
+
+  it("gives each window its own notes", async () => {
+    const r = await browser.run(async () => {
+      const id = app.notes.create({ text: "first window" });
+      const open = async options => {
+        const win = OpenBrowserWindow(options);
+        const other = await waitFor(() => Canvasfox.get(win), "second window ready", 20000);
+        const seen = other.notes.all().length;
+        const board = other.notes.board.id !== app.notes.board.id;
+        win.close();
+        return [seen, board];
+      };
+      const normal = await open();
+      const secret = await open({ private: true });
+      app.notes.erase([id]);
+      return { normal, secret };
+    });
+    assert.deepEqual(r, { normal: [0, true], secret: [0, true] });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

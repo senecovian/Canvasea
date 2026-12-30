@@ -1,3 +1,4 @@
+import { toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect } from "../core/layout.mjs";
 import { liveSet, pageZoom, project } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
@@ -10,18 +11,12 @@ export function createRender(app) {
   const doc = win.document;
   let frame = 0;
 
-  const frames = () =>
-    tabs
-      .groups()
-      .map(g => groupRect(g.members.map(id => model.cards.get(id)).filter(Boolean)))
-      .filter(Boolean);
-
   const spawn = ({ id, tab, opener }) => {
     const parent = model.cards.get(opener);
     const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
     const saved = loadRect(tab);
-    const stored = saved?.uid ? saved : null;
-    const rect = stored ?? freeSlot([...model.cards.values(), ...frames(), ...app.notes.rects(), ...app.notes.inkRects()], origin, app.spawnAt ?? app.defaultSize());
+    const stored = saved?.uid && ![...model.cards.values()].some(c => c.uid === saved.uid) ? saved : null;
+    const rect = stored ?? freeSlot(app.items.obstacles(), origin, app.spawnAt ?? app.defaultSize());
     if (!stored && app.spawnAt) {
       Object.assign(rect, app.spawnAt);
     }
@@ -63,7 +58,7 @@ export function createRender(app) {
       const zoom = pageZoom(card.zoom, app.rest);
       const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
       view.setZoom(shown || zoom);
-      if (!app.live.has(id) && ( panels.park(tab) || view.shotUrl === null)) {
+      if (!app.live.has(id) && (panels.park(tab) || view.shotUrl === null)) {
         view.shotUrl ??= "";
         app.shoot(id);
       }
@@ -76,6 +71,8 @@ export function createRender(app) {
     }
     const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from)) : [];
     app.notes.layout();
+    const away = app.settings.minimap && !app.browsing && !stage.popup;
+    stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });
     stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]));
   };
 
@@ -123,7 +120,8 @@ export function createRender(app) {
         app.groups.delete(id);
       }
     }
-    stage.hud.setSelection(model.selection.size, app.list.some(i => i.group && model.selection.has(i.id)));
+    const chosen = app.list.filter(i => model.selection.has(i.id));
+    stage.hud.setSelection({ pages: chosen.length, grouped: chosen.some(i => i.group), total: model.selection.size });
     app.layout();
     app.hint?.();
   };

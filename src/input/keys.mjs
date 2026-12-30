@@ -1,46 +1,60 @@
-const PLAIN = {
-  Enter: "enter",
-  Escape: "dismiss",
-  Delete: "closeSelected",
-  Backspace: "closeSelected",
-  n: "newTab",
-  m: "newNote",
-  d: "draw",
-  g: "group",
-  G: "ungroup",
-  t: "tidy",
-  f: "overview",
-  0: "actual",
-  "+": "zoomIn",
-  "=": "zoomIn",
-  "-": "zoomOut",
-};
+import { anywhere, combo } from "../core/keys.mjs";
+
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const PAN = 80;
+const NUDGE = [10, 100];
 
 export function attachKeys(app) {
-  const { win, stage } = app;
+  const { win, model, notes, stage } = app;
+
+  const escape = () => {
+    if (notes.active) {
+      notes.activate(null);
+      stage.under.focus();
+    } else {
+      app.commands.dismiss();
+    }
+  };
+
+  const arrow = event => {
+    const [x, y] = ARROWS[event.key];
+    if (model.selection.size) {
+      const step = NUDGE[event.shiftKey ? 1 : 0];
+      app.commands.nudge(x * step, y * step);
+    } else {
+      app.commands.pan(x * PAN, y * PAN);
+    }
+  };
 
   const onKey = event => {
-    const accel = event.ctrlKey || event.metaKey;
-    if (accel && event.shiftKey && event.code === "Space") {
-      event.preventDefault();
-      event.stopPropagation();
-      app.camera.toggle();
+    const name = combo(event);
+    const { target } = event;
+    const action = app.keymap.get(name);
+    if (!name) {
       return;
     }
-    if (event.target !== stage.under || event.altKey) {
+    if (action && anywhere(action, name)) {
+      app.commands[action]();
+    } else if (target !== stage.under && !stage.over.contains(target)) {
       return;
-    }
-    if (event.code === "Space") {
+    } else if (target.closest("textarea, input, [contenteditable=plaintext-only]")) {
+      if (name !== "Escape" || target.localName !== "textarea") {
+        return;
+      }
+      escape();
+    } else if (target.localName === "button" && (name === "Enter" || name === "Space")) {
+      return;
+    } else if (name === "Escape") {
+      escape();
+    } else if (name === "Space") {
       app.spaceHeld = true;
-    } else if (ARROWS[event.key] && !accel) {
-      const [x, y] = ARROWS[event.key];
-      app.commands.pan(x * 80, y * 80);
-    } else if (accel && event.key === "a") {
-      app.commands.selectAll();
+    } else if (ARROWS[event.key] && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      arrow(event);
+    } else if (notes.active && (name === "Delete" || name === "Backspace")) {
+      app.commands.deleteItems([notes.active]);
     } else if (app.paint.shortcut(event)) {
-    } else if (!accel && PLAIN[event.key]) {
-      app.commands[PLAIN[event.key]]();
+    } else if (action) {
+      app.commands[action]();
     } else {
       return;
     }
@@ -55,8 +69,13 @@ export function attachKeys(app) {
       if (event.code === "Space") {
         app.spaceHeld = false;
       }
+      if (event.key === "Alt" && app.altUsed) {
+        app.altUsed = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }
     },
     true
   );
-  win.addEventListener("blur", () => (app.spaceHeld = false));
+  win.addEventListener("blur", () => (app.spaceHeld = app.altUsed = false));
 }

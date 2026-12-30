@@ -20,6 +20,28 @@
     box-shadow: 0 0 0 2px var(--cv-accent), var(--cv-shadow);
   }
 
+  &.cv-selected {
+    box-shadow: 0 0 0 4px var(--cv-accent), var(--cv-shadow);
+  }
+
+  &[data-paper="clear"] {
+    --cv-paper: transparent;
+    --cv-ink: var(--cv-text);
+    --cv-rule: transparent;
+
+    &:not(:hover, .cv-active, .cv-selected) {
+      box-shadow: none;
+
+      .cv-note-head {
+        opacity: 0;
+      }
+    }
+
+    &:not(.cv-selected):is(:hover, .cv-active) {
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--cv-accent) 60%, transparent);
+    }
+  }
+
   &[data-paper="white"] {
     --cv-paper: #fff;
   }
@@ -77,21 +99,22 @@
   flex: 1;
 
   [data-pattern="lines"] & {
-    background: repeating-linear-gradient(transparent 0 23px, var(--cv-rule) 23px 24px);
+    background: repeating-linear-gradient(transparent 0 calc(var(--cv-step) - 1px), var(--cv-rule) calc(var(--cv-step) - 1px) var(--cv-step));
   }
 
   [data-pattern="grid"] & {
     background:
-      repeating-linear-gradient(transparent 0 23px, var(--cv-rule) 23px 24px),
-      repeating-linear-gradient(90deg, transparent 0 23px, var(--cv-rule) 23px 24px);
+      repeating-linear-gradient(transparent 0 calc(var(--cv-step) - 1px), var(--cv-rule) calc(var(--cv-step) - 1px) var(--cv-step)),
+      repeating-linear-gradient(90deg, transparent 0 calc(var(--cv-step) - 1px), var(--cv-rule) calc(var(--cv-step) - 1px) var(--cv-step));
   }
 
   [data-pattern="dots"] & {
-    background: radial-gradient(circle at 23px 23px, var(--cv-rule) 1.5px, transparent 2px) 0 0 / 24px 24px;
+    background: radial-gradient(circle at calc(var(--cv-step) - 1px) calc(var(--cv-step) - 1px), var(--cv-rule) 1.5px, transparent 2px) 0 0 / var(--cv-step) var(--cv-step);
   }
 }
 
 .cv-note-text,
+.cv-note-picture,
 .cv-note-ink {
   position: absolute;
   inset: 0;
@@ -107,9 +130,18 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font: 16px/24px system-ui;
+  font: var(--cv-font)/var(--cv-step) system-ui;
   resize: none;
   outline: none;
+}
+
+.cv-note-picture {
+  user-select: none;
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .cv-note-ink {

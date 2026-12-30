@@ -1,6 +1,6 @@
 import { bounds, contains, intersects } from "./geometry.mjs";
 
-export const CARD = { w: 1280, h: 800, minW: 420, minH: 300 };
+export const CARD = { w: 1280, h: 800, minW: 320, minH: 240 };
 export const GAP = 200;
 export const GROUP = { pad: 72, head: 260 };
 
@@ -34,6 +34,8 @@ export function freeSlot(rects, origin, size = CARD) {
   return { x: origin.x, y: origin.y, w: size.w, h: size.h };
 }
 
+const NOTE_GAP = 60;
+
 function grid(items) {
   const cols = Math.ceil(Math.sqrt(items.length));
   const w = Math.max(...items.map(i => i.w));
@@ -45,6 +47,28 @@ function grid(items) {
     w: it.w,
     h: it.h,
   }));
+}
+
+function pack(members) {
+  const pages = grid(members.filter(m => m.kind !== "note"));
+  const box = bounds(pages);
+  const notes = members.filter(m => m.kind === "note");
+  const width = Math.max(box?.w ?? 0, Math.sqrt(notes.reduce((sum, n) => sum + (n.w + NOTE_GAP) * (n.h + NOTE_GAP), 0)) * 1.4);
+  let x = 0;
+  let y = box ? box.h + NOTE_GAP * 2 : 0;
+  let shelf = 0;
+  const placed = notes.map(({ id, w, h }) => {
+    if (x > 0 && x + w > width) {
+      x = 0;
+      y += shelf + NOTE_GAP;
+      shelf = 0;
+    }
+    const cell = { id, x, y, w, h };
+    x += w + NOTE_GAP;
+    shelf = Math.max(shelf, h);
+    return cell;
+  });
+  return [...pages, ...placed];
 }
 
 export function tidy(items, aspect = 1.6) {
@@ -61,7 +85,7 @@ export function tidy(items, aspect = 1.6) {
     clusters.get(key).push(it);
   }
   const blocks = [...clusters].map(([key, members]) => {
-    const cells = grid(members);
+    const cells = pack(members);
     const box = key === "" ? bounds(cells) : groupRect(cells);
     return { cells, box };
   });
@@ -106,4 +130,21 @@ export function refit(cards, size) {
     }
   }
   return true;
+}
+
+const gap = (lo, hi, v) => Math.max(lo - v, 0, v - hi);
+
+const shift = (before, after, start, size, v) =>
+  v >= before[start] + before[size] ? after[start] + after[size] - before[start] - before[size] : after[start] - before[start];
+
+export function follow(rect, moves) {
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2;
+  const away = ({ before: b }) => Math.hypot(gap(b.x, b.x + b.w, cx), gap(b.y, b.y + b.h, cy));
+  const [nearest] = [...moves].sort((a, b) => away(a) - away(b));
+  if (!nearest) {
+    return { dx: 0, dy: 0 };
+  }
+  const { before, after } = nearest;
+  return { dx: shift(before, after, "x", "w", cx), dy: shift(before, after, "y", "h", cy) };
 }

@@ -5,11 +5,17 @@ import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { saveRect } from "./bridge/persist.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
-import { loadSettings } from "./bridge/settings.mjs";
+import { loadKeys, loadSettings, watchKeys } from "./bridge/settings.mjs";
+import { keymap, keysOf } from "./core/keys.mjs";
 import { createStage } from "./view/stage.mjs";
 import { createCamera } from "./control/camera.mjs";
 import { createCommands } from "./control/commands.mjs";
+import { createFind } from "./control/find.mjs";
 import { createHints } from "./control/hints.mjs";
+import { createHistory } from "./control/history.mjs";
+import { createInk } from "./control/ink.mjs";
+import { createItems } from "./control/items.mjs";
+import { createMenu } from "./control/menu.mjs";
 import { createNotes } from "./control/notes.mjs";
 import { createPaint } from "./control/paint.mjs";
 import { createRender } from "./control/render.mjs";
@@ -19,9 +25,10 @@ import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
 import { attachNotes } from "./input/notes.mjs";
 import { attachSheet } from "./input/sheet.mjs";
-import { attachSettings } from "./input/settings.mjs";
+import { attachPopups } from "./input/popups.mjs";
+import { attachDrop } from "./input/drop.mjs";
 
-export function createApp(win) {
+export function createApp(win, board) {
   const app = {
     win,
     model: createModel(),
@@ -80,17 +87,31 @@ export function createApp(win) {
 
   createRender(app);
   app.camera = createCamera(app);
-  app.notes = createNotes(app);
+  app.notes = createNotes(app, board);
+  app.ink = createInk(app);
+  app.items = createItems(app);
+  app.history = createHistory(app);
   app.paint = createPaint(app);
   app.commands = createCommands(app);
+  app.find = createFind(app);
   attachSync(app);
   attachPointer(app);
+  app.menu = createMenu(app);
   attachWheel(app);
+  attachPopups(app);
   attachKeys(app);
-  attachSettings(app);
   attachNotes(app);
   attachSheet(app);
+  attachDrop(app);
   stage.panel.update(app.settings);
+  stage.setLook(app.settings);
+  app.applyKeys = () => {
+    app.keymap = keymap(loadKeys());
+    stage.help.update(app.keymap);
+    stage.hud.setKeys(id => keysOf(app.keymap, id)[0]);
+  };
+  app.applyKeys();
+  watchKeys(win, app.applyKeys);
 
   app.render();
   app.hint = createHints(app);
