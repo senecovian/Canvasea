@@ -1,223 +1,239 @@
 <p align="center"><img src="src/icon.svg" width="180" alt="Canvasfox logo: a fox curled around a painted canvas"></p>
 
-# Canvasfox
+<h1 align="center">Canvasfox</h1>
+
+<p align="center"><b>Your Firefox tabs on an infinite canvas, with notes and drawings beside them.</b></p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#first-steps">First steps</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="#updates">Updates</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#limitations">Limitations</a> ·
+  <a href="#development">Development</a>
+</p>
 
 > [!CAUTION]
 > ### This is a vibecoded experiment
-> Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla. 
+> Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla.
 
 https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
-Canvasfox puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
+Every tab is a live page that stays where you put it. Zoom in and you are browsing. Zoom out and you see everything you have open, how you got there, and what you wrote about it.
 
-It is not a new browser engine or a fork you have to wait on: Canvasfox is a layer on top of an official, unmodified Firefox.
-
-**[Demo](#demo)** · **[Screenshots](#screenshots)** · **[Features](#features)** · **[Install](#install)** · **[Controls](#controls)** · **[Settings](#settings)** · **[Updates](#updates)** · **[Development](#development)** · **[Limitations](#limitations)** · **[License](#license)**
-
-## Screenshots
+Canvasfox is not a fork or a new engine. It is a layer that runs on top of official Firefox.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/focus.png" alt="A live page up close, with its neighbours in reach"></td>
-    <td width="50%"><img src="docs/overview.png" alt="A research trail and a named group on the Canvasfox canvas"></td>
+    <td width="50%"><img src="docs/overview.png" alt="Six pages on a canvas, joined by arrows, with a named group and drawings"></td>
+    <td width="50%"><img src="docs/focus.png" alt="One page up close, with a small map in the corner"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Up close, with neighbouring pages in reach</sub></td>
-    <td align="center"><sub>Zoomed out: a research trail and a named group</sub></td>
+    <td align="center"><sub>Zoomed out: pages, link arrows, a group and drawings</sub></td>
+    <td align="center"><sub>Up close: a page you can use, and a map of the rest</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/notes.png" alt="A note with text and a drawing, with the painting tools above it"></td>
-    <td width="50%"><img src="docs/find.png" alt="The find box listing pages, a note and commands"></td>
+    <td width="50%"><img src="docs/notes.png" alt="A yellow note with text and a drawing, with the painting tools above it"></td>
+    <td width="50%"><img src="docs/find.png" alt="The Find box listing pages, a note and commands"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Notes you can type and paint on</sub></td>
-    <td align="center"><sub>Find any page, note or command</sub></td>
+    <td align="center"><sub>Notes to type and paint on</sub></td>
+    <td align="center"><sub>Find any page, note, group or command</sub></td>
   </tr>
 </table>
-
-## Features
-
-- **No tab bar.** The canvas holds your tabs. Prefer a tab strip? Set **Tab bar** to Auto or Show.
-- **Notes on the canvas.** Type, or paint with pen, highlighter, eraser, lines, arrows and shapes. Ten colours, seven papers, four text sizes, and save as an image.
-- **Draw and write anywhere.** Turn on **Draw** and paint or type straight onto the empty canvas.
-- **Paste or drop anything.** Pictures and text become notes, links open as pages.
-- **Undo.** Moves, tidying, notes and drawings can be undone. Closed tabs come back with one click.
-- **Find.** One box for every open page, note, group and command.
-- **Arrange it together.** Select pages, notes and drawings at once, move them, line them up with guides, duplicate them.
-- **Take it with you.** Copy your links and notes as Markdown.
-- **Make it yours.** Backgrounds, grid, accent colour, and every canvas shortcut can be changed.
-- **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
-- **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
-- **Text stays readable.** Each page zooms in to make up for the canvas zoom out, so at 80% it opens at 125%. The `−` and `+` above a page change just that page; click the number to reset.
-- **Links leave a trail.** Open a link in a new tab and it lands beside its parent, joined by an arrow.
-- **Groups you can see.** Firefox's own tab groups, drawn as frames you can name, colour and drag.
-- **Your layout comes back** with your tabs after a restart. Each window keeps its own notes and drawings.
-- **Light on your machine.** Up to 10 nearby pages stay live (4 or 20 if you prefer). Distant or very small ones show a still or an icon.
-- **Scrolling goes where you point.** Over a page it scrolls that page, even zoomed out. Over empty canvas it pans.
 
 ## Install
 
 ### Windows
 
-1. Download **[CanvasfoxSetup.exe](https://github.com/senecovian/Canvasfox/raw/main/installer/CanvasfoxSetup.exe)**.
-2. Open it. It is unsigned, so if Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Click **Install**. When it is done, click **Open Canvasfox**.
+1. Download **[CanvasfoxSetup.exe](https://github.com/senecovian/Canvasfox/raw/refs/heads/main/installer/CanvasfoxSetup.exe)** and open it.
+2. The file is unsigned, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+3. Click **Install**, then **Open Canvasfox** when it is done.
 
-It downloads the latest Canvasfox each time, so the same file also updates, repairs or removes it later. You can also find it under Windows **Settings** > **Apps** > **Canvasfox**.
+You need 64-bit Windows and an internet connection, but no admin rights. The same file also updates, reinstalls or removes Canvasfox later.
 
-### Linux and macOS
+### Linux and macOS (experimental)
 
-Get the scripts with `git clone https://github.com/senecovian/Canvasfox` (or **Code** > **Download ZIP**), then run this from that folder:
+Nobody has tried these scripts on a real machine yet. You need `curl` and `unzip`.
 
-| system | run |
+```sh
+git clone https://github.com/senecovian/Canvasfox
+cd Canvasfox
+sh installer/linux.sh
+```
+
+On macOS, run `sh installer/macos.command` instead of the last line.
+
+### Your options
+
+| choice | what it does |
 |---|---|
-| Linux | `sh installer/linux.sh` |
-| macOS | `sh installer/macos.command` |
+| **Separate copy** (default) | Gives Canvasfox its own Firefox, downloaded from Mozilla, and its own profile. The Firefox you use now is not touched. |
+| **Firefox ESR** | The same, on Mozilla's slower-moving version. It has its own profile, so bookmarks and tabs do not carry over when you switch. |
+| **Add to my own Firefox** | Puts Canvasfox into the Firefox you already have, in every profile. May ask for admin rights. |
+| **Remove** | Undoes any of these. It asks before deleting Canvasfox's bookmarks, history and passwords. |
 
-If Canvasfox is already installed, the script shows your version and the newest one, and offers to update it. On Windows, `installer\windows.cmd` does the same in a text window.
+Before a separate copy is used, setup checks the Firefox download against Mozilla's checksum, and on Windows also its signature.
 
-### What you can choose
+**Coming from Canvasea?** Run setup and choose **Update**. Your profile and layout move over.
 
-| choice | what happens |
-|---|---|
-| **Separate copy** (default) | Downloads Firefox from Mozilla (latest or ESR) into Canvasfox's own folder, with its own profile. Your Firefox is left alone. No admin rights. |
-| **Add to my own Firefox** | Adds Canvasfox to the Firefox you already have. It affects every profile of that Firefox and may ask for admin rights. |
-| **Update** | Updates every Canvasfox found on the computer. Tabs, notes and bookmarks stay. |
-| **Remove** | Undoes any of the above. It asks before deleting Canvasfox's bookmarks, history and passwords. |
+## First steps
 
-The separate copy is checked against Mozilla's SHA-256 checksum before use (and Mozilla's signature on Windows).
+1. **Zoom out** with `Ctrl`+wheel. Your tabs are pages on a canvas.
+2. **Go to a page** by clicking it when zoomed far out, or by double-clicking its title.
+3. **Move a page** by dragging its title. Resize it from the bottom-right corner.
+4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow.
+5. **Right-click the canvas** for notes, drawing and everything else.
 
-To bring bookmarks and passwords into a separate copy, open the ☰ menu, then **Settings**, and use **Import browser data**.
+To bring your bookmarks and passwords along, open **Settings** on the bottom toolbar and choose **Import from another browser**.
 
-### Turning it off for one profile
+## Features
 
-If you added Canvasfox to your own Firefox, open `about:config` in that profile, set `canvasfox.disabled` to `true` and restart.
+### Browse
 
-### Coming from Canvasea
+- **Real pages, not thumbnails.** Click, type and scroll in a page right where it sits.
+- **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
+- **A trail of links.** Arrows show which page led to which.
+- **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
+- **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
+- **Find.** One box searches open pages, notes, groups and commands.
+- **It remembers.** Your layout comes back with your tabs after a restart.
 
-Run setup and choose **Update**. Your profile, bookmarks and canvas layout move over to Canvasfox.
+### Take notes
 
-### Good to know
+- **Type or paint on a note.** Pen, highlighter, eraser, lines, arrows and shapes, in ten colours and four widths.
+- **Or straight on the canvas.** Turn on **Draw** and use the empty space.
+- **Paste or drop things in.** Pictures and text become notes, and links open as pages.
+- **Take it with you.** Save a note as an image, or copy your links and notes as Markdown.
 
-- **Windows** is the tested platform. **Linux and macOS are experimental** and have not been tried yet.
-- Snap, Flatpak and Microsoft Store versions of Firefox cannot be changed. Use the separate copy.
-- On macOS, changing an app breaks its signature, and macOS may block the change or complain. The separate copy is the safer choice.
+### Arrange
+
+- **Pages, notes and drawings work together.** Select, move, duplicate and delete them at once, with guides to line them up.
+- **Tidy** puts everything in order in one click.
+- **Undo** covers moves, notes and drawings, and brings back closed tabs.
 
 ## Controls
 
-### Mouse and shortcuts
+These are the ones worth knowing. Press `?` on the canvas for the full list, and click a key there to change it.
+
+### Mouse
 
 | do | how |
 |---|---|
 | Zoom the canvas | `Ctrl`+wheel |
-| Pan | scroll or drag empty canvas, middle-drag, or `Space`+drag |
+| Move around | scroll or drag empty canvas, middle-drag, or `Space`+drag |
 | Move left and right | `Alt`+wheel, over pages too |
-| Menu for a page, note, group or the canvas | right-click its title, or empty canvas |
-| Find | `Ctrl+Shift+L` anywhere, or `/` on the canvas |
-| See everything, and back | `Ctrl+Shift+Space` |
-| Fly to a page | double-click its title, or click it when zoomed far out |
-| Move / resize a page or note | drag its title / its bottom-right corner; hold `Alt` to skip lining up |
-| Page size for phone, tablet or laptop | right-click a page title > **Page size** |
-| New tab | `Ctrl+T`, or double-click empty canvas |
-| New note | **Note** on the toolbar |
-| Draw on the canvas | **Draw** on the toolbar, then drag on empty space; `Esc` to stop |
-| Pick a tool on a note or while drawing | `P` pen, `H` highlighter, `E` eraser, `L` line, `A` arrow, `R` rectangle, `O` ellipse, `T` text |
-| Brush thinner / thicker | `[` / `]` |
-| Straight 45° lines, squares and circles | hold `Shift` while drawing |
-| Colour a note's text | pick a colour while the text tool is on |
-| Undo / redo | `Ctrl+Z` / `Ctrl+Y` |
-| Delete a note or drawing | select it and press `Delete`, or use the ✕ on a note; **Undo** appears below |
-| Close a page | the ✕ above it |
-| Close every tab | **Close all** on the toolbar, then click again to confirm (pinned tabs stay) |
-| Zoom one page | `−` / `+` above it |
+| Scroll a page | wheel over it, even when zoomed out |
+| Move without lining up | hold `Alt` while dragging |
 | Select several | `Shift`+drag a box, or `Shift`+click titles |
+| New tab | double-click empty canvas |
+| Zoom one page | `−` / `+` beside its title; click the number to reset |
 | Rename / recolour a group | double-click its name / click its dot |
 
-### Keys, after clicking empty canvas
+### Keyboard
 
-Press `?` for the full list, and click a key there to change it.
+These two work anywhere, even while you use a page:
 
-| key | action |
+| key | does |
 |---|---|
+| `Ctrl+Shift+Space` | see everything, and back |
+| `Ctrl+Shift+L` | find |
+
+These work after you click empty canvas:
+
+| key | does |
+|---|---|
+| `N` / `M` / `D` | new tab / new note / draw |
+| `F` / `0` | see everything / switch between page zoom and full size |
+| `T` | tidy |
 | `G` / `Shift+G` | group / ungroup |
-| `T` | tidy everything |
-| `F` | see everything |
-| `0` | page zoom / full size |
-| `N` | new tab |
-| `M` | new note |
-| `D` | draw on the canvas |
-| `Ctrl+V` | paste text, a picture or a link |
-| `Ctrl+D` | duplicate selection |
-| `Ctrl+C` | copy as Markdown (selection, or everything) |
-| `Ctrl+A` | select everything |
+| `Ctrl+Z` / `Ctrl+Y` | undo / redo |
+| `Ctrl+C` / `Ctrl+V` | copy as Markdown / paste |
+| `Ctrl+D` / `Ctrl+A` | duplicate / select everything |
+| `Delete` | delete or close the selection |
 | arrow keys | move the selection, or the canvas |
-| `Delete` | delete or close selection |
-| `Esc` | clear selection, or return to the current page |
+| `Esc` | stop drawing, clear the selection, or go back to the page |
+
+### Drawing
+
+These work on a note, or on the canvas while **Draw** is on:
+
+| key | does |
+|---|---|
+| `P` `H` `E` `T` | pen, highlighter, eraser, text |
+| `L` `A` `R` `O` | line, arrow, rectangle, ellipse |
+| `[` / `]` | thinner / thicker |
+| hold `Shift` | straight lines, squares and circles |
 
 ## Settings
 
-Found on the toolbar at the bottom:
+Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the bottom edge; point at the grip to bring it back.
 
-- Background, grid and accent colour
-- Snap to line up, and a map when zoomed out
-- Tab bar: Hide (default), Auto (shows while browsing) or Show
-- Page zoom (70 to 100%)
-- Number of live pages
-- Scrolling empty canvas pans or zooms
-- Toolbar hiding
-- Link arrows
-- Auto update, and a check for updates
-- Keyboard shortcuts, import from another browser, and reset
+| setting | choices (**default**) |
+|---|---|
+| Background | **Mint**, Paper, Sand, Sky, Slate |
+| Grid | **Dots**, Lines, None |
+| Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
+| Toolbar | **Auto-hide**, Always, Hidden |
+| Tab bar | **Hide**, Auto (only while browsing), Show |
+| Page zoom | 70%, **80%**, 90%, 100% |
+| Scroll on empty canvas | **Pan**, Zoom |
+| Snap to line up | **On**, Off |
+| Map when zoomed out | **On**, Off |
+| Link arrows | **On**, Off |
+| Live pages | 4, **10**, 20 |
+| Auto update | **On**, Off |
 
-At full size the toolbar tucks into the bottom edge. Hover the grip to bring it back.
+**Live pages** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.
 
 ## Updates
 
-- **Firefox** updates itself from Mozilla, as it always does.
-- **Canvasfox** checks this repository when it starts. If there is a newer version, it downloads it and asks you to restart. Turn this off with **Auto update** in Settings, or look any time with **Check for updates** there.
-- If you added Canvasfox to a Firefox you cannot write to (such as in Program Files), it tells you to run setup again.
-- Updates are not signed. They run with full browser access, so you are trusting this GitHub account.
-- **If a Firefox update removes the canvas**, run setup again.
-- **If a Firefox update breaks something**, Canvasfox is built to step aside and give you normal tabs with a notice.
+- **Firefox** gets its updates from Mozilla, as usual.
+- **Canvasfox** looks for a new version in this repository when it starts, downloads it and asks you to restart. **Check for updates** in Settings does the same on demand.
+- **New versions are not signed.** They run with full browser access, so you are trusting this GitHub account. Turn off **Auto update** if you would rather decide yourself.
 
-## Development
+## Troubleshooting
 
-Firefox's startup configuration feature loads about 6,000 lines of plain JavaScript and CSS, with no dependencies and no bundler. Every line was written by AI agents under human direction. Start with [AGENTS.md](AGENTS.md) and [ARCH.md](ARCH.md).
+| problem | try |
+|---|---|
+| The canvas disappeared after a Firefox update | Run setup again. |
+| Normal tabs and a notice instead of the canvas | Canvasfox could not start on this Firefox version and stepped aside. Check for a newer Canvasfox by running setup again. |
+| "Run the installer again to get it" | Canvasfox cannot write to that Firefox's folder. Run setup and choose **Update**. |
+| Setup cannot change your Firefox | Snap, Flatpak and Microsoft Store versions are locked. Use the separate copy. |
+| You want one profile without the canvas | In that profile, open `about:config`, set `canvasfox.disabled` to `true` and restart. |
 
-You need Node.js, Git and an installed Firefox. There is nothing to build.
-
-```powershell
-node tools/check.mjs
-```
-
-The browser tests run on a throwaway copy of that Firefox, with a temporary profile:
-
-```powershell
-node --test tests/browser/canvas.test.mjs
-```
-
-```powershell
-node --test tests/browser/update.test.mjs
-```
-
-```powershell
-node tools/run.mjs
-```
-
-Set `CANVASFOX_SOURCE` to a checkout to install from it instead of downloading.
+Something else? [Open an issue](https://github.com/senecovian/Canvasfox/issues).
 
 ## Limitations
 
-- Only tested on Windows.
-- Because of the per-page zoom, Firefox no longer remembers a zoom level per site. This also applies if you added Canvasfox to your own Firefox.
-- Very large sets of pages can stutter.
-- Notes from a private window are gone when it closes.
-- Canvasfox relies on Firefox internals, so a new Firefox version can need a Canvasfox update.
+- Tested on Windows with the latest Firefox. ESR, Linux and macOS are untested.
+- It relies on Firefox internals, so a new Firefox version can break it until Canvasfox is updated.
+- Many live pages at once can stutter.
+- Firefox no longer remembers a zoom level per site. This also applies if you add Canvasfox to your own Firefox.
+- Notes made in a private window are gone when it closes.
+- On macOS, adding Canvasfox to your own Firefox breaks the app's signature, and macOS may block it.
+
+## Development
+
+About 6,000 lines of plain JavaScript and CSS, loaded through Firefox's own startup configuration. No dependencies and no bundler. The code is written by AI agents under human direction, so the docs are written for them too: start with [AGENTS.md](AGENTS.md), then [ARCH.md](ARCH.md).
+
+You need Node.js, Git and an installed Firefox. Tests run on a throwaway copy of that Firefox with a temporary profile.
+
+| command | does |
+|---|---|
+| `node tools/run.mjs` | opens a throwaway Canvasfox from your checkout |
+| `node tools/check.mjs` | quick checks and unit tests |
+| `node --test tests/browser/canvas.test.mjs` | tests in a real Firefox |
+| `node --test tests/browser/update.test.mjs` | tests the self update |
+| `node tools/setup.mjs` | rebuilds `CanvasfoxSetup.exe` (Windows) |
+
+To install from a checkout instead of GitHub, set `CANVASFOX_SOURCE` to its folder before running setup.
 
 ## License
 
 [MPL-2.0](LICENSE), the same as Firefox.
-
----
 
 Canvasfox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
