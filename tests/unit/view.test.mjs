@@ -29,6 +29,10 @@ test("link leaves the side facing the child", () => {
 test("settings fall back on unknown values and the live limit is adjustable", () => {
   assert.equal(valid("zoom", 90), 90);
   assert.equal(valid("zoom", 55), 80);
+  assert.equal(valid("ghost", 42), 42);
+  assert.equal(valid("ghost", 0), 0);
+  assert.equal(valid("ghost", -3), 5);
+  assert.equal(valid("ghost", 1e9), 86400);
   const cards = new Map(Array.from({ length: 12 }, (_, i) => [i, card(i * 1400)]));
   assert.equal(liveSet({ x: 0, y: 0, k: 0.15 }, cards, 100000, 800, 0, 4).size, 4);
 });

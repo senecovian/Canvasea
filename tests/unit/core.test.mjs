@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bounds, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
-import { CARD, dropTarget, freeSlot, groupRect, refit, tidy } from "../../src/core/layout.mjs";
+import { CARD, dropTarget, freeSlot, groupRect, refit, ROOM, settle, tidy } from "../../src/core/layout.mjs";
 import { springAt } from "../../src/core/spring.mjs";
 
 const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
@@ -52,6 +52,15 @@ test("spring converges without overshoot", () => {
     prev = x;
   }
   assert.ok(100 - prev < 0.1);
+});
+
+test("a page dropped on another slides to the nearest free spot", () => {
+  const still = { x: 0, y: 0, w: 1280, h: 800 };
+  assert.deepEqual(settle({ x: 2000, y: 0, w: 1280, h: 800 }, [still]), { x: 2000, y: 0 });
+  assert.deepEqual(settle({ x: 1000, y: 100, w: 1280, h: 800 }, [still]), { x: 1280 + ROOM.x, y: 100 });
+  assert.deepEqual(settle({ x: 50, y: 700, w: 1280, h: 800 }, [still]), { x: 50, y: 800 + ROOM.y });
+  const row = [still, { x: 1360, y: 0, w: 1280, h: 800 }];
+  assert.deepEqual(settle({ x: 700, y: 10, w: 1280, h: 800 }, row), { x: 700, y: 800 + ROOM.y });
 });
 
 test("refit resizes window-sized cards without overlap", () => {

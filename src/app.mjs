@@ -30,6 +30,8 @@ import { attachSheet } from "./input/sheet.mjs";
 import { attachPopups } from "./input/popups.mjs";
 import { attachDrop } from "./input/drop.mjs";
 
+const GLIDE_MS = 260;
+
 export function createApp(win, board) {
   const app = {
     win,
@@ -78,6 +80,14 @@ export function createApp(win, board) {
     stage.setCamera(camera, app.settings.toolbar, app.browsing);
     app.layout();
     app.hint?.();
+  };
+
+  let glided = 0;
+  app.glide = change => {
+    win.clearTimeout(glided);
+    stage.host.classList.add("cv-settling");
+    change();
+    glided = win.setTimeout(() => stage.host.classList.remove("cv-settling"), GLIDE_MS);
   };
 
   app.select = id => {

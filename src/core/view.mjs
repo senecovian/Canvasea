@@ -7,6 +7,13 @@ export const INTERACT_K = 0.45;
 export const SNAP_K = 0.55;
 export const LABEL_PX = 420;
 
+export const HEAD = { rise: 30, h: 26 };
+const GRAZE = 4;
+
+export const headBox = box => ({ x: box.x, y: box.y - HEAD.rise, w: box.w, h: HEAD.h });
+
+export const covered = (rect, z, pages) => pages.some(p => p.z > z && intersects(rect, { x: p.x + GRAZE, y: p.y + GRAZE, w: p.w - GRAZE * 2, h: p.h - GRAZE * 2 }));
+
 export const browsing = (k, rest) => k >= rest - 0.001;
 
 export const PAGE_ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.43, 1.7, 2, 2.4];

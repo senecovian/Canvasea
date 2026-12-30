@@ -1,6 +1,7 @@
 import { openImport } from "../bridge/import.mjs";
 import { loadKeys, resetSettings, saveKeys, saveSetting } from "../bridge/settings.mjs";
 import { bindable, combo } from "../core/keys.mjs";
+import { valid } from "../core/settings.mjs";
 
 export function attachPopups(app) {
   const { win, stage } = app;
@@ -30,6 +31,12 @@ export function attachPopups(app) {
       saveSetting(button.dataset.set, JSON.parse(button.dataset.value));
     } else if (button?.dataset.link) {
       links[button.dataset.link]();
+    }
+  });
+
+  panel.el.addEventListener("input", ({ target }) => {
+    if (target.dataset.num && target.value !== "") {
+      saveSetting(target.dataset.num, valid(target.dataset.num, Math.round(Number(target.value))));
     }
   });
 

@@ -87,9 +87,14 @@ export function createEdit(app) {
     pageSize(id, w, h) {
       const card = model.cards.get(id);
       const size = w ? { w, h, fit: false } : { ...app.defaultSize(), fit: true };
-      history.run(() => Object.assign(card, size));
-      app.save([id]);
-      app.layout();
+      app.glide(() => {
+        const pushed = history.run(() => {
+          Object.assign(card, size);
+          return app.items.separate([...model.cards.keys()].filter(other => other !== id));
+        });
+        app.save([id, ...pushed]);
+        app.layout();
+      });
     },
     copyMarkdown() {
       const list = items.all().filter(i => !model.selection.size || model.selection.has(i.id));

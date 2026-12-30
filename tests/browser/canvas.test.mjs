@@ -797,14 +797,15 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       const id = app.tabs.idOf(tab);
       await app.camera.focus(id);
+      const offer = app.cards.get(id).head.querySelector(".cv-why").textContent;
       app.commands.why(id);
       const editor = await waitFor(() => app.cards.get(id).head.querySelector(".cv-why-edit:not([hidden])"), "editor");
       editor.textContent = "  check the\n price  ";
       editor.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
       await frames();
-      return [app.model.cards.get(id).why, app.cards.get(id).head.querySelector(".cv-why").textContent, editor.hidden];
+      return [offer, app.model.cards.get(id).why, app.cards.get(id).head.querySelector(".cv-why").textContent, editor.hidden];
     });
-    assert.deepEqual(r, ["check the price", "check the price", true]);
+    assert.deepEqual(r, ["Note\u2026", "check the price", "check the price", true]);
     await browser.restart();
     const after = await browser.run(async () => {
       await waitFor(() => app, "app ready");
@@ -817,6 +818,12 @@ describe("canvasfox on official Firefox", () => {
 
   it("leaves a restorable ghost that expires after a page is closed", { timeout: 60000 }, async () => {
     const r = await browser.run(async () => {
+      Services.prefs.clearUserPref("canvasfox.ghost");
+      await waitFor(() => app.settings.ghost === 5, "five seconds by default");
+      const field = app.stage.panel.el.querySelector('[data-num="ghost"]');
+      field.value = "42";
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      await waitFor(() => app.settings.ghost === 42, "any number of seconds");
       Services.prefs.setIntPref("canvasfox.ghost", 8);
       const hub = await addPage("Root", "#fee");
       const leaf = await addPage("Leaf", "#efe", hub);
@@ -842,6 +849,30 @@ describe("canvasfox on official Firefox", () => {
       return { shown, same, left };
     });
     assert.deepEqual(r, { shown: [true, 1, 1], same: [true, 1], left: [0, 0] });
+  });
+
+  it("never leaves one page on top of another", async () => {
+    const r = await browser.run(async () => {
+      const first = await addPage("Under", "#fee");
+      const second = await addPage("Over", "#efe");
+      app.render();
+      const card = t => app.model.cards.get(app.tabs.idOf(t));
+      const clash = () => {
+        const all = [...app.model.cards.values()];
+        return all.some((a, i) => all.slice(i + 1).some(b => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
+      };
+      app.commands.pageSize(app.tabs.idOf(first), card(first).w * 3, card(first).h);
+      const grown = clash();
+      await app.camera.overview();
+      await app.commands.newTab({ x: (card(first).x + 10) * app.model.camera.k + app.model.camera.x, y: (card(first).y + 10) * app.model.camera.k + app.model.camera.y });
+      await frames();
+      app.render();
+      const dropped = clash();
+      Object.assign(card(second), { x: card(first).x, y: card(first).y });
+      app.items.separate([app.tabs.idOf(second)]);
+      return { grown, dropped, moved: clash() };
+    });
+    assert.deepEqual(r, { grown: false, dropped: false, moved: false });
   });
 
   it("restores layout and groups after a restart", { timeout: 180000 }, async () => {

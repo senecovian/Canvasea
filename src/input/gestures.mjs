@@ -80,9 +80,12 @@ export function createGestures(app) {
           if (rejoin) {
             regroup(ids.filter(id => model.cards.has(id)));
           }
-          items.save(ids);
-          done();
-          app.render();
+          app.glide(() => {
+            items.separate(ids);
+            items.save(ids);
+            done();
+            app.render();
+          });
         },
         click,
       };
@@ -104,9 +107,12 @@ export function createGestures(app) {
           app.layout();
         },
         end() {
-          items.save([id]);
-          done();
-          app.layout();
+          app.glide(() => {
+            const pushed = model.cards.has(id) ? items.separate([...model.cards.keys()].filter(other => other !== id)) : [];
+            items.save([id, ...pushed]);
+            done();
+            app.layout();
+          });
         },
       };
     },

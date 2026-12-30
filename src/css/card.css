@@ -154,6 +154,15 @@
   }
 }
 
+.cv-head.cv-covered,
+.cv-label.cv-covered {
+  visibility: hidden;
+}
+
+#tabbrowser-tabbox.cv-settling :is(.cv-frame, .cv-head, .cv-shield, .cv-size, .cv-label, .browserSidebarContainer) {
+  transition: translate 220ms var(--cv-ease), transform 220ms var(--cv-ease);
+}
+
 .cv-busy.cv-head .cv-icon {
   animation: cv-pulse 0.9s ease-in-out infinite alternate;
 }
@@ -189,5 +198,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-head * {
     animation: none !important;
+  }
+
+  #tabbrowser-tabbox.cv-settling * {
+    transition: none !important;
   }
 }

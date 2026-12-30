@@ -103,6 +103,30 @@
   }
 }
 
+.cv-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cv-dim);
+  font-weight: 400;
+
+  input {
+    width: 72px;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--cv-line);
+    color: var(--cv-text);
+    font: inherit;
+    user-select: text;
+
+    &:focus-visible {
+      outline: 2px solid var(--cv-accent);
+    }
+  }
+}
+
 .cv-swatches {
   background: none;
 

@@ -1,6 +1,6 @@
 import { toWorld } from "../core/geometry.mjs";
-import { freeSlot, groupRect } from "../core/layout.mjs";
-import { liveSet, pageZoom, project } from "../core/view.mjs";
+import { freeSlot, groupRect, settle } from "../core/layout.mjs";
+import { covered, headBox, liveSet, pageZoom, project } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
@@ -21,6 +21,7 @@ export function createRender(app) {
       Object.assign(rect, app.spawnAt);
     }
     app.spawnAt = null;
+    Object.assign(rect, settle(rect, [...model.cards.values()]));
     rect.fit ??= !stored;
     rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     app.ghosts.drop(rect.uid);
@@ -48,6 +49,7 @@ export function createRender(app) {
     const cam = model.camera;
     app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
     const boxes = new Map();
+    const pages = [...app.cards.keys()].map(id => model.cards.get(id)).filter(Boolean).map(card => ({ ...project(cam, card), z: card.z }));
     for (const [id, view] of app.cards) {
       const card = model.cards.get(id);
       const tab = tabs.get(id);
@@ -57,6 +59,7 @@ export function createRender(app) {
       const box = project(cam, card);
       boxes.set(card.uid, box);
       view.setBox(box, card.z);
+      view.setCovered(covered(headBox(box), card.z, pages), covered(box, card.z, pages));
       const zoom = pageZoom(card.zoom, app.rest);
       const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
       view.setZoom(shown || zoom);
@@ -80,7 +83,7 @@ export function createRender(app) {
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
     stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, { ...toWorld(cam, 0, 0), w: w / cam.k, h: h / cam.k });
-    stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), app.browsing ? [] : linked.map(c => (faded(c) ? null : c.via)), linked.filter(faded).length);
+    stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), app.browsing ? [] : linked.map(c => (faded(c) ? null : c.via)), linked.filter(faded).length, pages);
   };
 
   app.render = () => {

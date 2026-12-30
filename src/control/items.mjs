@@ -1,5 +1,5 @@
 import { contains } from "../core/geometry.mjs";
-import { follow, groupRect, refit } from "../core/layout.mjs";
+import { follow, groupRect, refit, settle } from "../core/layout.mjs";
 import { moveStroke, strokeRect } from "../core/strokes.mjs";
 
 const copy = ({ x, y, w, h }) => ({ x, y, w, h });
@@ -47,6 +47,18 @@ export function createItems(app) {
       app.save(ids.filter(id => model.cards.has(id)));
       notes.touch();
     },
+    separate(ids) {
+      return ids.filter(id => {
+        const card = model.cards.get(id);
+        if (!card) {
+          return false;
+        }
+        const spot = settle(card, [...model.cards.values()].filter(other => other !== card));
+        const moved = spot.x !== card.x || spot.y !== card.y;
+        Object.assign(card, spot);
+        return moved;
+      });
+    },
     arrange(positions) {
       const before = new Map([...model.cards].map(([id, card]) => [id, copy(card)]));
       for (const { id, x, y } of positions) {
@@ -80,6 +92,7 @@ export function createItems(app) {
       if (!refit([...model.cards.values()], size)) {
         return false;
       }
+      items.separate([...model.cards.keys()]);
       items.trail(before, true);
       app.save([...model.cards.keys()]);
       app.history.clear();

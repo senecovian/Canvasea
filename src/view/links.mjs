@@ -1,3 +1,4 @@
+import { contains } from "../core/geometry.mjs";
 import { linkMid, linkPath } from "../core/view.mjs";
 import { h, setText } from "./dom.mjs";
 
@@ -33,16 +34,16 @@ export function createLinks(doc) {
   return {
     el,
     tags,
-    draw(pairs, names = [], gapped = 0) {
+    draw(pairs, names = [], gapped = 0, pages = []) {
       match(paths, pairs.length, () => make("path", { class: "cv-link", "marker-end": "url(#cv-arrow)" }));
       match(tags, pairs.length, () => h(doc, "div", { class: "cv-tag", hidden: "" }));
       pairs.forEach(([from, to], i) => {
         paths.children[i].setAttribute("d", linkPath(from, to));
         paths.children[i].classList.toggle("cv-gapped", i >= pairs.length - gapped);
         const tag = tags.children[i];
-        tag.hidden = !names[i];
-        if (names[i]) {
-          const { x, y, gap } = linkMid(from, to);
+        const { x, y, gap } = linkMid(from, to);
+        tag.hidden = !names[i] || pages.some(p => contains(p, x, y));
+        if (!tag.hidden) {
           setText(tag, names[i]);
           tag.style.translate = gap === Infinity ? `calc(${x}px - 50%) calc(${y}px - 50%)` : `calc(${x}px - 50%) calc(${y - TAG.lift}px - 100%)`;
           tag.style.maxWidth = `${Math.min(TAG.max, Math.max(TAG.min, gap + TAG.spill))}px`;

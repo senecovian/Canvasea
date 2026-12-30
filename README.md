@@ -108,8 +108,9 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which, and zoomed out they show the link you clicked.
-- **Say why.** Press `W` or **+ Why** above a page to note why it is there.
-- **Closed by mistake?** A dashed outline stays behind for a few seconds with a **Restore** button, then goes poof. Change or turn it off in Settings.
+- **Note on a page.** Press `W` or **Note…** above a page to write why it is there.
+- **Closed by mistake?** A dashed outline stays behind for 5 seconds with a **Restore** button, then goes poof. Change or turn it off in Settings.
+- **No pile-ups.** Drop or grow a page onto another and they slide apart.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
 - **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
 - **Find.** One box searches open pages, notes, groups and commands.
@@ -155,7 +156,7 @@ These work anywhere, even while you use a page:
 | `Ctrl+Shift+Space` | see everything, and back |
 | `Ctrl+Shift+L` | find |
 | `Ctrl+Shift+T` | reopen the last closed tab |
-| `W` | say why a page is here |
+| `W` | add a note to a page |
 
 These work after you click empty canvas:
 
@@ -200,7 +201,7 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | Snap to line up | **On**, Off |
 | Map when zoomed out | **On**, Off |
 | Link arrows | **On**, Off |
-| Restore after closing | Off, **8 s**, 20 s |
+| Restore after closing | any number of seconds (**5**), 0 = off |
 | Live pages | 4, **10**, 20 |
 | Undo message (after closing or deleting) | On, **Off** |
 | Auto update | **On**, Off |

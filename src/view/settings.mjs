@@ -16,7 +16,10 @@ export function createSettingsPanel(doc) {
     }
     return button;
   };
-  const row = ({ key, label, options, swatch }) =>
+  const field = ({ key, label, count: { max, unit } }) =>
+    h(doc, "div", { class: "cv-row" }, h(doc, "span", {}, label), h(doc, "label", { class: "cv-count" }, h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label }), unit));
+  const row = setting => (setting.count ? field(setting) : choices(setting));
+  const choices = ({ key, label, options, swatch }) =>
     h(
       doc,
       "div",
@@ -32,6 +35,11 @@ export function createSettingsPanel(doc) {
   return {
     el,
     update(settings) {
+      for (const input of el.querySelectorAll("[data-num]")) {
+        if (input !== doc.activeElement) {
+          input.value = settings[input.dataset.num];
+        }
+      }
       for (const button of el.querySelectorAll("[data-set]")) {
         button.setAttribute("aria-pressed", String(button.dataset.value === JSON.stringify(settings[button.dataset.set])));
       }

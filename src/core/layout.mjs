@@ -14,6 +14,29 @@ export function groupRect(rects) {
   };
 }
 
+export const ROOM = { x: 80, y: 160 };
+
+export function settle(rect, others) {
+  const hits = (x, y) => others.some(o => x < o.x + o.w + ROOM.x && o.x < x + rect.w + ROOM.x && y < o.y + o.h + ROOM.y && o.y < y + rect.h + ROOM.y);
+  if (!hits(rect.x, rect.y)) {
+    return { x: rect.x, y: rect.y };
+  }
+  const xs = others.flatMap(o => [o.x - ROOM.x - rect.w, o.x + o.w + ROOM.x]).concat(rect.x);
+  const ys = others.flatMap(o => [o.y - ROOM.y - rect.h, o.y + o.h + ROOM.y]).concat(rect.y);
+  let best = null;
+  let reach = Infinity;
+  for (const x of xs) {
+    for (const y of ys) {
+      const d = Math.hypot(x - rect.x, y - rect.y);
+      if (d < reach && !hits(x, y)) {
+        best = { x, y };
+        reach = d;
+      }
+    }
+  }
+  return best;
+}
+
 export function freeSlot(rects, origin, size = CARD) {
   const stepX = size.w + GAP;
   const stepY = size.h + GAP;
