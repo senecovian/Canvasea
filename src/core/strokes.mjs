@@ -1,4 +1,4 @@
-import { bounds, contains } from "./geometry.mjs";
+import { bounds, contains, intersects } from "./geometry.mjs";
 
 const SHAPES = new Set(["line", "arrow", "rect", "ellipse"]);
 const boxes = new WeakMap();
@@ -90,6 +90,27 @@ export function touches(stroke, x, y, slack) {
   const reach = slack + (stroke.tool === "marker" ? stroke.size * 2 : stroke.size / 2);
   const line = outline(stroke);
   return line.length === 1 ? Math.hypot(x - line[0][0], y - line[0][1]) <= reach : line.slice(1).some((p, i) => toSegment(x, y, line[i], p) <= reach);
+}
+
+function cuts({ x, y, w, h }, [x1, y1], [x2, y2]) {
+  let from = 0;
+  let to = 1;
+  for (const [step, room] of [[x1 - x2, x1 - x], [x2 - x1, x + w - x1], [y1 - y2, y1 - y], [y2 - y1, y + h - y1]]) {
+    if (!step && room < 0) {
+      return false;
+    }
+    if (step < 0) {
+      from = Math.max(from, room / step);
+    } else if (step > 0) {
+      to = Math.min(to, room / step);
+    }
+  }
+  return from <= to;
+}
+
+export function crosses(stroke, rect) {
+  const line = outline(stroke);
+  return intersects(inkBox(stroke), rect) && (line.length === 1 ? contains(rect, ...line[0]) : line.slice(1).some((p, i) => cuts(rect, line[i], p)));
 }
 
 export const strokesBox = strokes => bounds(strokes.map(strokeRect));

@@ -397,7 +397,7 @@ describe("canvasfox on official Firefox", () => {
       out.noZoom = seen();
       out.more = await menu();
       await set("toolbarHidden", "");
-      out.all = seen().endsWith("settings") && hud.button("more").hidden;
+      out.all = seen().endsWith("closeAll,help,settings,more") && !hud.button("more").hidden;
       await set("toolbarLabels", "icons");
       out.icons = named();
       await set("toolbarLabels", "all");
@@ -417,15 +417,65 @@ describe("canvasfox on official Firefox", () => {
       return out;
     });
     assert.deepEqual(r, {
-      first: "newTab,newNote,draw,zoomOut,actual,zoomIn,overview,find,tidy,settings,more",
+      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more",
       names: "New,Note,Draw,85%",
-      menu: ["Close all", "Keyboard shortcuts", "Customize toolbar"],
+      menu: ["Close all", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
       noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more",
-      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Close all", "Keyboard shortcuts", "Customize toolbar"],
+      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Close all", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
       all: true,
       icons: "85%",
       tall: 48,
       tight: [[true, true], [true, false]],
+    });
+  });
+
+  it("clears notes and drawings in view or everywhere, and undoes it", async () => {
+    const r = await browser.run(async () => {
+      app.commands.clearNotes(false);
+      app.camera.set({ x: 0, y: 0, k: 1 });
+      const draw = points => {
+        app.ink.begin("sheet", ...points[0], 0.5);
+        points.slice(1).forEach(p => app.ink.extend(...p, 0.5));
+        app.ink.end();
+      };
+      app.paint.act("tool", "pen");
+      const near = app.notes.create({ point: { x: 300, y: 200 }, text: "near" });
+      const far = app.notes.create({ point: { x: 9000, y: 200 }, text: "far" });
+      app.notes.activate(null);
+      draw([[100, 400], [200, 420]]);
+      draw([[9000, 400], [9100, 420]]);
+      draw([[-300, 200], [-300, 9000], [200, 9000]]);
+      app.camera.set({ x: 0, y: 0, k: 1 });
+      app.render();
+      const pages = gBrowser.tabs.length;
+      const state = () => [app.notes.all().map(n => n.text).sort().join(), app.notes.strokes().length];
+      const counts = [app.commands.clearable(true).length, app.commands.clearable(false).length];
+      const item = app.menu.itemsFor(app.stage.under, { x: 5, y: 5 }).find(i => i?.[0] === "Clear notes and drawings");
+      const labels = item[1].map(i => i[0]);
+      const before = state();
+      item[1][0][1]();
+      const seen = state();
+      app.commands.undo();
+      const undone = state();
+      item[1][1][1]();
+      const every = state();
+      app.commands.undo();
+      const again = state();
+      app.commands.clearNotes(false);
+      const off = app.menu.itemsFor(app.stage.under, { x: 5, y: 5 }).find(i => i?.[0] === "Clear notes and drawings")[2];
+      return { counts, labels, before, seen, undone, every, again, off, pages: gBrowser.tabs.length === pages, ids: near !== far };
+    });
+    assert.deepEqual(r, {
+      counts: [2, 5],
+      labels: ["Only in view (2)", "Everywhere (5)"],
+      before: ["far,near", 3],
+      seen: ["far", 2],
+      undone: ["far,near", 3],
+      every: ["", 0],
+      again: ["far,near", 3],
+      off: true,
+      pages: true,
+      ids: true,
     });
   });
 

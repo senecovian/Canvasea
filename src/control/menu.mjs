@@ -55,6 +55,11 @@ export function createMenu(app) {
     ];
   };
 
+  const clearing = () => {
+    const [seen, every] = [true, false].map(inView => commands.clearable(inView).length);
+    return ["Clear notes and drawings", [[`Only in view (${seen})`, () => commands.clearNotes(true), !seen], [`Everywhere (${every})`, () => commands.clearNotes(false)]], !every];
+  };
+
   const canvas = point => [
     ["New tab here", () => commands.newTab(point)],
     ["New note here", () => commands.newNote(point)],
@@ -67,6 +72,7 @@ export function createMenu(app) {
     ["Select everything", () => commands.selectAll()],
     ["Tidy", () => commands.tidy()],
     ["See everything", () => commands.overview()],
+    clearing(),
     null,
     ["Copy as Markdown", () => commands.copyMarkdown()],
     ["Find", () => commands.find()],
@@ -98,7 +104,7 @@ export function createMenu(app) {
   return {
     pages: () => drop("pageList", pageList()),
     more: () =>
-      drop("more", [...hiddenButtons(app.settings.toolbarHidden).map(button), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]]),
+      drop("more", [...hiddenButtons(app.settings.toolbarHidden).map(button), clearing(), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]]),
     itemsFor(target, point) {
       const id = app.pick(target, point);
       if (id !== null) {

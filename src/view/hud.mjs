@@ -43,7 +43,7 @@ export function createHud(doc) {
   };
 
   const apply = () =>
-    hide({ ...Object.fromEntries(BUTTONS.filter(b => !b.fixed).map(b => [b.id, off.has(b.id) || (b.unit === "pages" && !many)])), more: !off.size });
+    hide(Object.fromEntries(BUTTONS.filter(b => !b.fixed).map(b => [b.id, off.has(b.id) || (b.unit === "pages" && !many)])));
 
   hide({ group: true, ungroup: true, deleteSelected: true });
 

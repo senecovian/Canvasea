@@ -1,11 +1,12 @@
 import { copyText, readClipboard } from "../bridge/clipboard.mjs";
 import { storeImage } from "../bridge/boards.mjs";
-import { bounds, toWorld } from "../core/geometry.mjs";
+import { bounds, intersects, toWorld } from "../core/geometry.mjs";
 import { toMarkdown } from "../core/export.mjs";
 import { isBlankPage } from "../core/ghost.mjs";
 import { NOTE } from "../core/notes.mjs";
-import { newId } from "../core/strokes.mjs";
+import { crosses, newId } from "../core/strokes.mjs";
 import { select } from "../core/model.mjs";
+import { viewport } from "../core/view.mjs";
 
 const PICTURE_MAX = 640;
 const REOPEN_TRIES = 20;
@@ -61,6 +62,16 @@ export function createEdit(app) {
           reopen?.();
         });
       }
+    },
+    clearable(inView) {
+      const { w, h } = stage.size();
+      const view = viewport(model.camera, w, h);
+      const inks = notes.strokes().filter(s => s.tool !== "eraser");
+      return [...notes.all().filter(n => !inView || intersects(view, n)), ...inks.filter(s => !inView || crosses(s, view))].map(i => i.id);
+    },
+    clearNotes(inView) {
+      edit.deleteItems(edit.clearable(inView));
+      stage.under.focus();
     },
     duplicate() {
       const ids = chosen();

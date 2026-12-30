@@ -98,7 +98,8 @@ export function createNotes(app, first) {
       active = gone.has(active) ? null : active;
       ids.forEach(id => board.notes.delete(id));
       if (board.sheet.strokes.some(s => gone.has(s.id))) {
-        board.sheet.strokes = board.sheet.strokes.filter(s => !gone.has(s.id));
+        const left = board.sheet.strokes.filter(s => !gone.has(s.id));
+        board.sheet.strokes = left.some(s => s.tool !== "eraser") ? left : [];
       }
       saveBoards();
       layout();
