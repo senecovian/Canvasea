@@ -130,7 +130,7 @@ export function attachPointer(app) {
 
   host.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (button > 1 || !ours(target) || target.closest(".cv-hud, .cv-panel, button, [contenteditable=plaintext-only]")) {
+    if (button > 1 || !ours(target) || target.closest(".cv-hud, .cv-panel, .cv-hint, button, [contenteditable=plaintext-only]")) {
       return;
     }
     event.preventDefault();

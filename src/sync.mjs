@@ -19,8 +19,9 @@ export function attachSync(app) {
       const fresh = !app.cards.has(tabs.selectedId());
       app.render();
       const id = tabs.selectedId();
-      if (!app.quiet && !event.detail?.previousTab?.closing && (fresh || !camera.comfortable(id))) {
-        camera.focus(id);
+      const closing = event.detail?.previousTab?.closing;
+      if (!app.quiet && (!closing || app.browsing) && (closing || fresh || !camera.comfortable(id))) {
+        camera.focus(id, atRest(model.camera.k, app.settings.zoom / 100) ?? undefined);
       }
     },
     restoring(id) {

@@ -1,3 +1,4 @@
+import { LABEL_PX } from "../core/view.mjs";
 import { h, place, setText } from "./dom.mjs";
 
 const FALLBACK_ICON = "chrome://global/skin/icons/defaultFavicon.svg";
@@ -22,7 +23,10 @@ export function createCard(doc, id) {
   const head = part("cv-head", icon, title, site, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
-  const all = [frame, head, shield, size];
+  const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
+  const labelTitle = h(doc, "span", { class: "cv-label-title" });
+  const label = part("cv-label", labelIcon, labelTitle);
+  const all = [frame, label, head, shield, size];
 
   return {
     frame,
@@ -34,6 +38,11 @@ export function createCard(doc, id) {
     setBox(box, z) {
       place(frame, box);
       place(shield, box);
+      place(label, box);
+      const small = box.w < LABEL_PX;
+      label.hidden = !small;
+      label.classList.toggle("cv-tiny", box.w < 90);
+      head.classList.toggle("cv-small", small);
       place(head, { x: box.x, y: box.y - 30, w: box.w, h: 26 });
       place(size, { x: box.x + box.w - 12, y: box.y + box.h - 12, w: 24, h: 24 });
       for (const el of all) {
@@ -46,8 +55,10 @@ export function createCard(doc, id) {
       if (icon.getAttribute("src") !== image) {
         icon.setAttribute("src", image);
         bigIcon.setAttribute("src", image);
+        labelIcon.setAttribute("src", image);
       }
       setText(title, text);
+      setText(labelTitle, text);
       setText(site, host(url));
       for (const el of all) {
         el.classList.toggle("cv-busy", busy);
@@ -57,7 +68,7 @@ export function createCard(doc, id) {
     },
     mount(under, over) {
       under.append(frame);
-      over.append(shield, head, size);
+      over.append(label, shield, head, size);
     },
     remove() {
       all.forEach(el => el.remove());

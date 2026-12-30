@@ -1,6 +1,6 @@
 import { createModel, raise } from "./core/model.mjs";
 import { CARD, freeSlot, groupRect } from "./core/layout.mjs";
-import { liveSet, project } from "./core/view.mjs";
+import { browsing, liveSet, project } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { loadRect, saveRect } from "./bridge/persist.mjs";
@@ -11,6 +11,7 @@ import { createCard } from "./view/card.mjs";
 import { createGroup } from "./view/group.mjs";
 import { createCamera } from "./camera.mjs";
 import { createCommands } from "./commands.mjs";
+import { createHints } from "./hints.mjs";
 import { attachPointer } from "./input/pointer.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
@@ -31,6 +32,7 @@ export function createApp(win) {
     live: new Set(),
     list: [],
     quiet: false,
+    browsing: true,
     anchor: null,
   };
   const { model, tabs, panels, stage } = app;
@@ -156,6 +158,7 @@ export function createApp(win) {
     }
     stage.hud.setSelection(model.selection.size, app.list.some(i => i.group && model.selection.has(i.id)));
     app.layout();
+    app.hint?.();
   };
 
   app.schedule = () => {
@@ -173,8 +176,11 @@ export function createApp(win) {
 
   app.setCamera = camera => {
     model.camera = camera;
-    stage.setCamera(camera, app.settings.toolbar);
+    const id = tabs.selectedId();
+    app.browsing = browsing(camera.k, model.cards.has(id) ? app.camera.at(id).k : app.settings.zoom / 100);
+    stage.setCamera(camera, app.settings.toolbar, app.browsing);
     app.layout();
+    app.hint?.();
   };
 
   app.select = id => {
@@ -195,6 +201,7 @@ export function createApp(win) {
   stage.panel.update(app.settings);
 
   app.render();
+  app.hint = createHints(app);
   app.setCamera(app.camera.at(tabs.selectedId()));
   return app;
 }

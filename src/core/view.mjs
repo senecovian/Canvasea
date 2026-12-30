@@ -5,6 +5,9 @@ export const LIVE_LIMIT = 10;
 export const LIVE_MIN_PX = 150;
 export const INTERACT_K = 0.45;
 export const SNAP_K = 0.55;
+export const LABEL_PX = 420;
+
+export const browsing = (k, rest) => k >= rest - 0.001;
 
 export const project = (cam, r) => ({ x: r.x * cam.k + cam.x, y: r.y * cam.k + cam.y, w: r.w * cam.k, h: r.h * cam.k });
 

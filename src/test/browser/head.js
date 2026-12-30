@@ -3,7 +3,7 @@
 const { Canvasea } = ChromeUtils.importESModule("chrome://canvasea/content/Canvasea.sys.mjs");
 
 async function setup() {
-  await SpecialPowers.pushPrefEnv({ set: [["ui.prefersReducedMotion", 1]] });
+  await SpecialPowers.pushPrefEnv({ set: [["ui.prefersReducedMotion", 1], ["canvasea_hint", 3]] });
   const app = await TestUtils.waitForCondition(() => Canvasea.get(window), "app ready");
   registerCurrentTaskCleanup(app);
   app.render();

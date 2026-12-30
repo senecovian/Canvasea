@@ -1,6 +1,7 @@
-pref("sidebar.revamp", true);
-pref("sidebar.verticalTabs", true);
-pref("sidebar.visibility", "hide-sidebar");
 pref("browser.tabs.groups.enabled", true);
 pref("browser.startup.page", 3);
 pref("browser.shell.checkDefaultBrowser", false);
+pref("browser.aboutwelcome.enabled", false);
+pref("trailhead.firstrun.didSeeAboutWelcome", true);
+pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url.additional", "");

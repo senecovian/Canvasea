@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, LIVE_LIMIT } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
@@ -41,4 +41,10 @@ test("zooming in snaps to the nearest page once past the threshold", () => {
   assert.equal(snapTarget(cam, cards, { x: 100, y: 100 }, 0.8), null);
   assert.equal(snapTarget({ ...cam, k: 0.2 }, cards, { x: 100, y: 100 }, 1.25), null);
   assert.equal(snapTarget({ ...cam, k: 1 }, cards, { x: 100, y: 100 }, 1.25), null);
+});
+
+test("tab strip shows at the resting zoom and above", () => {
+  assert.ok(browsing(0.8, 0.8));
+  assert.ok(browsing(1, 0.8));
+  assert.ok(!browsing(0.79, 0.8));
 });

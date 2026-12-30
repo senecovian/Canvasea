@@ -1,4 +1,5 @@
 .cv-frame,
+.cv-label,
 .cv-head,
 .cv-shield,
 .cv-size {
@@ -111,6 +112,64 @@
 
 .cv-busy.cv-head .cv-icon {
   animation: cv-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.cv-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: clip;
+  border-radius: 10px;
+  background: linear-gradient(transparent 30%, color-mix(in srgb, var(--cv-surface) 94%, transparent) 72%);
+  text-align: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.cv-tiny {
+    justify-content: center;
+    background: none;
+  }
+}
+
+#tabbrowser-tabbox:not(.cv-far) .cv-label {
+  display: none;
+}
+
+.cv-label-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  -moz-context-properties: fill;
+  fill: var(--cv-dim);
+
+  .cv-tiny & {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.cv-label-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+
+  .cv-tiny & {
+    display: none;
+  }
+}
+
+.cv-far .cv-head.cv-small :is(.cv-icon, .cv-title, .cv-site) {
+  visibility: hidden;
 }
 
 .cv-shield {

@@ -20,6 +20,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 | `bridge/settings.mjs` | `canvasea.*` prefs: load, save, watch |
 | `view/settings.mjs` `input/settings.mjs` `css/settings.css` | settings panel |
 | `bridge/hook.mjs` | `gBrowser.canvasBrowsers`: keeps canvas pages rendering |
+| `hints.mjs` `core/hints.mjs` `view/hints.mjs` `css/hints.css` | three first-run hints, progress in pref `canvasea_hint` |
+| `bridge/import.mjs` | Firefox's import wizard |
 | `commands.mjs` | every user command (HUD `data-cmd` and key maps name these) |
 | `core/geometry.mjs` | camera math, rects |
 | `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
@@ -41,7 +43,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasea` (z0: grid, 
 | `input/keys.mjs` | shortcuts |
 | `css/index.css` | imports the rest |
 | `css/tokens.css` | colors, shadows, font, light/dark |
-| `css/chrome.css` | hide tab/sidebar chrome, overlay, marquee |
+| `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/card.css` `css/group.css` `css/hud.css` | components |
 | `icon.svg` | toolbar button |
 | `canvasea.js` | default prefs (override firefox.js) |
@@ -65,6 +67,9 @@ Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` s
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
+- Tab strip is Firefox's own. `browsing` = k >= resting zoom of the selected card; else root `cv-away` hides it (toolbar row and window buttons stay). While browsing, closing the current tab flies to the next.
+- Zoomed out (`.cv-far`), a card under `LABEL_PX` (420) wide shows `.cv-label`: large icon + title over its lower half; centred icon only under 90.
+- Welcome pages are off via prefs; Mozilla's privacy notice and terms are left alone.
 - Camera is not persisted: windows open on the selected tab at 0.8.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
@@ -91,5 +96,5 @@ Window/taskbar icon: `main-window.ico` is used only because `Canvasea.sys.mjs` s
 
 ## Decisions
 - The canvas is the browser: real pages as cards, no open/close mode, no thumbnails for near pages. Snapshot-card design rejected by director.
-- Tab strip removed via `sidebar.verticalTabs` + hidden sidebar (keeps window controls in nav bar).
+- Familiar first (UX research): normal Firefox tab strip while browsing, canvas on zoom out.
 - Artifact build: JS/CSS only.

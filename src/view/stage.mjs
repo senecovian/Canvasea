@@ -39,7 +39,8 @@ export function createStage(doc, host) {
       const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
-    setCamera({ x, y, k }, toolbar) {
+    setCamera({ x, y, k }, toolbar, browsing) {
+      doc.documentElement.toggleAttribute("cv-away", !browsing);
       let step = 32 * k;
       while (step < 18) {
         step *= 2;

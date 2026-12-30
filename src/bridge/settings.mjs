@@ -1,6 +1,7 @@
 import { SETTINGS, valid } from "../core/settings.mjs";
 
 const PREFIX = "canvasea.";
+const HINT = "canvasea_hint";
 const KIND = { number: "Int", boolean: "Bool", string: "String" };
 
 export const loadSettings = () =>
@@ -18,3 +19,7 @@ export function watchSettings(win, changed) {
   Services.prefs.addObserver(PREFIX, observer);
   win.addEventListener("unload", () => Services.prefs.removeObserver(PREFIX, observer), { once: true });
 }
+
+export const loadHint = () => Services.prefs.getIntPref(HINT, 0);
+
+export const saveHint = step => Services.prefs.setIntPref(HINT, step);

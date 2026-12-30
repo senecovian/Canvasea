@@ -1,0 +1,40 @@
+.cv-hint {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: var(--cv-glass);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  pointer-events: auto;
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    appearance: none;
+    flex: none;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--cv-line);
+    color: inherit;
+    font: inherit;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .cv-hint-ok {
+    background: var(--cv-accent);
+    color: #fff;
+  }
+}

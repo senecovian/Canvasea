@@ -6,7 +6,7 @@
 
 <img width="1282" height="929" alt="Canvasea" src="https://github.com/user-attachments/assets/eaf1dba8-e84e-4ce1-8a71-e77b072cff82" />
 
-Canvasea replaces Firefox's tab bar with an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
+Canvasea puts your Firefox tabs on an infinite canvas. Each tab is a live page, sitting where you put it. Zoom in and you are browsing. Zoom out and you see your whole train of thought.
 
 It is not a new browser engine or a fork you have to wait on: Canvasea is a layer on top of an official, unmodified Firefox.
 
@@ -31,6 +31,7 @@ https://github.com/user-attachments/assets/8ec687c2-db24-4c9a-a880-6cdb4cc79767
 
 ## Features
 
+- **Looks like Firefox until you zoom out.** Your tab strip stays while you browse and steps aside on the canvas. Three short hints show you around the first time.
 - **Real pages, not thumbnails.** Use a page right where it sits. A new tab takes the next free spot.
 - **Room to see around you.** The current page opens at 80%. The `%` button jumps to full size and back.
 - **Links leave a trail.** Open a link in a new tab and it lands beside its parent, joined by an arrow.

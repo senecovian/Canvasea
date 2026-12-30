@@ -1,7 +1,11 @@
-#sidebar-container,
-#sidebar-launcher-splitter,
-#sidebar-button {
-  display: none !important;
+#TabsToolbar-customization-target,
+#vertical-tabs {
+  transition: opacity 150ms ease, visibility 150ms;
+}
+
+:root[canvasea][cv-away]:not([inDOMFullscreen]) :is(#TabsToolbar-customization-target, #vertical-tabs) {
+  visibility: hidden;
+  opacity: 0;
 }
 
 :root[canvasea]:not([inDOMFullscreen]) {
