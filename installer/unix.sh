@@ -363,8 +363,8 @@ case $mode in
   *) fail 'Usage: [new [latest|esr] | existing [firefox-folder] | remove [firefox-folder] | update | check]' ;;
 esac
 if [ "$mode" = new ] && [ -z "$channel" ]; then
-  choose 'Which Firefox?' 'Latest (recommended)' 'ESR (changes less often)'
-  if [ "$reply" = 2 ]; then channel=esr; else channel=latest; fi
+  choose 'Which Firefox?' 'ESR (recommended, changes less often)' 'Latest (newest features)'
+  if [ "$reply" = 2 ]; then channel=latest; else channel=esr; fi
 fi
 case $mode in
   new)

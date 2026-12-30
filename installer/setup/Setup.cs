@@ -204,7 +204,7 @@ class Setup
         if (versions.Count == 0)
         {
             Show("Install Canvasfox", "Your tabs on an infinite canvas.\nIt comes with its own copy of Firefox, so the Firefox you use now stays as it is.");
-            Add("Install", () => Do("Installing Canvasfox", "-Mode new -Channel latest"), true);
+            Add("Install", () => Do("Installing Canvasfox", "-Mode new -Channel esr"), true);
         }
         else if (versions.All(v => v == newest))
         {
@@ -224,8 +224,8 @@ class Setup
     {
         Show("More options", "Pick one, or go back.");
         if (copy != null || added.Count > 0) Add("Reinstall Canvasfox", () => Do("Reinstalling Canvasfox", "-Mode update"));
-        if (copy == null && added.Count > 0) Add("Install a separate copy", () => Do("Installing Canvasfox", "-Mode new -Channel latest"));
-        if (copy == null) Add("Install with Firefox ESR (changes less often)", () => Do("Installing Canvasfox", "-Mode new -Channel esr"));
+        if (copy == null && added.Count > 0) Add("Install a separate copy", () => Do("Installing Canvasfox", "-Mode new -Channel esr"));
+        if (copy == null) Add("Install with the latest Firefox (newest features)", () => Do("Installing Canvasfox", "-Mode new -Channel latest"));
         else
         {
             var other = channel == "esr" ? "latest" : "esr";

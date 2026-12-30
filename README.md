@@ -20,7 +20,16 @@
 
 > [!CAUTION]
 > ### This is a vibecoded experiment
-> Canvasfox's code was written by AI agents and has not had an independent security audit. Expect bugs and breakage, and use it at your own risk. Moreover this isn't its own browser. Web pages are handled by official Firefox, with its normal sandbox and password storage, and Firefox security updates come from Mozilla.
+
+> [!NOTE]
+> ### Why this is secure
+> - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
+> - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
+> - **Checked download.** Setup checks Firefox against Mozilla's checksum, and on Windows also its signature.
+> - **Kept apart.** By default it gets its own copy and profile, so the Firefox you use now is not touched.
+> - **Open source.** You can read every line.
+>
+> The limit: Canvasfox's own code runs with full browser access, has had no independent audit, and its updates are not signed. You can turn auto-update off in Settings.
 
 https://github.com/user-attachments/assets/eb84af39-79bb-4e9a-940e-7a329fc68726
 
@@ -74,8 +83,8 @@ On macOS, run `sh installer/macos.command` instead of the last line.
 
 | choice | what it does |
 |---|---|
-| **Separate copy** (default) | Gives Canvasfox its own Firefox, downloaded from Mozilla, and its own profile. The Firefox you use now is not touched. |
-| **Firefox ESR** | The same, on Mozilla's slower-moving version. It has its own profile, so bookmarks and tabs do not carry over when you switch. |
+| **Separate copy** (default) | Gives Canvasfox its own Firefox ESR, Mozilla's slower-moving version, with its own profile. The Firefox you use now is not touched. |
+| **Latest Firefox** | The same, with the newest Firefox. It has its own profile, so bookmarks and tabs do not carry over when you switch. |
 | **Add to my own Firefox** | Puts Canvasfox into the Firefox you already have, in every profile. May ask for admin rights. |
 | **Remove** | Undoes any of these. It asks before deleting Canvasfox's bookmarks, history and passwords. |
 
@@ -98,6 +107,7 @@ To bring your bookmarks and passwords along, open **Settings** on the bottom too
 ### Browse
 
 - **Real pages, not thumbnails.** Click, type and scroll in a page right where it sits.
+- **Starts in the overview.** Everything you have open, sized to fill the window.
 - **Room around the page.** Pages open at 80%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which.
 - **Groups you can see.** Firefox's own tab groups become frames you can name, colour and drag.
@@ -214,7 +224,7 @@ Something else? [Open an issue](https://github.com/senecovian/Canvasfox/issues).
 
 ## Limitations
 
-- Tested on Windows with the latest Firefox. ESR, Linux and macOS are untested.
+- Tested on Windows with the latest Firefox. ESR (the default), Linux and macOS are untested.
 - It relies on Firefox internals, so a new Firefox version can break it until Canvasfox is updated.
 - Many live pages at once can stutter.
 - Firefox no longer remembers a zoom level per site. This also applies if you add Canvasfox to your own Firefox.

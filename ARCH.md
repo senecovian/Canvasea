@@ -14,7 +14,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `Canvasfox.sys.mjs` | entry |
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
-| `control/camera.mjs` | focus (80% / 100%), overview, toggle, zoom with snap |
+| `control/camera.mjs` | focus (80% / 100%), overview, home (startup overview, redone once session restore ends), toggle, zoom with snap |
 | `control/commands.mjs` `control/edit.mjs` | every user command (HUD `data-cmd`, `core/keys.mjs` ids and the menu name these); edit: delete, duplicate, paste, copy, page size |
 | `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
 | `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
@@ -86,6 +86,7 @@ Linux and macOS: never run.
 - `app = {win, model, tabs, panels, stage, camera, cards, groups, live, notes, ink, items, history, paint, find, menu, keymap, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`
 - `quiet=true` around our own tab select/close so camera does not move.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
+- A separate copy must add nothing that looks like Firefox: `canvasfox.js` presets the once-only prefs for the private browsing shortcut, per-user `Firefox.lnk` and launch on login. Firefox still writes `Firefox.lnk` while `private_browsing.exe` exists, so setup (and the test copy) delete it; `Remove-Strays` removes ones already made.
 - Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 80% -> 125%), so text reads at normal size. Head buttons set `card.zoom` (persisted); the % resets. PDF viewer left alone.
 - HUD "Close all" closes unpinned tabs on the second click within 4 s.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.

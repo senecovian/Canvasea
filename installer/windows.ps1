@@ -231,12 +231,28 @@ function Update-Installed($items) {
   }
 }
 
+function Remove-Strays {
+  if ($env:CANVASFOX_NO_SHORTCUTS) { return }
+  $shell = New-Object -ComObject WScript.Shell
+  $programs = [Environment]::GetFolderPath('Programs')
+  foreach ($path in 'Firefox.lnk', 'Firefox Private Browsing.lnk' | ForEach-Object { Join-Path $programs $_ }) {
+    $target = if (Test-Path $path) { $shell.CreateShortcut($path).TargetPath }
+    if ($target -like "$dest\*" -or $target -like "$old\*") { Remove-Item $path -Force }
+  }
+  $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+  (Get-ItemProperty $run -ErrorAction SilentlyContinue).PSObject.Properties |
+    Where-Object { $_.Name -like 'Mozilla-Firefox-*' -and ("$($_.Value)" -like "*$dest\*" -or "$($_.Value)" -like "*$old\*") } |
+    ForEach-Object { Remove-ItemProperty $run -Name $_.Name }
+}
+
 function Install-Copy {
   Assert-Closed
   Get-Source | Out-Null
   Move-OldInstall
   if (-not (Test-Firefox $app) -or -not (Test-Path $marker) -or (Get-Content $marker) -ne $Channel) { Get-Firefox }
   Add-Canvasfox $app
+  Remove-Item "$app\private_browsing.exe" -Force -ErrorAction SilentlyContinue
+  Remove-Strays
   $icons = "$app\browser\chrome\icons\default"
   New-Item -ItemType Directory -Force $icons | Out-Null
   $icon = "$(Get-Source)\installer\canvasfox.ico"
@@ -285,6 +301,7 @@ function Remove-All {
     }
   }
   Assert-Closed
+  Remove-Strays
   foreach ($path in @($app, $marker, $applied, "$dest\Canvasfox.ico", "$dest\Uninstall.exe", "$dest\CanvasfoxSetup.exe") + @($shortcuts | Where-Object { -not $env:CANVASFOX_NO_SHORTCUTS })) {
     if (Test-Path $path) { Remove-Item -Recurse -Force $path }
   }
@@ -338,8 +355,8 @@ if (-not $Mode) {
   if ($Mode -eq 'existing' -and (Read-Choice 'This changes every profile of that Firefox.' 'Continue', 'Cancel') -ne 1) { exit 0 }
 }
 if ($Mode -eq 'new' -and -not $Channel) {
-  $picked = Read-Choice 'Which Firefox?' 'Latest (recommended)', 'ESR (changes less often)'
-  $Channel = ('latest', 'esr')[$picked - 1]
+  $picked = Read-Choice 'Which Firefox?' 'ESR (recommended, changes less often)', 'Latest (newest features)'
+  $Channel = ('esr', 'latest')[$picked - 1]
 }
 switch ($Mode) {
   'new' { Install-Copy }

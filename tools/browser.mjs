@@ -35,6 +35,7 @@ export function prepare() {
     : ["sh", [join(root, "installer", "unix.sh"), "existing", copy]];
   execFileSync(command, args, { env: { ...process.env, CANVASFOX_SOURCE: root, LOCALAPPDATA: data, HOME: data, XDG_DATA_HOME: data }, stdio: "pipe" });
   rmSync(data, { recursive: true, force: true });
+  rmSync(join(resources(copy), "private_browsing.exe"), { force: true });
   mkdirSync(join(resources(copy), "distribution"), { recursive: true });
   writeFileSync(join(resources(copy), "distribution", "policies.json"), JSON.stringify({ policies: { DisableAppUpdate: true, DisableTelemetry: true } }));
   return windows ? join(copy, "firefox.exe") : mac ? join(copy, "Contents", "MacOS", "firefox") : join(copy, "firefox");
