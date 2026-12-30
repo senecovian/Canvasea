@@ -77,14 +77,14 @@
 }
 
 @media (width < 1250px) {
-  .cv-map {
-    bottom: 76px;
+  [cv-bar="bottom"] .cv-map {
+    bottom: calc(var(--cv-bar) + 36px);
   }
 }
 
 .cv-toast {
   position: absolute;
-  bottom: 76px;
+  bottom: calc(var(--cv-bar) + 36px);
   left: 0;
   right: 0;
   display: flex;

@@ -6,6 +6,7 @@ import { commit, FONTS, INKS, nextOf, PATTERNS, SHEET, step } from "../core/note
 import { intersects } from "../core/geometry.mjs";
 import { INTERACT_K, project } from "../core/view.mjs";
 import { exportCanvas } from "../view/paint.mjs";
+import { barEnd } from "../core/toolbar.mjs";
 import { createPaintbar } from "../view/paintbar.mjs";
 
 export function createPaint(app) {
@@ -54,7 +55,7 @@ export function createPaint(app) {
       redo: text || (beside ? past.future.length > 0 : history.canRedo),
       clear: notes.get(id).strokes.length > 0,
     });
-    bar.place(beside ? box : null, size);
+    bar.place(beside ? box : null, size, barEnd(app.settings));
   };
 
   const save = async note => {

@@ -56,6 +56,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
 | `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
+| `core/toolbar.mjs` | toolbar buttons, pieces, hidden list, bar height and the room it needs at the top |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (opened above its button by `stage.show`), hint box |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `bridge/styles.mjs` `view/look.mjs` | stylesheet loaded synchronously per window; theme, backdrop, grid and accent on `#tabbrowser-tabbox` |
@@ -66,7 +67,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/look.css` `css/popups.css` | backgrounds, grid, guides, map, toast; help and find |
-| `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/settings.css` `css/hints.css` | components |
+| `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/tuck.css` (grip and top position) `css/settings.css` `css/fields.css` `css/hints.css` | components |
 | `icon.svg` | the logo: source of the Windows icon, Linux launcher icon, README |
 | `canvasfox.js` | default prefs (override firefox.js) |
 
@@ -95,13 +96,14 @@ Linux and macOS: never run.
 - Camera: `screen = world * k + {x,y}`; k 0.1-1.5. Card rect `{x,y,w,h,z,uid,from,fit}` world px = page viewport. `fit` = follows window size until resized by hand.
 - A separate copy must add nothing that looks like Firefox: `canvasfox.js` presets the once-only prefs for the private browsing shortcut, per-user `Firefox.lnk` and launch on login. Firefox still writes `Firefox.lnk` while `private_browsing.exe` exists, so setup (and the test copy) delete it; `Remove-Strays` removes ones already made.
 - Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (last resting camera zoom: 85% -> 118%), so text reads at normal size. Head buttons, Firefox's zoom shortcuts and Ctrl+Shift+wheel (page under the pointer, else the current one) set `card.zoom` (persisted); the % and Ctrl+0 reset. PDF viewer left alone.
-- HUD "Close all" closes unpinned tabs on the second click within 4 s.
+- HUD "Close all" closes unpinned tabs on the second click within 4 s; in the ⋯ menu it asks through a submenu.
+- Toolbar: `BUTTONS` in `core/toolbar.mjs` is the only list (pieces create, view, more, selection). Setting `toolbarHidden` (comma list, zoom counts as one) moves buttons to the ⋯ menu (`menu.more`); Settings stays. `hud.fit` drops labels, then wraps, when the bar is wider than the canvas. At the top (`toolbarPlace`, host `cv-bar`), `camera.clear` shifts focus and overview down by `headroom` so page titles stay visible.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
-- Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
+- Default focus `FOCUS_K` 0.85 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip (`.cv-grip`) at k=1.
 - `tabs` setting: `hide` (default; vertical tabs + hidden sidebar, window buttons in nav bar), `auto` (strip while browsing, root `cv-away` hides it zoomed out), `show`. `browsing` = k >= resting zoom of the selected card. A tab opened because another closed is always focused.
 - Zoomed out (`.cv-far`), a card under `LABEL_PX` (420) wide shows `.cv-label`: large icon + title over its lower half; centred icon only under 90.
 - Welcome pages are off via prefs; Mozilla's privacy notice and terms are left alone.
-- Camera is not persisted: windows open on the selected tab at 0.8.
+- Camera is not persisted: windows open on the overview, never closer than page zoom.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
 - Wheel zoom-in crossing `SNAP_K` 0.55 flies to the page nearest the pointer at 100%; further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.

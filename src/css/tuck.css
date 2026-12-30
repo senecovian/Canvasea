@@ -1,0 +1,91 @@
+.cv-hud::after {
+  content: "";
+  position: absolute;
+  inset: 100% -24px auto;
+  height: 19px;
+}
+
+.cv-grip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--cv-glass);
+  box-shadow: 0 0 0 1px var(--cv-dim), var(--cv-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+
+  &::before {
+    content: "";
+    width: 56px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--cv-dim);
+  }
+}
+
+.cv-tuck:not(.cv-open, .cv-drawing, .cv-more) .cv-hud:not(:hover, :focus-within) {
+  translate: 0 calc(100% + var(--cv-gap) - 22px);
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+
+  .cv-grip {
+    opacity: 1;
+  }
+
+  .cv-piece {
+    opacity: 0;
+  }
+
+  &::after {
+    inset: auto -24px 100%;
+    height: 14px;
+  }
+}
+
+[cv-bar="top"] {
+  .cv-hud {
+    top: 8px;
+    bottom: auto;
+
+    &::after {
+      inset: auto -24px 100%;
+      height: 9px;
+    }
+  }
+
+  .cv-grip {
+    top: auto;
+    bottom: 0;
+    border-radius: 0 0 12px 12px;
+  }
+
+  &.cv-tuck:not(.cv-open, .cv-drawing, .cv-more) .cv-hud:not(:hover, :focus-within) {
+    translate: 0 calc(14px - 100%);
+    pointer-events: none;
+
+    &::after {
+      content: none;
+    }
+
+    .cv-grip {
+      pointer-events: auto;
+    }
+  }
+
+  .cv-panel:not(.cv-find) {
+    top: calc(var(--cv-bar) + 20px);
+    bottom: auto;
+  }
+
+  :is(.cv-hint, .cv-toast) {
+    bottom: 24px;
+  }
+}

@@ -1,5 +1,6 @@
 import { reopenBoard } from "../bridge/boards.mjs";
 import { watchSettings } from "../bridge/settings.mjs";
+import { headroom } from "../core/toolbar.mjs";
 import { atRest } from "../core/view.mjs";
 
 const FOLLOW_MS = 1500;
@@ -102,6 +103,7 @@ export function attachSync(app) {
     if (!stage.host.getBoundingClientRect().width || win.document.fullscreenElement) {
       return;
     }
+    stage.refit();
     const rest = atRest(model.camera.k, app.settings.zoom / 100);
     const home = camera.atHome();
     const refitted = app.items.refit(app.defaultSize());
@@ -125,6 +127,8 @@ export function attachSync(app) {
 
   watchSettings(win, next => {
     const { zoom, channel } = app.settings;
+    const moved = headroom(next) !== headroom(app.settings);
+    const home = moved && camera.atHome();
     app.settings = next;
     if (next.channel !== channel) {
       app.commands.checkUpdates();
@@ -138,8 +142,13 @@ export function attachSync(app) {
     if (next.zoom !== zoom) {
       app.rest = next.zoom / 100;
     }
-    if (next.zoom !== zoom && atRest(model.camera.k, zoom / 100)) {
+    const rest = atRest(model.camera.k, zoom / 100);
+    if (next.zoom !== zoom && rest) {
       camera.focus(tabs.selectedId(), next.zoom / 100);
+    } else if (moved && rest) {
+      camera.focus(tabs.selectedId(), rest);
+    } else if (home) {
+      camera.home();
     } else {
       app.setCamera(model.camera);
     }

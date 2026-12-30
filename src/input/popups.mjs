@@ -32,6 +32,10 @@ export function attachPopups(app) {
       saveSetting(key, valid(key, Math.max(0, app.settings[key] + Number(button.dataset.by))));
     } else if (button?.dataset.set) {
       saveSetting(button.dataset.set, JSON.parse(button.dataset.value));
+    } else if (button?.dataset.part) {
+      const { part: key, value } = button.dataset;
+      const off = app.settings[key].split(",");
+      saveSetting(key, valid(key, (off.includes(value) ? off.filter(id => id !== value) : [...off, value]).join()));
     } else if (button?.dataset.link) {
       links[button.dataset.link]();
     }

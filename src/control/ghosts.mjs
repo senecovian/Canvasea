@@ -1,4 +1,5 @@
 import { isBlankPage, promptSpot } from "../core/ghost.mjs";
+import { barEnd } from "../core/toolbar.mjs";
 import { project } from "../core/view.mjs";
 import { createGhost } from "../view/ghost.mjs";
 
@@ -94,7 +95,7 @@ export function createGhosts(app) {
     layout(camera, vw, vh) {
       const placed = [...list.values()].map(g => {
         const box = project(camera, g.rect);
-        return { uid: g.uid, from: g.from, box, spot: promptSpot(box, vw, vh), view: g.view };
+        return { uid: g.uid, from: g.from, box, spot: promptSpot(box, vw, vh, barEnd(app.settings)), view: g.view };
       });
       const newestAway = placed.findLast(g => g.spot.away);
       for (const g of placed) {

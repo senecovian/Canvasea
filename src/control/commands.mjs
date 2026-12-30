@@ -60,15 +60,18 @@ export function createCommands(app) {
         app.render();
       });
     },
+    closable: () => app.list.filter(i => !i.tab.pinned).map(i => i.id),
     closeAll() {
-      const doomed = app.list.filter(i => !i.tab.pinned).map(i => i.id);
       if (!armed) {
-        stage.hud.setCloseAll(doomed.length);
+        stage.hud.setCloseAll(commands.closable().length);
         armed = win.setTimeout(disarm, ARM_MS);
         return;
       }
       disarm();
-      commands.deleteItems(doomed);
+      commands.closeTabs();
+    },
+    closeTabs() {
+      commands.deleteItems(commands.closable());
       app.camera.focus(tabs.selectedId());
     },
     pageZoom(id, step) {
@@ -129,6 +132,7 @@ export function createCommands(app) {
       app.camera.focus(tabs.selectedId(), resting ? (zoom === 1 ? FOCUS_K : 1) : zoom);
     },
     settings: () => stage.show("settings"),
+    more: () => app.menu.more(),
     help: () => stage.show("help"),
     find: () => app.find.open(),
     zoomIn: () => app.camera.zoom(1.25),

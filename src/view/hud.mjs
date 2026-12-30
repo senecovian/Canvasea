@@ -1,60 +1,72 @@
+import { BUTTONS, PIECES, hiddenButtons } from "../core/toolbar.mjs";
 import { h, setText } from "./dom.mjs";
+import { icon } from "./icons.mjs";
 
-const ITEMS = [
-  ["newTab", "New", "New tab"],
-  ["newNote", "Note", "New note"],
-  ["draw", "Draw", "Draw on the canvas"],
-  ["find", "Find", "Find a page, note or command"],
-  null,
-  ["group", "Group", "Group selected pages"],
-  ["ungroup", "Ungroup", "Ungroup selected pages"],
-  ["deleteSelected", "Delete", "Delete or close selection"],
-  ["tidy", "Tidy", "Tidy the canvas"],
-  ["closeAll", "Close all", "Close every unpinned tab (click twice)"],
-  null,
-  ["zoomOut", "", "Zoom out"],
-  ["actual", "100%", "Page zoom or full size"],
-  ["zoomIn", "", "Zoom in"],
-  ["overview", "Overview", "See everything"],
-  null,
-  ["help", "?", "Keyboard shortcuts"],
-  ["settings", "Settings", "Canvas settings"],
-];
+const MARGIN = 24;
 
 export function createHud(doc) {
   const buttons = {};
-  const el = h(doc, "div", { class: "cv-hud" });
-  for (const item of ITEMS) {
-    if (!item) {
-      el.append(h(doc, "span", { class: "cv-sep" }));
-      continue;
-    }
-    const [cmd, label, title] = item;
-    buttons[cmd] = h(doc, "button", { "data-cmd": cmd, title, "aria-label": title }, label);
-    el.append(buttons[cmd]);
+  const names = {};
+  const piece = ([id, label]) => h(doc, "div", { class: "cv-piece", role: "group", "aria-label": label, "data-piece": id });
+  const pieces = Object.fromEntries(Object.entries(PIECES).map(entry => [entry[0], piece(entry)]));
+  for (const { id, piece: home, name, title, icon: glyph, main } of BUTTONS) {
+    names[id] = h(doc, "span", { class: "cv-name" }, name);
+    buttons[id] = h(doc, "button", { "data-cmd": id, class: main ? "cv-main" : "", title, "aria-label": title }, ...(glyph ? [icon(doc, glyph)] : []), names[id]);
+    pieces[home].append(buttons[id]);
   }
+  const el = h(doc, "div", { class: "cv-hud", role: "toolbar", "aria-label": "Canvas toolbar" }, ...Object.values(pieces), h(doc, "span", { class: "cv-grip" }));
+  let shown = "";
+
+  const fit = () => {
+    if (!el.parentNode) {
+      return;
+    }
+    el.classList.remove("cv-tight");
+    el.classList.toggle("cv-tight", el.offsetWidth > el.parentNode.clientWidth - MARGIN);
+  };
+
+  const hide = states => {
+    for (const [id, off] of Object.entries(states)) {
+      buttons[id].hidden = off;
+    }
+    const now = Object.keys(buttons).filter(id => !buttons[id].hidden).join();
+    if (now === shown) {
+      return;
+    }
+    shown = now;
+    for (const node of Object.values(pieces)) {
+      node.hidden = [...node.children].every(button => button.hidden);
+    }
+    fit();
+  };
+
+  hide({ group: true, ungroup: true, deleteSelected: true });
 
   return {
     el,
-    setZoom: k => setText(buttons.actual, `${Math.round(k * 100)}%`),
+    fit,
+    button: id => buttons[id],
+    update({ toolbarLayout, toolbarLabels, toolbarSize, toolbarHidden }) {
+      Object.assign(el.dataset, { layout: toolbarLayout, labels: toolbarLabels, size: toolbarSize });
+      const off = new Set(hiddenButtons(toolbarHidden).map(b => b.id));
+      hide({ ...Object.fromEntries(BUTTONS.filter(b => !b.fixed).map(b => [b.id, off.has(b.id)])), more: !off.size });
+      fit();
+    },
+    setZoom: k => setText(names.actual, `${Math.round(k * 100)}%`),
     setCloseAll(count) {
       buttons.closeAll.classList.toggle("cv-armed", !!count);
-      setText(buttons.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
+      setText(names.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
+      fit();
     },
     setDrawing(on) {
       buttons.draw.classList.toggle("cv-on", on);
       buttons.draw.setAttribute("aria-pressed", String(on));
     },
-    setSelection({ pages, grouped, total }) {
-      buttons.group.hidden = !pages;
-      buttons.ungroup.hidden = !grouped;
-      buttons.deleteSelected.hidden = !total;
-      buttons.closeAll.hidden = total > 0;
-    },
+    setSelection: ({ pages, grouped, total }) => hide({ group: !pages, ungroup: !grouped, deleteSelected: !total }),
     setKeys(name) {
-      for (const [cmd, , title] of ITEMS.filter(Boolean)) {
-        const key = name(cmd);
-        buttons[cmd].title = key ? `${title} (${key})` : title;
+      for (const { id, title } of BUTTONS) {
+        const key = name(id);
+        buttons[id].title = key ? `${title} (${key})` : title;
       }
     },
   };

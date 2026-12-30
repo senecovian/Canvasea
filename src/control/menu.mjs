@@ -1,6 +1,8 @@
 import { copyText } from "../bridge/clipboard.mjs";
 import { openImport } from "../bridge/import.mjs";
+import { keysOf, showKey } from "../core/keys.mjs";
 import { select } from "../core/model.mjs";
+import { hiddenButtons } from "../core/toolbar.mjs";
 import { openMenu } from "../view/menu.mjs";
 
 const SIZES = [["Fit the window"], ["Phone, 390 \u00d7 844", 390, 844], ["Tablet, 820 \u00d7 1180", 820, 1180], ["Laptop, 1440 \u00d7 900", 1440, 900], ["Desktop, 1920 \u00d7 1080", 1920, 1080]];
@@ -72,7 +74,23 @@ export function createMenu(app) {
     ["Settings", () => commands.settings()],
   ];
 
+  const button = ({ id, name, title }) => {
+    const [key] = keysOf(app.keymap, id);
+    const count = commands.closable().length;
+    return id === "closeAll"
+      ? [name, [[`Close ${count} ${count === 1 ? "tab" : "tabs"}`, () => commands.closeTabs()]], !count]
+      : [title, () => commands[id](), false, key && showKey(key, win.navigator.platform.startsWith("Mac"))];
+  };
+
   return {
+    more() {
+      const { host, hud } = stage;
+      const items = [...hiddenButtons(app.settings.toolbarHidden).map(button), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]];
+      const popup = openMenu(win, items, null, { el: hud.button("more"), position: app.settings.toolbarPlace === "top" ? "after_end" : "before_end" });
+      host.classList.add("cv-more");
+      popup.addEventListener("popuphidden", event => event.target === popup && host.classList.remove("cv-more"));
+      return popup;
+    },
     itemsFor(target, point) {
       const id = app.pick(target, point);
       if (id !== null) {

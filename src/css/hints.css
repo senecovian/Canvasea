@@ -1,6 +1,6 @@
 .cv-hint {
   position: absolute;
-  bottom: 76px;
+  bottom: calc(var(--cv-bar) + 36px);
   left: 50%;
   translate: -50% 0;
   display: flex;

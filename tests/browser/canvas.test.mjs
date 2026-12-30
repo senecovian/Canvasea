@@ -357,19 +357,110 @@ describe("canvasfox on official Firefox", () => {
   });
 
   it("keeps the zoom icons while hovered", async () => {
-    const image = await browser.run(async () => {
+    const [stroke, display, width] = await browser.run(async () => {
       const button = document.querySelector('[data-cmd="zoomIn"]');
       InspectorUtils.addPseudoClassLock(button, ":hover");
-      const value = getComputedStyle(button).backgroundImage;
+      const { stroke, display, width } = getComputedStyle(button.querySelector(".cv-glyph"));
+      const value = [stroke, display, width];
       InspectorUtils.removePseudoClassLock(button, ":hover");
       return value;
     });
-    assert.match(image, /plus\.svg/);
+    assert.match(stroke, /^rgb\(/);
+    assert.deepEqual([display, width], ["block", "16px"]);
+  });
+
+  it("shows the toolbar in pieces and keeps hidden buttons in the more menu", async () => {
+    const r = await browser.run(async () => {
+      const { hud } = app.stage;
+      const seen = () => [...hud.el.querySelectorAll("button")].filter(b => b.getBoundingClientRect().width).map(b => b.dataset.cmd).join();
+      const named = () => [...hud.el.querySelectorAll(".cv-name")].filter(n => n.getBoundingClientRect().width).map(n => n.textContent).join();
+      const set = async (key, value) => {
+        Services.prefs.setStringPref(`canvasfox.${key}`, value);
+        await waitFor(() => app.settings[key] === value, key);
+      };
+      const menu = async () => {
+        app.commands.more();
+        const popup = document.getElementById("canvasfox-menu");
+        await waitFor(() => popup.state === "open", "menu open");
+        const labels = [...popup.children].filter(i => i.localName !== "menuseparator").map(i => i.getAttribute("label"));
+        popup.hidePopup();
+        await waitFor(() => !document.getElementById("canvasfox-menu"), "menu closed");
+        return labels;
+      };
+      app.model.selection.clear();
+      app.render();
+      const out = { first: seen(), names: named(), menu: await menu() };
+      app.commands.settings();
+      app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
+      await waitFor(() => app.settings.toolbarHidden === "zoom,closeAll,help", "zoom hidden");
+      app.commands.settings();
+      out.noZoom = seen();
+      out.more = await menu();
+      await set("toolbarHidden", "");
+      out.all = seen().endsWith("settings") && hud.button("more").hidden;
+      await set("toolbarLabels", "icons");
+      out.icons = named();
+      await set("toolbarLabels", "all");
+      await set("toolbarSize", "large");
+      out.tall = hud.el.offsetHeight;
+      out.tight = [500, 1400].map(width => {
+        app.stage.over.style.width = `${width}px`;
+        app.stage.refit();
+        const fits = hud.el.offsetWidth <= width - 16;
+        const tight = hud.el.classList.contains("cv-tight");
+        app.stage.over.style.width = "";
+        return [fits, tight];
+      });
+      app.stage.refit();
+      ["Hidden", "Labels", "Size"].forEach(key => Services.prefs.clearUserPref(`canvasfox.toolbar${key}`));
+      await waitFor(() => app.settings.toolbarSize === "medium", "back to normal");
+      return out;
+    });
+    assert.deepEqual(r, {
+      first: "newTab,newNote,draw,zoomOut,actual,zoomIn,overview,find,tidy,settings,more",
+      names: "New,Note,Draw,85%",
+      menu: ["Close all", "Keyboard shortcuts", "Customize toolbar"],
+      noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more",
+      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Close all", "Keyboard shortcuts", "Customize toolbar"],
+      all: true,
+      icons: "85%",
+      tall: 48,
+      tight: [[true, true], [true, false]],
+    });
+  });
+
+  it("keeps page titles clear of a toolbar at the top", async () => {
+    const r = await browser.run(async () => {
+      const id = app.tabs.selectedId();
+      await app.camera.focus(id, 0.85);
+      Services.prefs.setStringPref("canvasfox.toolbarPlace", "top");
+      await waitFor(() => app.settings.toolbarPlace === "top", "moved");
+      await app.camera.focus(id, 0.85);
+      await sleep(250);
+      const box = el => el.getBoundingClientRect();
+      const bar = box(app.stage.hud.el);
+      const head = box(app.cards.get(id).head ?? document.querySelector(`.cv-head[data-id="${id}"]`));
+      const view = box(app.stage.host);
+      const clear = head.top >= bar.bottom && bar.top - view.top < 12;
+      await app.commands.actual();
+      await waitFor(() => app.model.camera.k === 1, "full size");
+      const flush = Math.abs(box(panelOf(gBrowser.selectedTab)).top - view.top) < 1.5;
+      await app.commands.zoomOut();
+      const back = app.model.camera.k === 0.85 && box(document.querySelector(`.cv-head[data-id="${id}"]`)).top >= bar.bottom;
+      app.commands.settings();
+      await frames();
+      const under = box(app.stage.panel.el).top > bar.bottom;
+      app.commands.settings();
+      Services.prefs.clearUserPref("canvasfox.toolbarPlace");
+      await waitFor(() => app.settings.toolbarPlace === "bottom", "moved back");
+      return { clear, flush, back, under };
+    });
+    assert.deepEqual(r, { clear: true, flush: true, back: true, under: true });
   });
 
   it("keeps the toolbar out while drawing", async () => {
     const r = await browser.run(async () => {
-      const tucked = () => getComputedStyle(app.stage.hud.el, "::before").opacity === "1";
+      const tucked = () => getComputedStyle(app.stage.hud.el, "::after").height === "14px";
       await app.camera.focus(app.tabs.selectedId(), 1);
       const before = tucked();
       app.commands.draw();
@@ -523,7 +614,8 @@ describe("canvasfox on official Firefox", () => {
       app.stage.toast.el.querySelector("button").click();
       await waitFor(() => gBrowser.tabs.some(t => t.label === "Back"), "tab reopened");
       const again = await waitFor(() => {
-        const found = app.model.cards.get(app.tabs.idOf(gBrowser.tabs.find(t => t.label === "Back")));
+        const back = gBrowser.tabs.find(t => t.label === "Back");
+        const found = back && app.model.cards.get(app.tabs.idOf(back));
         return found && Math.round(found.x - x) === 300 && found;
       }, "place restored");
       return { moved, undone, redone, untidied, closed, place: Math.round(again.x - x) };
@@ -871,10 +963,10 @@ describe("canvasfox on official Firefox", () => {
       if (off > 1.5 && Math.abs(edge - 10) > 1.5) {
         throw new Error(`settings not on its button: ${off} ${edge}`);
       }
-      const right = name => app.stage.panel.el.querySelector(`[data-link="${name}"]`).getBoundingClientRect().right;
+      const link = name => app.stage.panel.el.querySelector(`[data-link="${name}"]`).getBoundingClientRect();
       const row = app.stage.panel.el.querySelector(".cv-links-row").getBoundingClientRect().right;
-      if (Math.abs(right("help") - row) > 1.5 || Math.abs(right("reset") - row) > 1.5) {
-        throw new Error(`buttons not on the right: ${right("help")} ${right("reset")} ${row}`);
+      if (Math.abs(link("reset").right - row) > 1.5 || Math.abs(link("reset").left - link("help").right - 6) > 1.5) {
+        throw new Error(`buttons not on the right: ${link("help").right} ${link("reset").right} ${row}`);
       }
       app.commands.settings();
       const field = app.stage.panel.el.querySelector('[data-num="ghost"]');

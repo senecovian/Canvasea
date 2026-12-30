@@ -10,6 +10,8 @@
 @import url("chrome://canvasfox/content/css/ghost.css");
 @import url("chrome://canvasfox/content/css/group.css");
 @import url("chrome://canvasfox/content/css/hud.css");
+@import url("chrome://canvasfox/content/css/tuck.css");
 @import url("chrome://canvasfox/content/css/settings.css");
+@import url("chrome://canvasfox/content/css/fields.css");
 @import url("chrome://canvasfox/content/css/popups.css");
 @import url("chrome://canvasfox/content/css/hints.css");

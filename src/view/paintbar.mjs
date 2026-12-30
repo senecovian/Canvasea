@@ -70,11 +70,11 @@ export function createPaintbar(doc) {
       }
       el.style.setProperty("--cv-now", state.size && state.ink ? state.ink : "currentColor");
     },
-    place(box, view) {
+    place(box, view, below) {
       el.hidden = false;
       const { offsetWidth: w, offsetHeight: height } = el;
       let x = (view.w - w) / 2;
-      let y = 12;
+      let y = below + 12;
       if (box) {
         x = box.x + (box.w - w) / 2;
         y = box.y - height - 10 >= 8 ? box.y - height - 10 : Math.min(box.y + box.h + 10, view.h - height - 8);

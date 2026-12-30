@@ -93,7 +93,7 @@ Before a separate copy is used, setup checks the Firefox download against Mozill
 4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow, and you go straight to it. Middle-click opens it in the background instead.
 5. **Right-click the canvas** for notes, drawing and everything else.
 
-To bring your bookmarks and passwords along, open **Settings** on the bottom toolbar and choose **Import from another browser**.
+To bring your bookmarks and passwords along, open **Settings** (the sliders icon on the toolbar) and choose **Import from another browser**.
 
 ## Features
 
@@ -185,7 +185,7 @@ These work on a note, or on the canvas while **Draw** is on:
 
 ## Settings
 
-Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the bottom edge; point at the grip to bring it back.
+Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tucks into the edge; point at the grip to bring it back.
 
 | setting | choices (**default**) |
 |---|---|
@@ -193,13 +193,18 @@ Open **Settings** on the bottom toolbar. At full size the toolbar tucks into the
 | Background | **System** (plain light or dark), Mint, Sand, Sky, Slate |
 | Grid | **Dots**, Lines, None |
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
-| Toolbar | **Auto-hide**, Always, Hidden |
 | Tab bar | **Hide**, Auto (only while browsing), Show |
 | Page zoom | 70%, 80%, **85%**, 90%, 100% |
 | Scroll on empty canvas | **Pan**, Zoom |
 | Snap to line up | **On**, Off |
 | Map when zoomed out | **On**, Off |
 | Link arrows | **On**, Off |
+| Toolbar | **Auto-hide**, Always, Hidden |
+| Toolbar position | **Bottom**, Top |
+| Toolbar layout | **Pieces**, One bar |
+| Toolbar labels | **Main buttons**, All, Icons only |
+| Toolbar size | Small, **Medium**, Large |
+| Toolbar buttons | show or hide each one; hidden ones move into the `⋯` menu (**Close all** and **Shortcuts** start there) |
 | Restore after closing | any number of seconds (**5**), 0 = off |
 | Live pages | 4, **10**, 20 |
 | Undo message (after closing or deleting) | On, **Off** |

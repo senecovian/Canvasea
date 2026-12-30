@@ -29,6 +29,8 @@ test("link leaves the side facing the child", () => {
 test("settings fall back on unknown values and the live limit is adjustable", () => {
   assert.equal(valid("zoom", 90), 90);
   assert.equal(valid("zoom", 55), 85);
+  assert.equal(valid("toolbarHidden", "help,nope,zoom"), "zoom,help");
+  assert.equal(valid("toolbarHidden", ""), "");
   assert.equal(valid("ghost", 42), 42);
   assert.equal(valid("ghost", 0), 0);
   assert.equal(valid("ghost", -3), 5);

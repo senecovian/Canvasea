@@ -1,3 +1,4 @@
+import { barHeight } from "../core/toolbar.mjs";
 import { INTERACT_K, project } from "../core/view.mjs";
 import { h, place } from "./dom.mjs";
 import { createFinder } from "./find.mjs";
@@ -44,12 +45,11 @@ export function createStage(doc, host) {
       return;
     }
     const box = host.getBoundingClientRect();
-    const button = hud.el.querySelector('[data-cmd="settings"]').getBoundingClientRect();
+    const button = hud.button("settings").getBoundingClientRect();
     const width = panel.el.offsetWidth;
     const left = button.x + button.width / 2 - box.x - width / 2;
     panel.el.style.left = `${Math.round(Math.max(EDGE, Math.min(left, box.width - width - EDGE)))}px`;
   };
-  doc.defaultView.addEventListener("resize", anchor);
 
   return {
     host,
@@ -89,10 +89,18 @@ export function createStage(doc, host) {
       const box = host.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     },
+    refit() {
+      hud.fit();
+      anchor();
+    },
     dark: () => host.hasAttribute("cv-dark"),
     setLook(settings) {
       look = settings;
       dress(host, look);
+      host.setAttribute("cv-bar", look.toolbarPlace);
+      host.style.setProperty("--cv-bar", `${barHeight(look)}px`);
+      hud.update(look);
+      anchor();
     },
     setCamera({ x, y, k }, toolbar, browsing) {
       doc.documentElement.toggleAttribute("cv-away", !browsing);

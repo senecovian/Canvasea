@@ -118,7 +118,8 @@ export function createNotes(app, first) {
     },
     focus(id) {
       const { w, h } = stage.size();
-      return board.notes.has(id) ? app.camera.fly(focusCamera(board.notes.get(id), w, h, 1)) : Promise.resolve();
+      const note = board.notes.get(id);
+      return note ? app.camera.fly(app.camera.clear(focusCamera(note, w, h, 1), note)) : Promise.resolve();
     },
     create({ point, ...props } = {}) {
       const { paper, pattern } = app.paint.brush;

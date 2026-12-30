@@ -2,6 +2,7 @@ import { bounds, fit, zoomAt } from "../core/geometry.mjs";
 import { animate } from "../core/spring.mjs";
 import { atRest, comfortable, focusCamera, snapTarget, stepFactor } from "../core/view.mjs";
 import { raise } from "../core/model.mjs";
+import { clearTop, headroom } from "../core/toolbar.mjs";
 
 const SETTLE_MS = 250;
 
@@ -25,11 +26,14 @@ export function createCamera(app) {
 
   const rest = () => app.settings.zoom / 100;
 
+  const clear = (cam, rect) => (rect ? clearTop(cam, rect, stage.size().h, headroom(app.settings)) : cam);
+
   const all = () => {
     const { w, h } = stage.size();
     const list = app.items.all();
     const alone = list.length === 1 && list[0].kind === "page";
-    return alone ? camera.at(list[0].id) : fit(bounds(list.map(i => i.rect)), w, h, 72, rest());
+    const box = bounds(list.map(i => i.rect));
+    return alone ? camera.at(list[0].id) : clear(fit(box, w, h, 72, rest()), box);
   };
 
   const isAt = view => !!view && ["x", "y", "k"].every(key => model.camera[key] === view[key]);
@@ -43,12 +47,13 @@ export function createCamera(app) {
   const camera = {
     stop,
     fly,
+    clear,
     set(value) {
       stop();
       app.setCamera(value);
     },
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
-    at: (id, k = rest()) => focusCamera(...measure(id), k),
+    at: (id, k = rest()) => clear(focusCamera(...measure(id), k), model.cards.get(id)),
     focus(id, k = atRest(model.camera.k, rest()) ?? rest()) {
       if (!model.cards.has(id)) {
         return Promise.resolve();
@@ -61,7 +66,7 @@ export function createCamera(app) {
     },
     show(rect) {
       const { w, h } = stage.size();
-      return rect ? fly(fit(rect, w, h, 72, 1)) : Promise.resolve();
+      return rect ? fly(clear(fit(rect, w, h, 72, 1), rect)) : Promise.resolve();
     },
     overview() {
       stage.under.focus();
@@ -88,7 +93,12 @@ export function createCamera(app) {
       const { w, h } = stage.size();
       const at = point ?? { x: w / 2, y: h / 2 };
       const next = zoomAt(model.camera, at.x, at.y, point ? factor : stepFactor(model.camera.k, factor, rest()));
-      return point ? camera.set(next) : fly(next);
+      if (point) {
+        return camera.set(next);
+      }
+      const id = tabs.selectedId();
+      const stepped = atRest(model.camera.k, rest()) && atRest(next.k, rest()) && camera.comfortable(id);
+      return fly(stepped ? camera.at(id, next.k) : next);
     },
   };
   return camera;

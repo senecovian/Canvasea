@@ -1,28 +1,45 @@
 .cv-hud {
   position: absolute;
-  bottom: 18px;
+  bottom: var(--cv-gap);
   left: 0;
   right: 0;
   width: max-content;
   margin-inline: auto;
-  transition: translate 200ms ease, opacity 200ms ease;
+  transition: translate 200ms ease;
   display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px;
-  border-radius: 16px;
-  background: var(--cv-glass);
-  backdrop-filter: blur(24px) saturate(1.8);
-  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  gap: 8px;
   white-space: nowrap;
   pointer-events: auto;
   z-index: 2147483647;
+  --cv-gap: 18px;
+  --cv-key: 30px;
+
+  &[data-size="small"] {
+    --cv-key: 26px;
+    font-size: 12px;
+  }
+
+  &[data-size="large"] {
+    --cv-gap: 12px;
+    --cv-key: 38px;
+    font-size: 15px;
+  }
+
+  &.cv-tight {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100% - 16px);
+  }
 
   button {
     appearance: none;
-    min-width: 34px;
-    height: 30px;
-    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: calc(var(--cv-key) + 4px);
+    height: var(--cv-key);
+    padding: 0 8px;
     border: 0;
     border-radius: 11px;
     background: transparent;
@@ -32,16 +49,12 @@
     font-variant-numeric: tabular-nums;
     transition: background-color 140ms ease, scale 140ms var(--cv-ease);
 
-    &:hover:not(:disabled) {
+    &:hover {
       background-color: var(--cv-line);
     }
 
-    &:active:not(:disabled) {
+    &:active {
       scale: 0.94;
-    }
-
-    &:disabled {
-      opacity: 0.35;
     }
 
     &:focus-visible {
@@ -52,22 +65,73 @@
       display: none;
     }
 
-    &[data-cmd="zoomOut"],
-    &[data-cmd="zoomIn"] {
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: 16px;
-      -moz-context-properties: fill;
-      fill: currentColor;
+    &[data-cmd="actual"] {
+      min-width: calc(var(--cv-key) + 22px);
     }
 
-    &[data-cmd="zoomOut"] {
-      background-image: url("chrome://global/skin/icons/minus.svg");
+    &.cv-armed {
+      background-color: #ff453a;
+      color: #fff;
     }
+  }
 
-    &[data-cmd="zoomIn"] {
-      background-image: url("chrome://global/skin/icons/plus.svg");
-    }
+  [data-cmd="more"] .cv-glyph {
+    stroke-width: 2;
+  }
+
+  &[data-size="large"] .cv-glyph {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.cv-piece {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--cv-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  transition: opacity 200ms ease;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.cv-name {
+  display: none;
+}
+
+.cv-hud[data-labels="all"]:not(.cv-tight) .cv-name:not(:empty),
+.cv-hud[data-labels="main"]:not(.cv-tight) .cv-main .cv-name,
+.cv-hud :is([data-cmd="actual"], .cv-armed) .cv-name {
+  display: inline;
+}
+
+.cv-hud[data-labels="all"]:not(.cv-tight) button:has(.cv-name:not(:empty)),
+.cv-hud[data-labels="main"]:not(.cv-tight) .cv-main {
+  padding-inline: 10px 12px;
+}
+
+.cv-hud[data-layout="one"]:not(.cv-tight) {
+  gap: 0;
+  border-radius: 16px;
+  background: var(--cv-glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+
+  .cv-piece {
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .cv-piece:not([hidden]) ~ .cv-piece {
+    background: linear-gradient(var(--cv-line) 0 0) left center / 1px 18px no-repeat;
   }
 }
 
@@ -76,49 +140,4 @@
   height: 18px;
   margin: 0 4px;
   background: var(--cv-line);
-}
-
-.cv-hud::after {
-  content: "";
-  position: absolute;
-  inset: 100% -24px auto;
-  height: 19px;
-}
-
-.cv-hud::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  translate: -50% 0;
-  width: 56px;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--cv-dim);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.cv-tuck:not(.cv-open, .cv-drawing) .cv-hud:not(:hover, :focus-within) {
-  translate: 0 calc(100% - 4px);
-  box-shadow: 0 0 0 1px var(--cv-dim), var(--cv-shadow);
-
-  &::before {
-    opacity: 1;
-  }
-
-  &::after {
-    inset: auto -24px 100%;
-    height: 14px;
-  }
-
-  button,
-  .cv-sep {
-    opacity: 0;
-  }
-}
-
-.cv-hud .cv-armed {
-  background-color: #ff453a;
-  color: #fff;
 }
