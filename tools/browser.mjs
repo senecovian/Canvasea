@@ -48,7 +48,7 @@ const freePort = () =>
     });
   });
 
-export async function launch(exe, { prefs = {}, helpers = "" } = {}) {
+export async function launch(exe, { prefs = {}, helpers = "", headless = true } = {}) {
   const profile = mkdtempSync(join(tmpdir(), "canvasea-profile-"));
   let child, client, exited;
 
@@ -56,7 +56,7 @@ export async function launch(exe, { prefs = {}, helpers = "" } = {}) {
     const port = await freePort();
     const all = { "marionette.port": port, "browser.startup.page": 3, "datareporting.policy.dataSubmissionEnabled": false, ...prefs };
     writeFileSync(join(profile, "user.js"), Object.entries(all).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join("\n"));
-    const flags = ["-marionette", "-remote-allow-system-access", "-no-remote", "-headless", "-profile", profile];
+    const flags = ["-marionette", "-remote-allow-system-access", "-no-remote", ...(headless ? ["-headless"] : []), "-profile", profile];
     child = spawn(exe, windows ? [...flags, "-wait-for-browser"] : flags, { stdio: "ignore", env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" } });
     exited = new Promise(r => child.once("exit", r));
     client = await connect(port);

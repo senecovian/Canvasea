@@ -1,7 +1,7 @@
-import { openImport } from "./bridge/import.mjs";
-import { loadHint, saveHint } from "./bridge/settings.mjs";
-import { advance, hintText } from "./core/hints.mjs";
-import { createHint } from "./view/hints.mjs";
+import { openImport } from "../bridge/import.mjs";
+import { loadHint, saveHint } from "../bridge/settings.mjs";
+import { advance, hintText } from "../core/hints.mjs";
+import { createHint } from "../view/hints.mjs";
 
 export function createHints(app) {
   const { win, stage, model } = app;

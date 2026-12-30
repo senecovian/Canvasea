@@ -1,6 +1,6 @@
-import { watchSettings } from "./bridge/settings.mjs";
-import { refit } from "./core/layout.mjs";
-import { atRest } from "./core/view.mjs";
+import { watchSettings } from "../bridge/settings.mjs";
+import { refit } from "../core/layout.mjs";
+import { atRest } from "../core/view.mjs";
 
 export function attachSync(app) {
   const { win, model, tabs, panels, camera, stage } = app;

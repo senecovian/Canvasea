@@ -1,7 +1,7 @@
-import { bounds, fit, zoomAt } from "./core/geometry.mjs";
-import { animate } from "./core/spring.mjs";
-import { comfortable, focusCamera, snapTarget } from "./core/view.mjs";
-import { raise } from "./core/model.mjs";
+import { bounds, fit, zoomAt } from "../core/geometry.mjs";
+import { animate } from "../core/spring.mjs";
+import { comfortable, focusCamera, snapTarget } from "../core/view.mjs";
+import { raise } from "../core/model.mjs";
 
 const SETTLE_MS = 250;
 

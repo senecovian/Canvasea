@@ -1,7 +1,7 @@
-import { toWorld } from "./core/geometry.mjs";
-import { freeSlot, groupRect, tidy } from "./core/layout.mjs";
-import { select } from "./core/model.mjs";
-import { FOCUS_K } from "./core/view.mjs";
+import { toWorld } from "../core/geometry.mjs";
+import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
+import { select } from "../core/model.mjs";
+import { FOCUS_K } from "../core/view.mjs";
 
 export function createCommands(app) {
   const { model, tabs, stage } = app;

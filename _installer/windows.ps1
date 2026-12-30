@@ -37,14 +37,7 @@ function Clear-Canvasea($dir) {
 
 function Add-Canvasea($dir) {
   Clear-Canvasea $dir
-  $source = Join-Path $repo 'src'
-  foreach ($file in Get-ChildItem $source -Recurse -File) {
-    $name = $file.FullName.Substring($source.Length + 1)
-    if ($name -like 'test\*' -or ($name -notmatch '\.(mjs|css|svg)$' -and $name -ne 'canvasea.js')) { continue }
-    $target = Join-Path "$dir\canvasea" $name
-    New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
-    Copy-Item $file.FullName $target
-  }
+  Copy-Item "$repo\src" "$dir\canvasea" -Recurse
   Set-Content "$dir\canvasea\chrome.manifest" 'content canvasea ./' -Encoding ascii
   New-Item -ItemType Directory -Force "$dir\defaults\pref" | Out-Null
   Copy-Item "$repo\loader\canvasea.cfg" $dir

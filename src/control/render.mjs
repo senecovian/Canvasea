@@ -1,0 +1,132 @@
+import { freeSlot, groupRect } from "../core/layout.mjs";
+import { liveSet, project } from "../core/view.mjs";
+import { loadRect, saveRect } from "../bridge/persist.mjs";
+import { snapshot } from "../bridge/snapshot.mjs";
+import { createCard } from "../view/card.mjs";
+import { createGroup } from "../view/group.mjs";
+
+export function createRender(app) {
+  const { win, model, tabs, panels, stage } = app;
+  const doc = win.document;
+  let frame = 0;
+
+  const frames = () =>
+    tabs
+      .groups()
+      .map(g => groupRect(g.members.map(id => model.cards.get(id)).filter(Boolean)))
+      .filter(Boolean);
+
+  const spawn = ({ id, tab, opener }) => {
+    const parent = model.cards.get(opener);
+    const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
+    const saved = loadRect(tab);
+    const stored = saved?.uid ? saved : null;
+    const rect = stored ?? freeSlot([...model.cards.values(), ...frames()], origin, app.spawnAt ?? app.defaultSize());
+    if (!stored && app.spawnAt) {
+      Object.assign(rect, app.spawnAt);
+    }
+    app.spawnAt = null;
+    rect.fit ??= !stored;
+    rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    rect.from ??= parent?.uid ?? null;
+    model.cards.set(id, { ...rect, z: ++model.z });
+    saveRect(tab, rect);
+  };
+
+  app.shoot = async id => {
+    const view = app.cards.get(id);
+    const tab = tabs.get(id);
+    if (!view || !tab) {
+      return;
+    }
+    const url = tab.linkedBrowser.currentURI?.spec ?? "";
+    if (await snapshot(win, tab, view.shot, 640)) {
+      view.shotUrl = url;
+      view.frame.classList.add("cv-has-shot");
+    }
+  };
+
+  app.layout = () => {
+    const { w, h } = stage.size();
+    const cam = model.camera;
+    app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
+    const boxes = new Map();
+    for (const [id, view] of app.cards) {
+      const card = model.cards.get(id);
+      const tab = tabs.get(id);
+      if (!card || !tab) {
+        continue;
+      }
+      const box = project(cam, card);
+      boxes.set(card.uid, box);
+      view.setBox(box, card.z);
+      if (app.live.has(id)) {
+        panels.show(tab, box, card, cam.k, card.z);
+      } else if (panels.park(tab) || view.shotUrl === null) {
+        view.shotUrl ??= "";
+        app.shoot(id);
+      }
+    }
+    for (const group of tabs.groups()) {
+      const rect = groupRect(group.members.map(id => model.cards.get(id)).filter(Boolean));
+      if (rect) {
+        app.groups.get(group.id)?.setRect(project(cam, rect));
+      }
+    }
+    const linked = app.settings.arrows ? [...model.cards.values()].filter(c => boxes.has(c.from)) : [];
+    stage.links.draw(linked.map(c => [boxes.get(c.from), boxes.get(c.uid)]));
+  };
+
+  app.render = () => {
+    win.cancelAnimationFrame(frame);
+    frame = 0;
+    app.list = tabs.list();
+    const seen = new Set(app.list.map(i => i.id));
+    for (const [id, view] of app.cards) {
+      if (!seen.has(id)) {
+        view.remove();
+        app.cards.delete(id);
+        model.cards.delete(id);
+        model.selection.delete(id);
+      }
+    }
+    for (const info of app.list) {
+      if (!model.cards.has(info.id)) {
+        spawn(info);
+      }
+      let view = app.cards.get(info.id);
+      if (!view) {
+        view = createCard(doc, info.id);
+        app.cards.set(info.id, view);
+        view.mount(stage.frames, stage.cards);
+      }
+      view.setInfo({ ...info, selected: model.selection.has(info.id) });
+      if (info.current) {
+        app.anchor = info.id;
+      }
+    }
+    const groups = tabs.groups().filter(g => g.members.length);
+    for (const group of groups) {
+      let view = app.groups.get(group.id);
+      if (!view) {
+        view = createGroup(doc, group.id);
+        app.groups.set(group.id, view);
+        stage.groups.append(view.el);
+      }
+      view.setInfo(group);
+    }
+    for (const [id, view] of app.groups) {
+      if (!groups.some(g => g.id === id)) {
+        view.el.remove();
+        app.groups.delete(id);
+      }
+    }
+    stage.hud.setSelection(model.selection.size, app.list.some(i => i.group && model.selection.has(i.id)));
+    app.layout();
+    app.hint?.();
+  };
+
+  app.schedule = () => {
+    frame ||= win.requestAnimationFrame(app.render);
+  };
+}

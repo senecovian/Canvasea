@@ -1,8 +1,2 @@
 *.log
-__pycache__/
-engine/
-obj-*/
-setup.log
-/shots/
-release/
 .firefox/

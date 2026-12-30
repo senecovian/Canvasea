@@ -1,17 +1,18 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { jar, root, sources, src, walk } from "./cv.mjs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const LIMIT = 220;
+const root = fileURLToPath(new URL("..", import.meta.url));
+const src = join(root, "src");
 const failures = [];
+const walk = dir =>
+  readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+const list = dir => walk(join(root, dir)).map(f => relative(join(root, dir), f).replaceAll("\\", "/"));
 const read = (...parts) => readFileSync(join(...parts), "utf8").replaceAll("\r\n", "\n");
-const files = sources();
+const files = list("src");
 const arch = read(root, "ARCH.md");
-
-if (read(src, "jar.mn") !== jar()) {
-  failures.push("src/jar.mn stale: node tools/cv.mjs sync");
-}
 
 for (const file of files) {
   const text = read(src, file);
@@ -19,7 +20,7 @@ for (const file of files) {
   if (/\.(mjs|css)$/.test(file) && lines > LIMIT) {
     failures.push(`src/${file}: ${lines} lines > ${LIMIT}, split it`);
   }
-  if (!file.startsWith("test/") && file !== "jar.mn" && !arch.includes(`\`${file}\``)) {
+  if (!arch.includes(`\`${file}\``)) {
     failures.push(`ARCH.md: missing \`${file}\``);
   }
   if (file.endsWith(".mjs")) {
@@ -32,16 +33,16 @@ for (const file of files) {
       failures.push(`src/${file}: core/ must stay browser-free`);
     }
     for (const [, target] of text.matchAll(/from "(\.[^"]+)"/g)) {
-      const resolved = new URL(target, `file:///${file}`).pathname.slice(1);
-      if (!files.includes(resolved)) {
+      if (!files.includes(new URL(target, `file:///${file}`).pathname.slice(1))) {
         failures.push(`src/${file}: unresolved import ${target}`);
       }
     }
   }
 }
 
-for (const [, named] of arch.matchAll(/`([\w/.-]+\.(?:mjs|css|svg|manifest|build|js))`/g)) {
-  if (!files.includes(named) && ![...walk(join(root, "tools")), ...walk(join(root, "loader"))].some(f => f.replaceAll("\\", "/").endsWith(named))) {
+const known = [...files, ...list("tools"), ...list("loader")];
+for (const [, named] of arch.matchAll(/`([\w/.-]+\.(?:mjs|css|svg|js|cfg))`/g)) {
+  if (!known.some(f => f === named || named.endsWith(`/${f}`))) {
     failures.push(`ARCH.md: \`${named}\` does not exist`);
   }
 }

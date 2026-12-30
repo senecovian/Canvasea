@@ -53,12 +53,8 @@ clear_canvasea() {
 
 add_canvasea() {
   stage=$(mktemp -d)
-  mkdir -p "$stage/canvasea" "$stage/defaults/pref"
-  (cd "$repo/src" && find . -type f \( -name '*.mjs' -o -name '*.css' -o -name '*.svg' -o -name canvasea.js \) ! -path './test/*') |
-    while IFS= read -r file; do
-      mkdir -p "$stage/canvasea/$(dirname "$file")"
-      cp "$repo/src/$file" "$stage/canvasea/$file"
-    done
+  mkdir -p "$stage/defaults/pref"
+  cp -R "$repo/src" "$stage/canvasea"
   printf 'content canvasea ./\n' > "$stage/canvasea/chrome.manifest"
   cp "$repo/loader/canvasea.cfg" "$stage/canvasea.cfg"
   cp "$repo/loader/autoconfig.js" "$stage/defaults/pref/canvasea-autoconfig.js"
