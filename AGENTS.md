@@ -17,7 +17,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | `node tools/run.mjs` | visible throwaway Canvasfox |
 | `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |
 | `node tools/setup.mjs` | `installer/CanvasfoxSetup.exe` from `installer/setup/` (Windows only, its built-in C# compiler). Rerun after editing those files or the icon |
-| `node tools/shots.mjs` | README images `docs/*.png` (committed). Rerun after visual changes |
+| `node tools/shots.mjs` | README images `docs/*.webp` (committed) from live sites, needs internet. Look at them before committing. Not `browse.webp`: the director's own screenshot |
 
 ## Rules
 - No code comments.

@@ -25,7 +25,7 @@
 > - **Kept apart.** By default it gets its own copy and profile, so the Firefox you use now is not touched.
 > - **Open source.** You can read every line.
 
-<img width="1920" height="1032" alt="image" src="https://github.com/user-attachments/assets/5a3a8856-3f6b-45bf-9dfb-e2a4f7e1356c" />
+<p align="center"><img src="docs/browse.webp" alt="Canvasfox showing the Wikipedia page about Mars on a dark canvas, with the toolbar below it"></p>
 
 Every tab is a live page that stays where you put it. Zoom in and you are browsing. Zoom out and you see everything you have open, how you got there, and what you wrote about it.
 
@@ -33,16 +33,16 @@ Canvasfox is not a fork or a new engine. It is a layer that runs on top of offic
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/overview.png" alt="Six pages on a canvas, joined by arrows, with a named group and drawings"></td>
-    <td width="50%"><img src="docs/focus.png" alt="One page up close, with a small map in the corner"></td>
+    <td width="50%"><img src="docs/overview.webp" alt="Wikipedia, NASA and Firefox pages on a canvas, joined by arrows, with a named group and a red circle drawn around one page"></td>
+    <td width="50%"><img src="docs/trail.webp" alt="A Wikipedia page with labelled arrows to the pages before and after it, and a small map in the corner"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Zoomed out: pages, link arrows, a group and drawings</sub></td>
-    <td align="center"><sub>Up close: a page you can use, and a map of the rest</sub></td>
+    <td align="center"><sub>Zoomed out: pages, link arrows, a group and a drawing</sub></td>
+    <td align="center"><sub>Closer: arrows name the link you clicked, and a map shows the rest</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/notes.png" alt="A yellow note with text and a drawing, with the painting tools above it"></td>
-    <td width="50%"><img src="docs/find.png" alt="The Find box listing pages, a note and commands"></td>
+    <td width="50%"><img src="docs/notes.webp" alt="A yellow note with text and a drawing, with the painting tools above it"></td>
+    <td width="50%"><img src="docs/find.webp" alt="The Find box listing two pages and a note"></td>
   </tr>
   <tr>
     <td align="center"><sub>Notes to type and paint on</sub></td>
