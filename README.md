@@ -69,7 +69,7 @@ Setup downloads Firefox from Mozilla and Canvasfox from this repository, and ins
 
 ### Linux and macOS (experimental)
 
-Nobody has tried these scripts on a real machine yet. You need `curl` and `unzip`.
+You need `curl` and `unzip`.
 
 ```sh
 git clone https://github.com/senecovian/Canvasfox
@@ -228,7 +228,6 @@ Something else? [Open an issue](https://github.com/senecovian/Canvasfox/issues).
 ## Limitations
 
 - Firefox ESR does not work yet. Setup installs the latest Firefox.
-- Tested on Windows only. Linux and macOS are untested.
 - It relies on Firefox internals, so a new Firefox version can break it until Canvasfox is updated.
 - Many live pages at once can stutter.
 - Firefox no longer remembers a zoom level per site. This also applies if you add Canvasfox to your own Firefox.
