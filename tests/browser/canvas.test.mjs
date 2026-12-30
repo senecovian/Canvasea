@@ -867,6 +867,46 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { shown: [true, 1, 1], same: [true, 1], left: [0, 0] });
   });
 
+  it("keeps the view on a restored page", async () => {
+    const r = await browser.run(async () => {
+      const far = await addPage("Far", "#fef");
+      app.render();
+      const place = tab => {
+        const id = app.tabs.idOf(tab);
+        Object.assign(app.model.cards.get(id), { x: 9000, y: 5000 });
+        app.save([id]);
+        return id;
+      };
+      const shown = () => {
+        const r = panelOf(gBrowser.selectedTab).getBoundingClientRect();
+        const s = app.stage.host.getBoundingClientRect();
+        const x = r.x + r.width / 2;
+        const y = r.y + r.height / 2;
+        return x > s.left && x < s.right && y > s.top && y < s.bottom;
+      };
+      Services.prefs.setIntPref("canvasfox.ghost", 8);
+      await waitFor(() => app.settings.ghost === 8, "ghost on");
+      place(far);
+      await app.camera.overview();
+      const before = JSON.stringify(app.model.camera);
+      gBrowser.removeTab(far, { animate: false });
+      await waitFor(() => app.stage.prompts.querySelector(".cv-ghost-restore"), "ghost");
+      app.stage.prompts.querySelector(".cv-ghost-restore").click();
+      await sleep(1000);
+      const still = JSON.stringify(app.model.camera) === before;
+      Services.prefs.setIntPref("canvasfox.ghost", 0);
+      await waitFor(() => app.settings.ghost === 0, "ghost off");
+      const again = gBrowser.selectedTab;
+      await app.camera.focus(place(again));
+      gBrowser.removeTab(again, { animate: false });
+      await sleep(500);
+      SessionStore.undoCloseTab(window, 0);
+      await sleep(1000);
+      return { still, landed: shown(), title: gBrowser.selectedTab.label };
+    });
+    assert.deepEqual(r, { still: true, landed: true, title: "Far" });
+  });
+
   it("never leaves one page on top of another", async () => {
     const r = await browser.run(async () => {
       const first = await addPage("Under", "#fee");

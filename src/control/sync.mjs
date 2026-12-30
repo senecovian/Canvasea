@@ -9,6 +9,7 @@ export function attachSync(app) {
   const { gBrowser } = win;
   let pressing = false;
   let followed = null;
+  let aimed = null;
 
   const follow = (tab, id) => {
     if (tab.openerTab !== followed?.tab || win.performance.now() > followed.until) {
@@ -41,12 +42,21 @@ export function attachSync(app) {
       const id = tabs.selectedId();
       const closing = event.detail?.previousTab?.closing;
       if (!app.quiet && (fresh || (closing ? app.browsing : !camera.comfortable(id)))) {
-        camera.focus(id, atRest(model.camera.k, app.settings.zoom / 100) ?? undefined);
+        aimed = { id, k: atRest(model.camera.k, app.settings.zoom / 100) ?? undefined };
+        camera.focus(id, aimed.k);
       }
     },
     restoring(id) {
       model.cards.delete(id);
       app.schedule();
+      if (aimed?.id === id) {
+        const { k } = aimed;
+        aimed = null;
+        win.setTimeout(() => {
+          app.render();
+          camera.focus(id, k);
+        });
+      }
     },
   });
 
@@ -82,7 +92,7 @@ export function attachSync(app) {
       const id = tabs.idOf(tab);
       if (tab !== gBrowser.selectedTab) {
         app.select(id);
-      } else if (!pressing && !camera.comfortable(id)) {
+      } else if (!app.quiet && !pressing && !camera.comfortable(id)) {
         camera.focus(id);
       }
     },

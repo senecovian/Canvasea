@@ -110,6 +110,7 @@ Linux and macOS: never run.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
 - Pages never overlap (`core/layout.settle`, `items.separate`, gap `ROOM`): applied when a card is spawned or restored, a drag ends, a page is resized (neighbours move) and on window refit; arrow-key nudges are free. Titles, labels and arrow tags under a higher page are hidden. Notes may sit on pages.
 - `why` (card field, 140 chars, `commands.why`, key `W`, shown as "Note…"): the user's note on a page; saved with the tab, searched by Find, added to Markdown.
+- A reopened tab is placed twice (a free spot, then its saved rect on `SSTabRestoring`): `sync` re-aims a view that followed it; while `app.quiet` (ghost restore) nothing moves the view.
 - Ghost (setting `ghost`, any whole seconds, default 5, 0 = off; a `count` setting is a number field, not a segment): on `TabClose` (not a window move, not a blank page) the card's place keeps a dashed outline, dashed arrows and a prompt until it expires; hover pauses. Restore finds the SessionStore closed tab by card `uid`, so the page returns to its place. Off-screen ghosts: only the newest prompt, held at the screen edge. Ghost rects count as occupied. The canvas tests run with it off.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Tab id: session-local int from `bridge/tabs.mjs`.
