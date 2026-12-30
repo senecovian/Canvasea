@@ -31,6 +31,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvafox` (z0: grid, 
 | `bridge/persist.mjs` | SessionStore tab values |
 | `bridge/settings.mjs` | `canvafox.*` prefs: load, save, watch |
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
+| `bridge/tabbar.mjs` | hide the tab strip via vertical-tabs prefs; undo |
+| `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from `main` |
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
@@ -48,9 +50,15 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvafox` (z0: grid, 
 
 ## Install scripts
 `installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new [latest|esr]`, `existing [dir]`, `remove [dir]`; Windows uses `-Mode -Channel -FirefoxDir`; none = menu.
-Both copy all of `src/` + `loader/` from the checkout and write a chrome manifest. Adding files only, so remove = delete them.
+They download `main` as a zip and copy `src/` + `loader/` from it, so script and product update independently (`CANVAFOX_SOURCE` = a checkout instead, `CANVAFOX_ARCHIVE` = a local zip). Layout contract: `src/`, `loader/canvafox.cfg`, `loader/autoconfig.js`, `installer/canvafox.ico`.
 `new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvafox`, `~/.local/share/canvafox` or `~/Library/Application Support/Canvafox`; profiles `Profile`, `Profile-esr`.
 `existing`: refuses foreign autoconfig, Snap/Flatpak; records dirs in `applied.txt`.
+Old name (`Canvasea`): folder and profiles are moved, files and shortcuts removed. Tab values and prefs are migrated by `bridge/persist.mjs` and the loader.
+
+## Self update
+At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on `main`; if newer than installed, extracts the `main` zip to `canvafox.new` and writes the loader files. The loader swaps `canvafox.new` in at next start. Unwritable app folder -> notice to rerun the installer.
+Release = bump `src/version.txt` and push. No checksum or signature: trust is HTTPS + the GitHub account.
+
 `installer/canvafox.ico` is committed; regenerate after editing `SHAPES`: `node -e 'import("./tools/icon.mjs").then(m=>require("fs").writeFileSync("installer/canvafox.ico",m.ico()))'`. Set as window icon by root `icon="main-window"`.
 Linux and macOS: never run.
 
@@ -65,7 +73,7 @@ Linux and macOS: never run.
 - HUD "Close all" closes unpinned tabs on the second click within 4 s.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.8 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip handle at k=1.
-- Tab strip is Firefox's own. `browsing` = k >= resting zoom of the selected card; else root `cv-away` hides it (toolbar row and window buttons stay). While browsing, closing the current tab flies to the next.
+- `tabs` setting: `hide` (default; vertical tabs + hidden sidebar, window buttons in nav bar), `auto` (strip while browsing, root `cv-away` hides it zoomed out), `show`. `browsing` = k >= resting zoom of the selected card. A tab opened because another closed is always focused.
 - Zoomed out (`.cv-far`), a card under `LABEL_PX` (420) wide shows `.cv-label`: large icon + title over its lower half; centred icon only under 90.
 - Welcome pages are off via prefs; Mozilla's privacy notice and terms are left alone.
 - Camera is not persisted: windows open on the selected tab at 0.8.
@@ -95,5 +103,5 @@ Linux and macOS: never run.
 
 ## Decisions
 - The canvas is the browser: real pages as cards, no open/close mode, no thumbnails for near pages. Snapshot-card design rejected by director.
-- Familiar first (UX research): normal Firefox tab strip while browsing, canvas on zoom out.
+- Director: tab bar hidden by default; `auto`/`show` keep it.
 - Fork build removed (2026-12-30): tests run on official Firefox, what users get.

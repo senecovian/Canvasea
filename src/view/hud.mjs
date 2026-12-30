@@ -7,9 +7,9 @@ const ITEMS = [
   ["tidy", "Tidy", "Arrange pages (T)"],
   ["closeAll", "Close all", "Close every unpinned tab (click twice)"],
   null,
-  ["zoomOut", "−", "Zoom out"],
+  ["zoomOut", "", "Zoom out"],
   ["actual", "100%", "Switch between page zoom and full size"],
-  ["zoomIn", "+", "Zoom in"],
+  ["zoomIn", "", "Zoom in"],
   ["overview", "Overview", "Show everything (Ctrl+Shift+Space)"],
   null,
   ["settings", "Settings", "Canvas settings"],
@@ -24,7 +24,7 @@ export function createHud(doc) {
       continue;
     }
     const [cmd, label, title] = item;
-    buttons[cmd] = h(doc, "button", { "data-cmd": cmd, title }, label);
+    buttons[cmd] = h(doc, "button", { "data-cmd": cmd, title, "aria-label": title }, label);
     el.append(buttons[cmd]);
   }
 

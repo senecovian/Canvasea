@@ -51,6 +51,7 @@ export function createStage(doc, host) {
       host.classList.toggle("cv-tuck", toolbar === "hide" || (toolbar === "auto" && Math.abs(k - 1) < 0.001));
       hud.setZoom(k);
     },
+    setTabBar: mode => doc.documentElement.setAttribute("cv-tabs", mode),
     setMarquee(rect) {
       marquee.hidden = !rect;
       if (rect) {

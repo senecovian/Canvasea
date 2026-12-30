@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "ui.prefersReducedMotion": 1, canvafox_hint: 3 };
+const prefs = { "ui.prefersReducedMotion": 1, canvafox_hint: 3, "canvafox.updates": false };
 
 describe("canvafox on official Firefox", () => {
   let browser;
@@ -143,17 +143,56 @@ describe("canvafox on official Firefox", () => {
     });
   });
 
-  it("hides the tab strip and labels pages when zoomed out", async () => {
+  it("moves to the tab that opens after closing the last one", async () => {
+    await browser.run(async () => {
+      for (const close of ["card", "keys"]) {
+        app.camera.set({ k: 0.3, x: -900, y: -900 });
+        const old = gBrowser.selectedTab;
+        if (close === "card") {
+          app.commands.closeSelected([app.tabs.idOf(old)]);
+        } else {
+          BrowserCommands.closeTabOrWindow();
+        }
+        await waitFor(() => gBrowser.tabs.length === 1 && gBrowser.selectedTab !== old, `new tab after ${close}`);
+        await waitFor(() => app.model.camera.k === 0.8 && app.camera.comfortable(app.tabs.selectedId()), `focused after ${close}`);
+      }
+    });
+  });
+
+  it("hides the tab bar by default, with auto and show as settings", async () => {
     const r = await browser.run(async () => {
-      const strip = () => getComputedStyle(document.querySelector("#TabsToolbar-customization-target")).visibility;
+      const shown = () => !!gBrowser.selectedTab.checkVisibility({ visibilityProperty: true });
+      const mode = async value => {
+        Services.prefs.setStringPref("canvafox.tabs", value);
+        await waitFor(() => app.settings.tabs === value, value);
+        await sleep(600);
+      };
+      const hidden = shown();
+      await mode("show");
+      app.camera.zoom(0.2 / app.model.camera.k);
+      await sleep(400);
+      const zoomedShow = shown();
+      await mode("auto");
+      const zoomedAuto = shown();
+      await app.camera.focus(app.tabs.selectedId());
+      await sleep(400);
+      const nearAuto = shown();
+      await mode("hide");
+      Services.prefs.clearUserPref("canvafox.tabs");
+      return { hidden, zoomedShow, zoomedAuto, nearAuto, again: shown() };
+    });
+    assert.deepEqual(r, { hidden: false, zoomedShow: true, zoomedAuto: false, nearAuto: true, again: false });
+  });
+
+  it("labels pages when zoomed out", async () => {
+    const r = await browser.run(async () => {
       const label = () => getComputedStyle(document.querySelector(".cv-label")).display;
-      await sleep(300);
-      const near = [strip(), label()];
+      const near = label();
       app.camera.zoom(0.2 / app.model.camera.k);
       await sleep(300);
-      return { near, far: [strip(), label()] };
+      return [near, label()];
     });
-    assert.deepEqual(r, { near: ["visible", "none"], far: ["hidden", "flex"] });
+    assert.deepEqual(r, ["none", "flex"]);
   });
 
   it("zooms each page to make up for the canvas, with its own controls", async () => {

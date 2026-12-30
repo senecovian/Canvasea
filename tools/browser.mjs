@@ -33,7 +33,7 @@ export function prepare() {
   const [command, args] = windows
     ? ["powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(root, "installer", "windows.ps1"), "-Mode", "existing", "-FirefoxDir", copy]]
     : ["sh", [join(root, "installer", "unix.sh"), "existing", copy]];
-  execFileSync(command, args, { env: { ...process.env, LOCALAPPDATA: data, HOME: data, XDG_DATA_HOME: data }, stdio: "pipe" });
+  execFileSync(command, args, { env: { ...process.env, CANVAFOX_SOURCE: root, LOCALAPPDATA: data, HOME: data, XDG_DATA_HOME: data }, stdio: "pipe" });
   rmSync(data, { recursive: true, force: true });
   mkdirSync(join(resources(copy), "distribution"), { recursive: true });
   writeFileSync(join(resources(copy), "distribution", "policies.json"), JSON.stringify({ policies: { DisableAppUpdate: true, DisableTelemetry: true } }));

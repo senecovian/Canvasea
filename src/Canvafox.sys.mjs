@@ -1,6 +1,8 @@
 import { createApp } from "chrome://canvafox/content/app.mjs";
 import { hookTabbrowser } from "chrome://canvafox/content/bridge/hook.mjs";
 import { restored } from "chrome://canvafox/content/bridge/persist.mjs";
+import { loadSettings } from "chrome://canvafox/content/bridge/settings.mjs";
+import { update } from "chrome://canvafox/content/bridge/update.mjs";
 
 const apps = new WeakMap();
 const BUTTON = "canvafox-button";
@@ -36,5 +38,8 @@ export const Canvafox = {
     }
     hookTabbrowser(win);
     apps.set(win, createApp(win));
+    if (loadSettings().updates) {
+      update(win).catch(error => console.error(error));
+    }
   },
 };

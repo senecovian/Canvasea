@@ -6,7 +6,7 @@ const urls = readdirSync(pages)
   .sort()
   .map(name => `data:text/html;charset=utf-8,${encodeURIComponent(readFileSync(new URL(name, pages), "utf8"))}`);
 
-const browser = await launch(prepare(), { prefs: { canvafox_hint: 3, "canvafox.zoom": 100, "ui.systemUsesDarkTheme": 0 } });
+const browser = await launch(prepare(), { prefs: { canvafox_hint: 3, "canvafox.updates": false, "canvafox.zoom": 100, "ui.systemUsesDarkTheme": 0 } });
 
 const shot = async name => {
   await new Promise(r => setTimeout(r, 2500));

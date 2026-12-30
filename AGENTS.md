@@ -21,5 +21,6 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 - `core/` pure (node-testable). `bridge/` is the only place touching gBrowser tab/group APIs and SessionStore. `view/` builds DOM, no tab logic.
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
-- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows, no releases: users run `installer/` from a checkout.
+- Shipping a change: bump `src/version.txt`, or installed copies never update.
+- Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasea) only when the director asks. No GitHub workflows, no releases: `installer/` and self update both read `main`.
 - Stop only Firefox processes you started (the copy under `.firefox/`). Never touch the director's own browser or profiles.

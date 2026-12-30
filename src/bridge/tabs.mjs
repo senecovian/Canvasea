@@ -73,12 +73,11 @@ export function createTabs(win) {
     },
     close(list) {
       const doomed = list.map(get).filter(Boolean);
-      if (doomed.length >= all().length) {
-        this.open();
-      }
+      const opened = doomed.length >= all().length ? this.open() : null;
       for (const tab of doomed) {
         win.gBrowser.removeTab(tab, { animate: false });
       }
+      return opened;
     },
     group(list) {
       const tabs = list.map(get).filter(groupable);

@@ -4,6 +4,7 @@ import { atRest, browsing } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { saveRect } from "./bridge/persist.mjs";
+import { applyTabBar } from "./bridge/tabbar.mjs";
 import { loadSettings } from "./bridge/settings.mjs";
 import { createStage } from "./view/stage.mjs";
 import { createCamera } from "./control/camera.mjs";
@@ -35,6 +36,11 @@ export function createApp(win) {
   };
   const { model, tabs, stage } = app;
   app.rest = app.settings.zoom / 100;
+  app.applyTabBar = () => {
+    applyTabBar(app.settings.tabs);
+    stage.setTabBar(app.settings.tabs);
+  };
+  app.applyTabBar();
 
   app.defaultSize = () => {
     const { w, h } = stage.size();

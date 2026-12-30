@@ -2,18 +2,23 @@ param(
   [ValidateSet('new', 'existing', 'remove')][string]$Mode,
   [ValidateSet('latest', 'esr')][string]$Channel,
   [string]$FirefoxDir,
-  [ValidateSet('add', 'clear')][string]$Elevated
+  [ValidateSet('add', 'clear')][string]$Elevated,
+  [string]$From
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = Split-Path $PSScriptRoot -Parent
+$repo = 'senecovian/Canvasea'
 $dest = Join-Path $env:LOCALAPPDATA 'Canvafox'
+$old = Join-Path $env:LOCALAPPDATA 'Canvasea'
+$temp = $null
 $app = Join-Path $dest 'firefox'
 $marker = Join-Path $dest 'channel'
 $applied = Join-Path $dest 'applied.txt'
-$added = 'canvafox', 'canvafox.new', 'canvafox.cfg', 'defaults\pref\canvafox-autoconfig.js', 'browser\.purgecaches'
+$added = 'canvafox', 'canvafox.new', 'canvafox.download', 'canvafox.cfg', 'defaults\pref\canvafox-autoconfig.js', 'browser\.purgecaches',
+  'canvasea', 'canvasea.new', 'canvasea.cfg', 'defaults\pref\canvasea-autoconfig.js'
+$ours = 'canvafox-autoconfig.js', 'canvasea-autoconfig.js'
 $shortcuts = [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop') |
   ForEach-Object { Join-Path $_ 'Canvafox.lnk' }
 
@@ -35,13 +40,31 @@ function Clear-Canvafox($dir) {
   }
 }
 
+function Get-Source {
+  if ($script:From) { return $script:From }
+  if ($env:CANVAFOX_SOURCE) { return ($script:From = $env:CANVAFOX_SOURCE) }
+  $script:temp = Join-Path $env:TEMP "canvafox-source-$(Get-Random)"
+  New-Item -ItemType Directory -Force $script:temp | Out-Null
+  $zip = $env:CANVAFOX_ARCHIVE
+  if (-not $zip) {
+    Write-Host 'Downloading the latest Canvafox...'
+    $zip = Join-Path $script:temp 'canvafox.zip'
+    Invoke-WebRequest "https://codeload.github.com/$repo/zip/refs/heads/main" -OutFile $zip -UseBasicParsing
+  }
+  Expand-Archive $zip "$($script:temp)\out" -Force
+  $script:From = (Get-ChildItem "$($script:temp)\out" -Directory | Select-Object -First 1).FullName
+  if (-not (Test-Path "$($script:From)\loader\canvafox.cfg")) { throw 'The download does not contain Canvafox.' }
+  $script:From
+}
+
 function Add-Canvafox($dir) {
+  $from = Get-Source
   Clear-Canvafox $dir
-  Copy-Item "$repo\src" "$dir\canvafox" -Recurse
+  Copy-Item "$from\src" "$dir\canvafox" -Recurse
   Set-Content "$dir\canvafox\chrome.manifest" 'content canvafox ./' -Encoding ascii
   New-Item -ItemType Directory -Force "$dir\defaults\pref" | Out-Null
-  Copy-Item "$repo\loader\canvafox.cfg" $dir
-  Copy-Item "$repo\loader\autoconfig.js" "$dir\defaults\pref\canvafox-autoconfig.js"
+  Copy-Item "$from\loader\canvafox.cfg" $dir
+  Copy-Item "$from\loader\autoconfig.js" "$dir\defaults\pref\canvafox-autoconfig.js"
   Set-Content "$dir\browser\.purgecaches" '' -Encoding ascii
 }
 
@@ -59,8 +82,9 @@ function Invoke-OnFirefox($task, $dir) {
     if ($task -eq 'add') { Add-Canvafox $dir } else { Clear-Canvafox $dir }
     return
   }
+  $extra = if ($task -eq 'add') { " -From `"$(Get-Source)`"" }
   Write-Host 'Windows will ask for permission to change that Firefox.'
-  $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Elevated $task -FirefoxDir `"$dir`""
+  $arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Elevated $task -FirefoxDir `"$dir`"$extra"
   $process = Start-Process powershell -Verb RunAs -ArgumentList $arguments -Wait -PassThru
   if ($process.ExitCode -ne 0) { throw 'Changing that Firefox failed.' }
 }
@@ -75,7 +99,7 @@ function Find-Firefox {
 }
 
 function Get-Running {
-  Get-Process firefox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app\*" }
+  Get-Process firefox -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$app\*" -or $_.Path -like "$old\firefox\*" }
 }
 
 function Assert-Closed {
@@ -85,6 +109,21 @@ function Assert-Closed {
       Start-Sleep -Seconds 1
     }
   }
+}
+
+function Move-OldInstall {
+  if (-not (Test-Path $old)) { return }
+  New-Item -ItemType Directory -Force $dest | Out-Null
+  foreach ($name in 'Profile', 'Profile-esr', 'channel', 'applied.txt', 'firefox') {
+    if ((Test-Path "$old\$name") -and -not (Test-Path "$dest\$name")) { Move-Item "$old\$name" "$dest\$name" }
+  }
+  $stale = @("$old\Canvasea.ico", "$old\Uninstall.exe")
+  if (-not $env:CANVAFOX_NO_SHORTCUTS) {
+    $stale += $shortcuts -replace 'Canvafox\.lnk$', 'Canvasea.lnk'
+    Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasea' -ErrorAction SilentlyContinue
+  }
+  $stale | Where-Object { Test-Path $_ } | Remove-Item -Force
+  if (-not (Get-ChildItem $old -Force)) { Remove-Item $old -Force }
 }
 
 function Get-Firefox {
@@ -123,15 +162,17 @@ function Get-Firefox {
 
 function Install-Copy {
   Assert-Closed
+  Move-OldInstall
   if (-not (Test-Firefox $app) -or -not (Test-Path $marker) -or (Get-Content $marker) -ne $Channel) { Get-Firefox }
   Add-Canvafox $app
   $icons = "$app\browser\chrome\icons\default"
   New-Item -ItemType Directory -Force $icons | Out-Null
-  Copy-Item "$PSScriptRoot\canvafox.ico" "$icons\main-window.ico" -Force
-  Copy-Item "$PSScriptRoot\canvafox.ico" "$dest\Canvafox.ico" -Force
+  $icon = "$(Get-Source)\installer\canvafox.ico"
+  Copy-Item $icon "$icons\main-window.ico" -Force
+  Copy-Item $icon "$dest\Canvafox.ico" -Force
   $profileDir = Join-Path $dest $(if ($Channel -eq 'esr') { 'Profile-esr' } else { 'Profile' })
   $shell = New-Object -ComObject WScript.Shell
-  foreach ($path in $shortcuts) {
+  foreach ($path in $shortcuts | Where-Object { -not $env:CANVAFOX_NO_SHORTCUTS }) {
     $link = $shell.CreateShortcut($path)
     $link.TargetPath = "$app\firefox.exe"
     $link.Arguments = "-profile `"$profileDir`""
@@ -149,7 +190,7 @@ function Add-ToExisting {
   $dir = "$dir".Trim('"').TrimEnd('\')
   if (-not (Test-Firefox $dir)) { throw "No Firefox in $dir. The Microsoft Store version cannot be changed." }
   $other = Get-ChildItem "$dir\defaults\pref\*.js" -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -ne 'canvafox-autoconfig.js' -and (Select-String -Path $_.FullName -Pattern 'general\.config\.filename' -Quiet) }
+    Where-Object { $_.Name -notin $ours -and (Select-String -Path $_.FullName -Pattern 'general\.config\.filename' -Quiet) }
   if ($other) { throw "That Firefox already loads another startup configuration ($($other[0].Name)). Use the separate copy." }
   Invoke-OnFirefox add $dir
   New-Item -ItemType Directory -Force $dest | Out-Null
@@ -158,11 +199,13 @@ function Add-ToExisting {
 }
 
 function Remove-All {
+  Assert-Closed
+  Move-OldInstall
   $targets = @()
   if (Test-Path $applied) { $targets += Get-Content $applied }
   $targets += $FirefoxDir, (Find-Firefox)
   foreach ($dir in $targets | Select-Object -Unique) {
-    if ($dir -and (Test-Path (Join-Path $dir 'canvafox.cfg'))) {
+    if ($dir -and ((Test-Path "$dir\canvafox.cfg") -or (Test-Path "$dir\canvasea.cfg"))) {
       Invoke-OnFirefox clear $dir
       Write-Host "Removed from $dir. Restart Firefox."
     }
@@ -179,7 +222,12 @@ function Remove-All {
   Write-Host 'Canvafox removed.'
 }
 
+function Remove-Temp {
+  if ($script:temp) { Remove-Item -Recurse -Force $script:temp -ErrorAction SilentlyContinue }
+}
+
 trap {
+  Remove-Temp
   Write-Host $_.Exception.Message -ForegroundColor Red
   exit 1
 }
@@ -208,3 +256,4 @@ switch ($Mode) {
   'existing' { Add-ToExisting }
   'remove' { Remove-All }
 }
+Remove-Temp

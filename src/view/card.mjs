@@ -17,9 +17,9 @@ export function createCard(doc, id) {
   const title = h(doc, "span", { class: "cv-title" });
   const site = h(doc, "span", { class: "cv-site" });
   const close = h(doc, "button", { class: "cv-close", title: "Close tab", "aria-label": "Close tab" });
-  const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, text);
-  const level = step(0, "100%", "Reset page zoom");
-  const zoom = h(doc, "span", { class: "cv-zoom" }, step(-1, "−", "Make page smaller"), level, step(1, "+", "Make page bigger"));
+  const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, ...text);
+  const level = step(0, ["100%"], "Reset page zoom");
+  const zoom = h(doc, "span", { class: "cv-zoom" }, step(-1, [], "Make page smaller"), level, step(1, [], "Make page bigger"));
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
@@ -46,7 +46,7 @@ export function createCard(doc, id) {
       label.hidden = !small;
       label.classList.toggle("cv-tiny", box.w < 90);
       head.classList.toggle("cv-small", small);
-      place(head, { x: box.x, y: box.y - 30, w: box.w, h: 26 });
+      place(head, { x: Math.round(box.x), y: Math.round(box.y) - 30, w: Math.round(box.w), h: 26 });
       place(size, { x: box.x + box.w - 12, y: box.y + box.h - 12, w: 24, h: 24 });
       for (const el of all) {
         el.style.zIndex = z;

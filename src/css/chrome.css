@@ -1,9 +1,13 @@
+:root[canvafox][cv-tabs="hide"] :is(#sidebar-container, #sidebar-launcher-splitter, #sidebar-button) {
+  display: none !important;
+}
+
 #TabsToolbar-customization-target,
 #vertical-tabs {
   transition: opacity 150ms ease, visibility 150ms;
 }
 
-:root[canvafox][cv-away]:not([inDOMFullscreen]) :is(#TabsToolbar-customization-target, #vertical-tabs) {
+:root[canvafox][cv-tabs="auto"][cv-away]:not([inDOMFullscreen]) :is(#TabsToolbar-customization-target, #vertical-tabs) {
   visibility: hidden;
   opacity: 0;
 }

@@ -20,7 +20,7 @@ export function attachSync(app) {
       app.render();
       const id = tabs.selectedId();
       const closing = event.detail?.previousTab?.closing;
-      if (!app.quiet && (!closing || app.browsing) && (closing || fresh || !camera.comfortable(id))) {
+      if (!app.quiet && (fresh || (closing ? app.browsing : !camera.comfortable(id)))) {
         camera.focus(id, atRest(model.camera.k, app.settings.zoom / 100) ?? undefined);
       }
     },
@@ -78,6 +78,7 @@ export function attachSync(app) {
     const { zoom } = app.settings;
     app.settings = next;
     stage.panel.update(next);
+    app.applyTabBar();
     if (next.zoom !== zoom) {
       app.rest = next.zoom / 100;
     }

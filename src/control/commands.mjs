@@ -42,9 +42,12 @@ export function createCommands(app) {
         return;
       }
       app.quiet = true;
-      tabs.close(ids);
+      const opened = tabs.close(ids);
       app.quiet = false;
       app.render();
+      if (opened) {
+        app.camera.focus(opened);
+      }
     },
     closeAll() {
       const doomed = app.list.filter(i => !i.tab.pinned).map(i => i.id);
