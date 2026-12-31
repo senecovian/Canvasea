@@ -137,7 +137,7 @@ export function attachPointer(app) {
   });
 
   const finish = event => {
-    if (event.pointerId !== drag?.pointer) {
+    if (!drag || (event.type !== "deactivate" && event.pointerId !== drag.pointer)) {
       return;
     }
     drag.wrap.stop();
@@ -150,10 +150,8 @@ export function attachPointer(app) {
     host.classList.remove("cv-dragging", "cv-held");
     drag = null;
   };
-  host.addEventListener("pointerup", finish);
-  host.addEventListener("pointercancel", finish);
-  host.addEventListener("lostpointercapture", finish);
-  app.win.addEventListener("pointerup", finish);
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => host.addEventListener(type, finish));
+  ["pointerup", "deactivate"].forEach(type => app.win.addEventListener(type, finish));
 
   host.addEventListener("click", event => {
     const { target } = event;

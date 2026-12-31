@@ -11,6 +11,7 @@
 ### Changed
 
 - Clicking a zoomed-out page now goes into the page and the view stays where it is, until the page is small enough to show its big label; then a click flies to it. Settings: **Click pages when zoomed out**.
+- A page you drop stays where you drop it, and the pages under it move aside.
 - **Tidy** floats on its own in the toolbar, apart from Settings.
 - Moving or resizing something at the edge of the canvas now pans the view, so it stays in sight. A page or note you move stops at the edge of the screen; keep pushing and the canvas pans under it. The selection box does the same. The longer you hold, the faster it goes. Panning still loops the cursor.
 

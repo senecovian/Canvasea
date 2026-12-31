@@ -1,5 +1,5 @@
 import { contains } from "../core/geometry.mjs";
-import { follow, groupRect, refit, settle } from "../core/layout.mjs";
+import { follow, groupRect, makeRoom, refit, settle } from "../core/layout.mjs";
 import { moveStroke, strokeRect } from "../core/strokes.mjs";
 
 const copy = ({ x, y, w, h }) => ({ x, y, w, h });
@@ -58,6 +58,33 @@ export function createItems(app) {
         Object.assign(card, spot);
         return moved;
       });
+    },
+    makeRoom(ids) {
+      const fixed = ids.map(id => model.cards.get(id)).filter(Boolean);
+      if (!fixed.length) {
+        return [];
+      }
+      const others = [...model.cards].filter(([id]) => !ids.includes(id)).map(([id, card]) => ({ id, ...copy(card) }));
+      const moves = makeRoom(fixed, others);
+      const ride = (id, r) => {
+        const on = ids.includes(id) ? null : moves.find(({ before }) => contains(before, r.x + r.w / 2, r.y + r.h / 2));
+        return on ? [on.after.x - on.before.x, on.after.y - on.before.y] : [0, 0];
+      };
+      for (const note of notes.all()) {
+        const [dx, dy] = ride(note.id, note);
+        note.x += dx;
+        note.y += dy;
+      }
+      if (moves.length && notes.strokes().length) {
+        notes.setStrokes(notes.strokes().map(s => {
+          const [dx, dy] = ride(s.id, strokeRect(s));
+          return dx || dy ? moveStroke(s, dx, dy) : s;
+        }));
+      }
+      for (const { after: { id, x, y } } of moves) {
+        Object.assign(model.cards.get(id), { x, y });
+      }
+      return moves.map(({ after }) => after.id);
     },
     arrange(positions) {
       const before = new Map([...model.cards].map(([id, card]) => [id, copy(card)]));

@@ -367,6 +367,59 @@ describe("canvasfox on official Firefox", () => {
     });
   });
 
+  it("keeps a dropped page in place and ends a drag when the window loses focus", async () => {
+    const r = await browser.run(async () => {
+      const tabs = [await addPage("One", "#fdd"), await addPage("Two", "#dfd"), await addPage("Three", "#ddf")];
+      app.render();
+      const ids = tabs.map(t => app.tabs.idOf(t));
+      const cards = ids.map(id => app.model.cards.get(id));
+      cards.forEach((c, i) => Object.assign(c, { x: 40000 + i * (c.w + 80), y: 40000 }));
+      const note = app.notes.get(app.notes.create({ point: { x: 0, y: 0 }, text: "rider" }));
+      app.notes.activate(null);
+      Object.assign(note, { x: cards[1].x + 300, y: cards[1].y + 200 });
+      const spot = { x: note.x - cards[1].x, y: note.y - cards[1].y };
+      app.render();
+      const grab = async () => {
+        await app.camera.focus(ids[0], 0.5);
+        await frames();
+        const title = app.cards.get(ids[0]).head.querySelector(".cv-title");
+        mouse(title, "mousedown", 4, 8);
+        return at(title, 4, 8);
+      };
+      const send = (type, x, y) => window.synthesizeMouseEvent(type, x, y, { button: 0, buttons: type === "mouseup" ? 0 : 1, clickCount: 1 }, { isDOMEventSynthesized: true });
+      const [x, y] = await grab();
+      send("mousemove", x + 60, y + 10);
+      send("mousemove", x + 150, y + 10);
+      await frames();
+      const held = { x: cards[0].x, y: cards[0].y };
+      send("mouseup", x + 150, y + 10);
+      await sleep(400);
+      const apart = cards.every((a, i) => cards.slice(i + 1).every(b => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+      const stays = held.x === cards[0].x && held.y === cards[0].y;
+      const rides = cards[1].x !== 40000 + cards[1].w + 80 && Math.hypot(note.x - cards[1].x - spot.x, note.y - cards[1].y - spot.y) < 1;
+      app.commands.undo();
+      const undone = cards[1].x === 40000 + cards[1].w + 80;
+      const [ax, ay] = await grab();
+      const edge = gBrowser.tabbox.getBoundingClientRect().right - 3;
+      send("mousemove", ax + 60, ay);
+      send("mousemove", edge, ay);
+      await sleep(150);
+      const running = app.steady;
+      const other = window.openDialog("about:blank", "_blank", "chrome,width=200,height=200");
+      await waitFor(() => !document.querySelector(".cv-dragging"), "drag ends on focus loss");
+      const from = app.model.camera.x;
+      await sleep(200);
+      const still = app.model.camera.x === from && !app.steady;
+      other.close();
+      window.focus();
+      send("mouseup", edge, ay);
+      app.notes.erase([note.id]);
+      app.history.clear();
+      return { apart, stays, rides, undone, running, still };
+    });
+    assert.deepEqual(r, { apart: true, stays: true, rides: true, undone: true, running: true, still: true });
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");

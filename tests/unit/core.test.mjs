@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bounds, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
-import { CARD, dropTarget, freeSlot, groupRect, refit, ROOM, settle, tidy } from "../../src/core/layout.mjs";
+import { CARD, dropTarget, freeSlot, groupRect, makeRoom, refit, ROOM, settle, tidy } from "../../src/core/layout.mjs";
 import { springAt } from "../../src/core/spring.mjs";
 
 const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
@@ -69,4 +69,14 @@ test("refit resizes window-sized cards without overlap", () => {
   assert.deepEqual(cards.map(c => c.w), [1920, 1920, CARD.w]);
   assert.equal(overlapping(cards), false);
   assert.equal(refit(cards, { w: 1920, h: 1000 }), false);
+});
+
+test("a dropped page stays and pushes only the pages in its way", () => {
+  const w = 1000;
+  const h = 600;
+  const row = [0, 1, 2].map(i => ({ id: i, x: i * (w + ROOM.x), y: 0, w, h }));
+  const close = [{ id: 8, x: 9000, y: 0, w, h }, { id: 9, x: 9000 + w + 5, y: 0, w, h }];
+  const moves = makeRoom([{ x: -900, y: 0, w, h }], [...row, ...close]);
+  assert.deepEqual(moves.map(m => [m.after.id, m.after.x - m.before.x, m.after.y]), [[0, 180, 0], [1, 180, 0], [2, 180, 0]]);
+  assert.deepEqual(makeRoom([{ x: 5000, y: 5000, w, h }], row), []);
 });

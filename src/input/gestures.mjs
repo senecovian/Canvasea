@@ -97,8 +97,7 @@ export function createGestures(app) {
             regroup(ids.filter(id => model.cards.has(id)));
           }
           app.glide(() => {
-            items.separate(ids);
-            items.save(ids);
+            items.save([...ids, ...items.makeRoom(ids)]);
             done();
             app.render();
           });

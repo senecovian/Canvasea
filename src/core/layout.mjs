@@ -16,8 +16,10 @@ export function groupRect(rects) {
 
 export const ROOM = { x: 80, y: 160 };
 
+const crowds = (x, y, rect, o) => x < o.x + o.w + ROOM.x && o.x < x + rect.w + ROOM.x && y < o.y + o.h + ROOM.y && o.y < y + rect.h + ROOM.y;
+
 export function settle(rect, others) {
-  const hits = (x, y) => others.some(o => x < o.x + o.w + ROOM.x && o.x < x + rect.w + ROOM.x && y < o.y + o.h + ROOM.y && o.y < y + rect.h + ROOM.y);
+  const hits = (x, y) => others.some(o => crowds(x, y, rect, o));
   if (!hits(rect.x, rect.y)) {
     return { x: rect.x, y: rect.y };
   }
@@ -35,6 +37,25 @@ export function settle(rect, others) {
     }
   }
   return best;
+}
+
+export function makeRoom(fixed, others) {
+  const b = bounds(fixed);
+  const away = o => Math.hypot(o.x + o.w / 2 - b.x - b.w / 2, o.y + o.h / 2 - b.y - b.h / 2);
+  const placed = [...fixed];
+  const pushing = [...fixed];
+  const moves = [];
+  for (const rect of [...others].sort((p, q) => away(p) - away(q))) {
+    if (!pushing.some(o => crowds(rect.x, rect.y, rect, o))) {
+      placed.push(rect);
+      continue;
+    }
+    const after = { ...rect, ...settle(rect, placed) };
+    placed.push(after);
+    pushing.push(after);
+    moves.push({ before: rect, after });
+  }
+  return moves;
 }
 
 export function freeSlot(rects, origin, size = CARD) {
