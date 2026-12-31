@@ -285,6 +285,30 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { used: ["hit", 0.35], small: ["Far", 0.85], off: ["Far", 0.85] });
   });
 
+  it("pans the canvas when a moved page goes off screen with the cursor inside", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Out", "#dff");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const card = app.model.cards.get(id);
+      const box = gBrowser.tabbox.getBoundingClientRect();
+      app.camera.set({ k: 0.5, x: box.width - (card.x + card.w) * 0.5 - 20, y: 200 - card.y * 0.5 });
+      await frames();
+      const from = app.model.camera.x;
+      const title = app.cards.get(id).head.querySelector(".cv-title");
+      const [x, y] = at(title, 4, 8);
+      mouse(title, "mousedown", 4, 8);
+      window.synthesizeMouseEvent("mousemove", x + 150, y, { buttons: 1 }, { isDOMEventSynthesized: true });
+      const inside = x + 150 < box.right - 36;
+      await sleep(500);
+      const panned = from - app.model.camera.x > 50;
+      window.synthesizeMouseEvent("mouseup", x + 150, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
+      return { inside, panned };
+    });
+    assert.deepEqual(r, { inside: true, panned: true });
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");

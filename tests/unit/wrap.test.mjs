@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createWrap, edgePush, panBoost, wrapPoint } from "../../src/core/wrap.mjs";
+import { createWrap, edgePush, leavePush, panBoost, strongest, wrapPoint } from "../../src/core/wrap.mjs";
 
 const box = { left: 0, top: 40, right: 1000, bottom: 800 };
 
@@ -49,4 +49,14 @@ test("a held edge pan speeds up to three times", () => {
   assert.equal(panBoost(0), 1);
   assert.equal(panBoost(450), 2);
   assert.equal(panBoost(5000), 3);
+});
+
+test("a moved item that goes off screen pans, further out faster", () => {
+  const view = { width: 1000, height: 600 };
+  const area = { x: 100, y: 100, w: 400, h: 300 };
+  assert.deepEqual(leavePush(area, 400, 0, view), { x: 0, y: 0 });
+  assert.deepEqual(leavePush(area, 644, 0, view), { x: 0.6, y: 0 });
+  assert.deepEqual(leavePush(area, -2000, 0, view), { x: -1.2, y: 0 });
+  assert.deepEqual(leavePush({ x: -50, y: 0, w: 1100, h: 600 }, 10, 0, view), { x: 0, y: 0 });
+  assert.deepEqual(strongest({ x: 1, y: 0 }, { x: -0.5, y: -0.2 }), { x: 1, y: -0.2 });
 });

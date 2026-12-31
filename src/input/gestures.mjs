@@ -65,6 +65,7 @@ export function createGestures(app) {
       const still = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id)).map(i => i.rect);
       return {
         scroll: true,
+        area: start && project(model.camera, start),
         move(dx, dy, event) {
           let x = dx / k;
           let y = dy / k;

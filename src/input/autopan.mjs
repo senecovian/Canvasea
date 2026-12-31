@@ -1,4 +1,4 @@
-import { edgePush, panBoost } from "../core/wrap.mjs";
+import { edgePush, leavePush, panBoost, strongest } from "../core/wrap.mjs";
 
 const MAX_MS = 50;
 
@@ -35,7 +35,11 @@ export function createAutopan(app, follow) {
     shift,
     stop,
     aim(point, from) {
-      push = edgePush(point, from, stage.host.getBoundingClientRect());
+      const box = stage.host.getBoundingClientRect();
+      push = edgePush(point, from, box);
+      if (from.area) {
+        push = strongest(push, leavePush(from.area, point.x - from.x, point.y - from.y, box));
+      }
       if (!push.x && !push.y) {
         stop();
       } else if (!frame) {
