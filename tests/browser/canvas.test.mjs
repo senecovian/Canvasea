@@ -251,18 +251,20 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, true);
   });
 
-  it("flies in on a far click, unless pages are set to take it", async () => {
+  it("sends a far click into the page until it is small enough to show its label", async () => {
     const r = await browser.run(async () => {
       const html = `<title>Far</title><body style="margin:0;height:100vh" onmousedown="document.title='hit'">`;
       const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
       await waitFor(() => tab.label === "Far", "far page");
       app.render();
       const id = app.tabs.idOf(tab);
-      const press = async () => {
+      const press = async k => {
+        tab.linkedBrowser.reload();
+        await waitFor(() => tab.label === "Far", "fresh page");
         await app.camera.focus(id);
         const card = app.model.cards.get(id);
         const { w, h } = app.stage.size();
-        app.camera.set({ k: 0.3, x: w / 2 - (card.x + card.w / 2) * 0.3, y: h / 2 - (card.y + card.h / 2) * 0.3 });
+        app.camera.set({ k, x: w / 2 - (card.x + card.w / 2) * k, y: h / 2 - (card.y + card.h / 2) * k });
         app.stage.under.focus();
         await frames();
         await sleep(200);
@@ -273,13 +275,14 @@ describe("canvasfox on official Firefox", () => {
         await sleep(600);
         return [tab.label, app.model.camera.k];
       };
-      const usual = await press();
-      Services.prefs.setBoolPref("canvasfox.farClick", true);
-      const used = await press();
+      const used = await press(0.35);
+      const small = await press(0.2);
+      Services.prefs.setBoolPref("canvasfox.farClick", false);
+      const off = await press(0.35);
       Services.prefs.clearUserPref("canvasfox.farClick");
-      return { usual, used };
+      return { used, small, off };
     });
-    assert.deepEqual(r, { usual: ["Far", 0.85], used: ["hit", 0.3] });
+    assert.deepEqual(r, { used: ["hit", 0.35], small: ["Far", 0.85], off: ["Far", 0.85] });
   });
 
   it("moves, resizes and saves a page", async () => {

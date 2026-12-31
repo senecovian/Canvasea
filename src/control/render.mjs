@@ -1,6 +1,6 @@
 import { intersects } from "../core/geometry.mjs";
 import { freeSlot, groupRect, settle } from "../core/layout.mjs";
-import { covered, headBox, liveSet, pageZoom, project, titleSeen, viewport } from "../core/view.mjs";
+import { covered, headBox, LABEL_PX, liveSet, pageZoom, project, titleSeen, viewport } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
@@ -75,7 +75,7 @@ export function createRender(app) {
       const zoom = pageZoom(card.zoom, app.rest);
       const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
       view.setZoom(shown || zoom);
-      view.shield.classList.toggle("cv-live", !!shown);
+      view.shield.classList.toggle("cv-live", !!shown && box.w >= LABEL_PX);
       if (!app.live.has(id) && (panels.park(tab) || view.shotUrl === null)) {
         view.shotUrl ??= "";
         app.shoot(id);

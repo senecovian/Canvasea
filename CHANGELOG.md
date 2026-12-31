@@ -6,11 +6,11 @@
 
 - Back, forward and reload (stop while loading) on every page header. Settings: **Page buttons**.
 - Settings to turn off **Loop cursor when panning** and **Pan at edges when dragging**.
-- Setting **Click pages when zoomed far out**, off by default: the first click goes into the page and the view stays where it is.
 - A header button steps out of a page to the view you came from. `Ctrl+Shift+Space` does the same.
 
 ### Changed
 
+- Clicking a zoomed-out page now goes into the page and the view stays where it is, until the page is small enough to show its big label; then a click flies to it. Settings: **Click pages when zoomed out**.
 - Moving or resizing something at the edge of the canvas now pans the view, so it stays in sight. The selection box does the same. The longer you hold, the faster it goes. Panning still loops the cursor.
 
 ### Fixed
