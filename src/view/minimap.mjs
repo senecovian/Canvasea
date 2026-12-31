@@ -1,4 +1,4 @@
-import { bounds } from "../core/geometry.mjs";
+import { bounds, clamp } from "../core/geometry.mjs";
 import { h } from "./dom.mjs";
 
 const W = 200;
@@ -10,22 +10,29 @@ export function createMinimap(doc) {
   const canvas = h(doc, "canvas", {});
   const el = h(doc, "div", { class: "cv-map", title: "Click or drag to move around", hidden: "" }, canvas);
   let scale = null;
+  let held = false;
 
   return {
     el,
     toWorld(event) {
       const box = canvas.getBoundingClientRect();
-      return { x: (event.clientX - box.left - scale.x) / scale.k, y: (event.clientY - box.top - scale.y) / scale.k };
+      return { x: (clamp(event.clientX - box.left, 0, W) - scale.x) / scale.k, y: (clamp(event.clientY - box.top, 0, H) - scale.y) / scale.k };
+    },
+    hold(on) {
+      held = on;
     },
     draw(items, view) {
       const content = items && bounds(items.map(i => i.rect));
-      el.hidden = !content || (content.x >= view.x && content.y >= view.y && content.x + content.w <= view.x + view.w && content.y + content.h <= view.y + view.h);
+      el.hidden = !content || (!held && content.x >= view.x && content.y >= view.y && content.x + content.w <= view.x + view.w && content.y + content.h <= view.y + view.h);
       if (el.hidden) {
         return;
       }
-      const all = bounds([content, view]);
-      const k = Math.min((W - PAD * 2) / all.w, (H - PAD * 2) / all.h);
-      scale = { k, x: (W - all.w * k) / 2 - all.x * k, y: (H - all.h * k) / 2 - all.y * k };
+      if (!held) {
+        const all = bounds([content, view]);
+        const fit = Math.min((W - PAD * 2) / all.w, (H - PAD * 2) / all.h);
+        scale = { k: fit, x: (W - all.w * fit) / 2 - all.x * fit, y: (H - all.h * fit) / 2 - all.y * fit };
+      }
+      const { k } = scale;
       const dpr = win.devicePixelRatio;
       canvas.width = W * dpr;
       canvas.height = H * dpr;

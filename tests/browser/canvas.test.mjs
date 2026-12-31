@@ -1363,6 +1363,53 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: ["system", false], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
   });
 
+  it("moves the view evenly while dragging on the map, over pages too", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Mapped", "#eef");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id, 0.5);
+      const start = app.model.camera;
+      app.camera.set({ ...start, x: start.x - 6000, y: start.y - 3000 });
+      app.model.selection.clear();
+      await frames();
+      const { map } = app.stage;
+      const { w, h } = app.stage.size();
+      const middle = () => ({ x: (w / 2 - app.model.camera.x) / 0.5, y: (h / 2 - app.model.camera.y) / 0.5 });
+      const area = map.el.getBoundingClientRect();
+      const spot = c => {
+        const a = map.toWorld({ clientX: area.left, clientY: area.top });
+        const b = map.toWorld({ clientX: area.left + 100, clientY: area.top });
+        const k = 100 / (b.x - a.x);
+        return [area.left + (c.x - a.x) * k, area.top + (c.y - a.y) * k];
+      };
+      const card = app.model.cards.get(id);
+      const from = middle();
+      const [x, y] = spot(from);
+      const [tx, ty] = spot({ x: card.x + card.w / 2, y: card.y + card.h / 2 });
+      const send = (type, px, py) => window.synthesizeMouseEvent(type, px, py, { button: 0, buttons: type === "mouseup" ? 0 : 1, clickCount: 1 }, { isDOMEventSynthesized: true });
+      send("mousedown", x + 2, y + 1);
+      const grabbed = Math.hypot(middle().x - from.x, middle().y - from.y) < 1;
+      const steps = [];
+      let last = middle();
+      let hidden = false;
+      for (let i = 1; i <= 10; i++) {
+        send("mousemove", x + 2 + (tx - x) * i / 10, y + 1 + (ty - y) * i / 10);
+        await frames();
+        const now = middle();
+        steps.push(Math.hypot(now.x - last.x, now.y - last.y));
+        last = now;
+        hidden ||= map.el.hidden;
+      }
+      send("mouseup", tx + 2, ty + 1);
+      await frames();
+      const even = Math.max(...steps) / Math.min(...steps) < 1.2;
+      const arrived = Math.hypot(last.x - card.x - card.w / 2, last.y - card.y - card.h / 2) < card.w * 0.2;
+      return { grabbed, even, hidden, arrived };
+    });
+    assert.deepEqual(r, { grabbed: true, even: true, hidden: false, arrived: true });
+  });
+
   it("shows the map only when something is out of view", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Far", "#eef");

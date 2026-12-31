@@ -1,6 +1,7 @@
-import { toWorld } from "../core/geometry.mjs";
+import { contains, toWorld } from "../core/geometry.mjs";
 import { inkOf } from "../core/brush.mjs";
 import { INKS, NOTE, SHEET } from "../core/notes.mjs";
+import { viewport } from "../core/view.mjs";
 
 const LABEL = { w: 360, h: 100, font: 24 };
 
@@ -68,16 +69,30 @@ export function attachSheet(app) {
   under.addEventListener("pointerup", finish);
   under.addEventListener("pointercancel", finish);
 
+  let grip = null;
   const travel = event => {
     const { x, y } = map.toWorld(event);
     const { w, h } = stage.size();
     const { k } = model.camera;
-    app.camera.set({ k, x: w / 2 - x * k, y: h / 2 - y * k });
+    app.camera.set({ k, x: w / 2 - (x + grip.x) * k, y: h / 2 - (y + grip.y) * k });
   };
   map.el.addEventListener("pointerdown", event => {
     event.preventDefault();
     map.el.setPointerCapture(event.pointerId);
+    const { w, h } = stage.size();
+    const seen = viewport(model.camera, w, h);
+    const { x, y } = map.toWorld(event);
+    grip = contains(seen, x, y) ? { x: seen.x + seen.w / 2 - x, y: seen.y + seen.h / 2 - y } : { x: 0, y: 0 };
+    map.hold(true);
     travel(event);
   });
-  map.el.addEventListener("pointermove", event => event.buttons & 1 && travel(event));
+  map.el.addEventListener("pointermove", event => grip && event.buttons & 1 && travel(event));
+  const release = () => {
+    if (grip) {
+      grip = null;
+      map.hold(false);
+      app.schedule();
+    }
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => map.el.addEventListener(type, release));
 }

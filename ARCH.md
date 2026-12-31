@@ -111,7 +111,7 @@ Linux and macOS: never run.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves. Setting `farClick` (on): a plain click on a live page at least `LABEL_PX` wide, so without the big label (`.cv-shield.cv-live`), is replayed into the page (`input/through`) and the camera stays still. Drags, modified clicks and the context menu stay with the canvas. Smaller pages fly in.
 - Wheel zoom-in crossing `SNAP_K` 0.55 with the pointer on a page or its title flies to it at 100% (over empty canvas it zooms freely); further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
 - Reset settings leaves `updates` and `channel` as the user set them.
-- Map (`minimap`): only when zoomed out and something is off screen.
+- Map (`minimap`): only when zoomed out and something is off screen. Its scale is fixed while dragged (`map.hold`) and refits on release; grabbing the view box keeps the grip, a press elsewhere centres there.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores. A pan keeps panning over pages until a 400ms pause or pointer move.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.10.2
+
+### Fixed
+
+- Dragging on the map no longer jumps when the view gets near a page.
+
 ## 1.4.10.1
 
 ### Added
