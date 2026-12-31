@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createWrap, edgePush, wrapPoint } from "../../src/core/wrap.mjs";
+import { createWrap, edgePush, panBoost, wrapPoint } from "../../src/core/wrap.mjs";
 
 const box = { left: 0, top: 40, right: 1000, bottom: 800 };
 
@@ -40,7 +40,13 @@ test("a cursor that never moves leaves the drag as it was", () => {
 test("an edge pushes only when the pointer heads into it", () => {
   const from = { x: 500, y: 300 };
   assert.deepEqual(edgePush({ x: 700, y: 300 }, from, box), { x: 0, y: 0 });
-  assert.deepEqual(edgePush({ x: 982, y: 300 }, from, box), { x: 0.5, y: 0 });
-  assert.deepEqual(edgePush({ x: 1500, y: 20 }, from, box), { x: 1, y: -1 });
+  assert.deepEqual(edgePush({ x: 982, y: 300 }, from, box), { x: 0.6, y: 0 });
+  assert.deepEqual(edgePush({ x: 1500, y: 20 }, from, box), { x: 1.2, y: -1.2 });
   assert.deepEqual(edgePush({ x: 990, y: 300 }, { x: 995, y: 300 }, box), { x: 0, y: 0 });
+});
+
+test("a held edge pan speeds up to three times", () => {
+  assert.equal(panBoost(0), 1);
+  assert.equal(panBoost(450), 2);
+  assert.equal(panBoost(5000), 3);
 });

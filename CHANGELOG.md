@@ -11,7 +11,7 @@
 
 ### Changed
 
-- Moving or resizing something at the edge of the canvas now pans the view, so it stays in sight. The selection box does the same. Panning still loops the cursor.
+- Moving or resizing something at the edge of the canvas now pans the view, so it stays in sight. The selection box does the same. The longer you hold, the faster it goes. Panning still loops the cursor.
 
 ### Fixed
 
