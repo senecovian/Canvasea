@@ -18,8 +18,8 @@
   <a href="#development">Development</a>
 </p>
 
-> [!NOTE]
-> Canvasfox is still under development. I personally think it's in a usable state right now but expect bugs (mainly performance issues) & daily updates.
+> [!WARNING]
+> Canvasfox is still under development. I'm daily driving it to find and fix bugs. It's usable, but expect some issues (mainly performance related) and frequent updates.
 
 > [!NOTE]
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
