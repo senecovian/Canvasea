@@ -28,7 +28,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `core/spring.mjs` | critically damped animation |
 | `core/wrap.mjs` `bridge/cursor.mjs` | a pan reaching the canvas edge moves the real cursor to the opposite side and keeps going; edge push speed |
 | `input/loop.mjs` | warps the cursor for a looping pan and repeats a warp that was not seen |
-| `input/autopan.mjs` | pans the camera while a moved or resized item, or the selection box, is held at an edge |
+| `input/through.mjs` | replays a plain click on a zoomed-out page into it |\n| `input/autopan.mjs` | pans the camera while a moved or resized item, or the selection box, is held at an edge |
 | `core/model.mjs` | cards, camera, selection |
 | `core/settings.mjs` | setting keys, options, defaults |
 | `core/hints.mjs` | hint texts and order |
@@ -108,7 +108,7 @@ Linux and macOS: never run.
 - Welcome pages are off via prefs; Mozilla's privacy notice and terms are left alone.
 - Camera is not persisted: windows open on the overview, never closer than page zoom.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
-- Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves. Setting `farClick` (on) lets the pointer through to live pages at least `LABEL_PX` wide, so without the big label (`.cv-shield.cv-live`), and keeps the camera still; they are then moved by the header. Smaller pages fly in.
+- Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves. Setting `farClick` (on): a plain click on a live page at least `LABEL_PX` wide, so without the big label (`.cv-shield.cv-live`), is replayed into the page (`input/through`) and the camera stays still. Drags, modified clicks and the context menu stay with the canvas. Smaller pages fly in.
 - Wheel zoom-in crossing `SNAP_K` 0.55 with the pointer on a page or its title flies to it at 100% (over empty canvas it zooms freely); further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
 - Reset settings leaves `updates` and `channel` as the user set them.
 - Map (`minimap`): only when zoomed out and something is off screen.

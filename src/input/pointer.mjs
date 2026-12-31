@@ -4,6 +4,7 @@ import { INTERACT_K } from "../core/view.mjs";
 import { createAutopan, follow } from "./autopan.mjs";
 import { createGestures } from "./gestures.mjs";
 import { createLoop } from "./loop.mjs";
+import { createThrough } from "./through.mjs";
 
 const SLOP = 4;
 const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, .cv-ghost, button, [contenteditable=plaintext-only]";
@@ -12,6 +13,7 @@ export function attachPointer(app) {
   const { model, tabs, stage, notes, items } = app;
   const { host, under } = stage;
   const gestures = createGestures(app);
+  const through = createThrough(app);
   let drag = null;
 
   const groupFrom = el => el.closest(".cv-group")?.dataset.group;
@@ -46,7 +48,7 @@ export function attachPointer(app) {
     let click = null;
     if (model.cards.has(id)) {
       app.select(id);
-      click = far && event.target.closest(".cv-shield") ? () => app.camera.focus(id) : null;
+      click = far && event.target.closest(".cv-shield") ? () => (through.passes(event) ? through.click(event) : app.camera.focus(id)) : null;
     } else if (notes.get(id)) {
       const waits = notes.get(id).image && notes.active !== id;
       if (!waits) {
@@ -188,7 +190,7 @@ export function attachPointer(app) {
 
   host.addEventListener("dblclick", event => {
     const { target } = event;
-    if (!ours(target) || target.closest(CONTROLS) || target.closest(".cv-note-paper, .cv-note-size, .cv-size")) {
+    if (!ours(target) || through.passes(event) || target.closest(CONTROLS) || target.closest(".cv-note-paper, .cv-note-size, .cv-size")) {
       return;
     }
     const id = app.pick(target, stage.local(event));

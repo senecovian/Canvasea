@@ -253,7 +253,7 @@ describe("canvasfox on official Firefox", () => {
 
   it("sends a far click into the page until it is small enough to show its label", async () => {
     const r = await browser.run(async () => {
-      const html = `<title>Far</title><body style="margin:0;height:100vh" onmousedown="document.title='hit'">`;
+      const html = `<title>Far</title><body style="margin:0;height:100vh" onmousedown="document.title=event.isTrusted&&navigator.userActivation.isActive?'hit':'weak'">`;
       const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
       await waitFor(() => tab.label === "Far", "far page");
       app.render();
@@ -307,6 +307,61 @@ describe("canvasfox on official Firefox", () => {
       return { inside, panned };
     });
     assert.deepEqual(r, { inside: true, panned: true });
+  });
+
+  it("keeps canvas gestures on a zoomed out page that takes clicks", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Keep", "#fef");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const run = async name => {
+        await app.camera.focus(id);
+        const card = app.model.cards.get(id);
+        const { w, h } = app.stage.size();
+        app.camera.set({ k: 0.35, x: w / 2 - (card.x + card.w / 2) * 0.35, y: h / 2 - (card.y + card.h / 2) * 0.35 });
+        app.model.selection.clear();
+        app.stage.under.focus();
+        app.render();
+        await sleep(300);
+        const box = gBrowser.tabbox.getBoundingClientRect();
+        const send = (type, dx, button, buttons, modifiers = 0) => window.synthesizeMouseEvent(type, box.left + w / 2 + dx, box.top + h / 2 - 30, { button, buttons, modifiers, clickCount: 1 }, { isDOMEventSynthesized: true });
+        const camera = app.model.camera.x;
+        const place = card.x;
+        const button = name === "middle" ? 1 : name === "menu" ? 2 : 0;
+        const buttons = [1, 4, 2][button];
+        const keys = name === "shift" ? Event.SHIFT_MASK : 0;
+        app.spaceHeld = name === "space";
+        send("mousedown", 0, button, buttons, keys);
+        await frames();
+        if (name === "menu") {
+          send("contextmenu", 0, 2, 2);
+        } else if (name !== "shift") {
+          send("mousemove", 60, button, buttons);
+          await frames();
+          send("mousemove", 120, button, buttons);
+          await frames();
+        }
+        send("mouseup", name === "shift" || name === "menu" ? 0 : 120, button, 0, keys);
+        await sleep(400);
+        app.spaceHeld = false;
+        const popup = document.getElementById("canvasfox-menu");
+        const out = { panned: app.model.camera.x !== camera, moved: card.x !== place, selected: app.model.selection.has(id), menu: !!popup };
+        popup?.hidePopup();
+        return out;
+      };
+      const out = {};
+      for (const name of ["left", "middle", "space", "shift", "menu"]) {
+        out[name] = await run(name);
+      }
+      return out;
+    });
+    assert.deepEqual(r, {
+      left: { panned: false, moved: true, selected: true, menu: false },
+      middle: { panned: true, moved: false, selected: false, menu: false },
+      space: { panned: true, moved: false, selected: false, menu: false },
+      shift: { panned: false, moved: false, selected: true, menu: false },
+      menu: { panned: false, moved: false, selected: true, menu: true },
+    });
   });
 
   it("moves, resizes and saves a page", async () => {

@@ -83,7 +83,6 @@ export function createStage(doc, host) {
       dress(host, look);
       host.setAttribute("cv-bar", look.toolbarPlace);
       host.setAttribute("cv-nav", look.pageButtons);
-      host.classList.toggle("cv-use", look.farClick);
       host.style.setProperty("--cv-bar", `${barHeight(look)}px`);
       hud.update(look);
     },
