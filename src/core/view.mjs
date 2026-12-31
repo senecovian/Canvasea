@@ -67,6 +67,11 @@ export function comfortable(cam, r, vw, vh) {
   return cam.k >= INTERACT_K && seen >= 0.6 * Math.min(s.w * s.h, vw * vh);
 }
 
+export function holds(cam, r, vw, vh) {
+  const s = project(cam, r);
+  return contains({ x: 0, y: 0, w: vw, h: vh }, s.x + s.w / 2, s.y + s.h / 2);
+}
+
 export function liveSet(cam, cards, vw, vh, selected, limit = LIVE_LIMIT) {
   const screen = { ...toWorld(cam, -100, -100), w: (vw + 200) / cam.k, h: (vh + 200) / cam.k };
   const center = toWorld(cam, vw / 2, vh / 2);

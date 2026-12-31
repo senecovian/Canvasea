@@ -79,6 +79,7 @@ export function createCommands(app) {
       commands.deleteItems(commands.closable());
       app.camera.focus(tabs.selectedId());
     },
+    leave: () => app.camera.leave(),
     pageZoom(id, step) {
       const card = model.cards.get(id);
       const tab = tabs.get(id);

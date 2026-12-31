@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, restZoom, stepFactor, stepZoom, LIVE_LIMIT, titleSeen } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, holds, linkPath, liveSet, project, snapTarget, browsing, pageZoom, restZoom, stepFactor, stepZoom, LIVE_LIMIT, titleSeen } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
@@ -87,4 +87,11 @@ test("page zoom returns to the resting zoom after zooming out from full size", (
   assert.equal(restZoom(0.9, 0.85, 1), 1);
   assert.equal(restZoom(0.79, 0.85, 1), 0.85);
   assert.equal(restZoom(0.85, 0.85, 1), 0.85);
+});
+
+test("a remembered view counts only while it holds the page centre", () => {
+  const cam = { x: 0, y: 0, k: 0.5 };
+  assert.ok(holds(cam, card(0), 1280, 800));
+  assert.ok(holds(cam, card(1800), 1280, 800));
+  assert.ok(!holds(cam, card(2000), 1280, 800));
 });

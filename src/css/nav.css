@@ -55,3 +55,30 @@
 .cv-far .cv-head.cv-small .cv-nav {
   display: none;
 }
+
+.cv-out {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent center / 14px no-repeat url("chrome://browser/skin/fullscreen-exit.svg");
+  -moz-context-properties: fill;
+  fill: var(--cv-dim);
+  opacity: 0;
+
+  .cv-head:hover &,
+  .cv-head.cv-current & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background-color: var(--cv-line);
+  }
+
+  :root[cv-away] &,
+  .cv-head.cv-small & {
+    display: none;
+  }
+}

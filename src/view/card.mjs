@@ -25,12 +25,13 @@ export function createCard(doc, id) {
   const forward = go("forward", "Forward");
   const reload = go("reload", "Reload");
   const nav = h(doc, "span", { class: "cv-nav" }, back, forward, reload);
+  const out = h(doc, "button", { class: "cv-out", "data-cmd": "leave", title: "Back to the canvas", "aria-label": "Back to the canvas" });
   const why = h(doc, "button", { class: "cv-why", title: "Add a note to this page (W)" });
   const editor = h(doc, "span", { class: "cv-why-edit", contenteditable: "plaintext-only", "aria-label": "Note on this page", hidden: "" });
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", nav, icon, title, zoom, why, editor, site, close);
+  const head = part("cv-head", nav, icon, title, zoom, why, editor, site, out, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });

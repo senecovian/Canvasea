@@ -1,5 +1,5 @@
 export const ACTIONS = [
-  { id: "toggle", label: "See everything, and back", keys: ["Ctrl+Shift+Space"], everywhere: true },
+  { id: "toggle", label: "Step out to the canvas, and back", keys: ["Ctrl+Shift+Space"], everywhere: true },
   { id: "find", label: "Find a page, note or command", keys: ["/", "Ctrl+Shift+L"], everywhere: true },
   { id: "newTab", label: "New tab", keys: ["N"] },
   { id: "newNote", label: "New note", keys: ["M"] },

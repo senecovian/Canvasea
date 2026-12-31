@@ -1,6 +1,6 @@
 import { bounds, fit, zoomAt } from "../core/geometry.mjs";
 import { animate } from "../core/spring.mjs";
-import { atRest, comfortable, focusCamera, snapTarget, stepFactor } from "../core/view.mjs";
+import { atRest, comfortable, focusCamera, holds, snapTarget, stepFactor } from "../core/view.mjs";
 import { raise } from "../core/model.mjs";
 import { clearTop, headroom } from "../core/toolbar.mjs";
 
@@ -12,16 +12,24 @@ export function createCamera(app) {
   let running = null;
   let settling = 0;
   let wide = null;
+  let came = null;
+  let left = null;
+  let aim = null;
 
   const stop = () => {
     running?.cancel();
     running = null;
+    aim = null;
   };
 
   const fly = to => {
     stop();
+    aim = to;
     running = animate(win, model.camera, to, app.setCamera, { instant: reduced.matches, omega: 16 });
-    return running.finished;
+    return running.finished.then(landed => {
+      aim = aim === to ? null : aim;
+      return landed;
+    });
   };
 
   const rest = () => app.settings.zoom / 100;
@@ -37,7 +45,14 @@ export function createCamera(app) {
   };
 
   const isAt = view => !!view && ["x", "y", "k"].every(key => model.camera[key] === view[key]);
-  const zoomedOut = () => !!wide && wide.k < rest() && model.camera.k === wide.k;
+  const zoomedOut = view => !!view && view.k < rest() && model.camera.k === view.k;
+
+  const remember = () => {
+    const { x, y, k } = aim ?? model.camera;
+    if (k < rest() - 0.001) {
+      came = { view: { x, y, k }, known: new Set(model.cards.keys()) };
+    }
+  };
 
   const measure = id => {
     const { w, h } = stage.size();
@@ -58,6 +73,7 @@ export function createCamera(app) {
       if (!model.cards.has(id)) {
         return Promise.resolve();
       }
+      remember();
       raise(model, id);
       app.select(id);
       const flight = fly(camera.at(id, k));
@@ -78,7 +94,19 @@ export function createCamera(app) {
       app.setCamera(wide);
     },
     atHome: () => isAt(wide),
-    toggle: () => (zoomedOut() || isAt(all()) ? camera.focus(tabs.selectedId()) : camera.overview()),
+    leave() {
+      const id = tabs.selectedId();
+      const { w, h } = stage.size();
+      const back = came;
+      came = null;
+      if (!back?.known.has(id) || !model.cards.has(id) || !holds(back.view, model.cards.get(id), w, h)) {
+        return camera.overview();
+      }
+      stage.under.focus();
+      left = back.view;
+      return fly(left);
+    },
+    toggle: () => (zoomedOut(wide) || zoomedOut(left) || isAt(all()) ? camera.focus(tabs.selectedId()) : camera.leave()),
     zoom(factor, point) {
       if (point && factor > 1) {
         const now = win.performance.now();

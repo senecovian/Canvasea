@@ -14,7 +14,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `Canvasfox.sys.mjs` | entry |
 | `app.mjs` | wires one per-window `app` |
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
-| `control/camera.mjs` | focus (page zoom / 100%; stays at 100% when already there), overview (never closer than page zoom; a lone page is shown as `focus` shows it), home (startup overview, redone once session restore ends and on resize), toggle, zoom with snap |
+| `control/camera.mjs` | focus (page zoom / 100%; stays at 100% when already there), overview (never closer than page zoom; a lone page is shown as `focus` shows it), home (startup overview, redone once session restore ends and on resize), leave (back to the zoomed-out view the page was entered from, else overview), toggle, zoom with snap |
 | `control/commands.mjs` `control/edit.mjs` | every user command (HUD `data-cmd`, `core/keys.mjs` ids and the menu name these); edit: delete, duplicate, paste, copy, page size |
 | `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
 | `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
@@ -121,6 +121,7 @@ Linux and macOS: never run.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Mouse pans loop at the canvas edge. Moves and corner resizes pan the camera instead (only toward the edge the pointer is heading to), so the item stays in view. Marquee and drawing do neither. The offset counts only once the cursor is seen on the far side, so a platform that cannot move it (Wayland) drags as before.
 - Header buttons (`data-nav`, `tabs.nav`) act on their page without selecting it or moving the camera; reload is stop while loading. Below 420 px forward goes, below 260 px (or a small far card) all three.
+- `camera.focus` from below the resting zoom remembers that view. `leave` (header button `.cv-out`, shown only at the resting zoom, and `toggle`) returns there once, if the current page existed then and its centre is in it (`core/view.holds`).
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
