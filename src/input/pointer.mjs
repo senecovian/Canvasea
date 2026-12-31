@@ -107,7 +107,7 @@ export function attachPointer(app) {
     app.camera.stop();
     drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...(panning ? gestures.pan() : begin(event)) };
     drag.wrap = createLoop(app, drag.x, drag.y);
-    drag.pan = drag.scroll ? createAutopan(app, () => follow(drag)) : null;
+    drag.pan = drag.scroll && app.settings.edgePan ? createAutopan(app, () => follow(drag)) : null;
     host.classList.add("cv-held");
   });
 
@@ -127,7 +127,7 @@ export function attachPointer(app) {
     drag.last = { ...drag.wrap.delta(point, event.timeStamp), event };
     follow(drag);
     drag.pan?.aim(point, drag);
-    if (drag.loop && event.pointerType === "mouse") {
+    if (drag.loop && app.settings.loop && event.pointerType === "mouse") {
       drag.wrap.aim(point, event.timeStamp);
     }
   });

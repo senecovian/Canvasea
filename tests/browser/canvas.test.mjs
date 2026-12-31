@@ -226,6 +226,31 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { panned: true, anchored: true, picked: true });
   });
 
+  it("leaves the camera alone at the edge when edge panning is off", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.edgePan", false);
+      const tab = await addPage("Still", "#ffd");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const card = app.model.cards.get(id);
+      app.camera.set({ k: 0.5, x: 200 - card.x * 0.5, y: 200 - card.y * 0.5 });
+      await frames();
+      const from = app.model.camera.x;
+      const title = app.cards.get(id).head.querySelector(".cv-title");
+      const [, y] = at(title, 4, 8);
+      const edge = gBrowser.tabbox.getBoundingClientRect().right - 2;
+      mouse(title, "mousedown", 4, 8);
+      window.synthesizeMouseEvent("mousemove", edge, y, { buttons: 1 }, { isDOMEventSynthesized: true });
+      await sleep(400);
+      window.synthesizeMouseEvent("mouseup", edge, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
+      const still = app.model.camera.x === from;
+      Services.prefs.clearUserPref("canvasfox.edgePan");
+      return still;
+    });
+    assert.equal(r, true);
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");

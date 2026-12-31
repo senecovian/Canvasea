@@ -95,3 +95,8 @@ test("a remembered view counts only while it holds the page centre", () => {
   assert.ok(holds(cam, card(1800), 1280, 800));
   assert.ok(!holds(cam, card(2000), 1280, 800));
 });
+
+test("cursor looping and edge panning are on unless turned off", () => {
+  assert.equal(valid("loop", "nope"), true);
+  assert.equal(valid("edgePan", false), false);
+});

@@ -5,6 +5,7 @@
 ### Added
 
 - Back, forward and reload (stop while loading) on every page header. Settings: **Page buttons**.
+- Settings to turn off **Loop cursor when panning** and **Pan at edges when dragging**.
 - A header button steps out of a page to the view you came from. `Ctrl+Shift+Space` does the same.
 
 ### Changed

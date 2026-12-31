@@ -9,6 +9,8 @@ export const SETTINGS = [
   { key: "accent", section: "Look", label: "Accent", swatch: true, fallback: "#0a84ff", options: [["#0a84ff", "Blue"], ["#8e4ec6", "Purple"], ["#e93d82", "Pink"], ["#f76b15", "Orange"], ["#30a46c", "Green"], ["#6b7280", "Gray"]] },
   { key: "tabs", section: "Look", label: "Tab bar", fallback: "hide", options: [["hide", "Hide"], ["auto", "Auto"], ["show", "Show"]] },
   { key: "zoom", section: "Canvas", label: "Page zoom", fallback: 85, options: [[70, "70%"], [80, "80%"], [85, "85%"], [90, "90%"], [100, "100%"]] },
+  { key: "loop", section: "Canvas", label: "Loop cursor when panning", fallback: true, options: ON },
+  { key: "edgePan", section: "Canvas", label: "Pan at edges when dragging", fallback: true, options: ON },
   { key: "wheel", section: "Canvas", label: "Scroll on empty canvas", fallback: "pan", options: [["pan", "Pan"], ["zoom", "Zoom"]] },
   { key: "snap", section: "Canvas", label: "Snap to line up", fallback: true, options: ON },
   { key: "minimap", section: "Canvas", label: "Map when zoomed out", fallback: true, options: ON },
