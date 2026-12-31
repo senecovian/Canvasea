@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.9.1 - 2026-12-31
+### Added
+- Dragging past the edge of the canvas loops the cursor to the other side, so a pan, move or resize can go on.
+
 ## 1.4.9 - 2026-12-31
 ### Added
 - Click an arrow, or its label, to fly to the page at the other end; click again to come back. Hovering highlights it and names the target.

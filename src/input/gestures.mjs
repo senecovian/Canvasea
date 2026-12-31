@@ -36,7 +36,7 @@ export function createGestures(app) {
   return {
     pan() {
       const start = model.camera;
-      return { move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
+      return { loop: true, move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
     },
 
     marquee(from) {
@@ -62,6 +62,7 @@ export function createGestures(app) {
       const seen = viewport(model.camera, w, h);
       const others = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id) && intersects(seen, i.rect)).map(i => i.rect);
       return {
+        loop: true,
         move(dx, dy, event) {
           let x = dx / k;
           let y = dy / k;
@@ -99,6 +100,7 @@ export function createGestures(app) {
       const min = model.cards.has(id) ? CARD : NOTE;
       const picture = notes.get(id)?.image;
       return {
+        loop: true,
         move(dx, dy) {
           if (model.cards.has(id)) {
             item.fit = false;

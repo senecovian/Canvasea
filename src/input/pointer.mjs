@@ -1,6 +1,8 @@
+import { warpCursor } from "../bridge/cursor.mjs";
 import { toWorld } from "../core/geometry.mjs";
 import { select, toggle } from "../core/model.mjs";
 import { INTERACT_K } from "../core/view.mjs";
+import { createWrap } from "../core/wrap.mjs";
 import { createGestures } from "./gestures.mjs";
 
 const SLOP = 4;
@@ -104,6 +106,7 @@ export function attachPointer(app) {
     event.preventDefault();
     app.camera.stop();
     drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...(panning ? gestures.pan() : begin(event)) };
+    drag.wrap = createWrap(drag.x, drag.y);
     host.classList.add("cv-held");
   });
 
@@ -111,17 +114,21 @@ export function attachPointer(app) {
     if (!drag || event.pointerId !== drag.pointer) {
       return;
     }
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
+    const point = { x: event.clientX, y: event.clientY };
     if (!drag.moved) {
-      if (Math.hypot(dx, dy) < SLOP) {
+      if (Math.hypot(point.x - drag.x, point.y - drag.y) < SLOP) {
         return;
       }
       drag.moved = true;
       host.setPointerCapture(event.pointerId);
       host.classList.add("cv-dragging");
     }
+    const { dx, dy } = drag.wrap.delta(point, event.timeStamp);
     drag.move(dx, dy, event);
+    const to = drag.loop && event.pointerType === "mouse" && drag.wrap.aim(point, host.getBoundingClientRect(), event.timeStamp);
+    if (to) {
+      warpCursor(app.win, to);
+    }
   });
 
   const finish = event => {
