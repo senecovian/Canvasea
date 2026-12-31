@@ -40,6 +40,8 @@ export const focusCamera = (r, vw, vh, k = FOCUS_K) => centered(r, vw, vh, clamp
 
 export const atRest = (k, zoom = FOCUS_K) => [zoom, 1].find(v => Math.abs(k - v) < 0.001) ?? null;
 
+export const restZoom = (k, zoom, last) => atRest(k, zoom) ?? (k < zoom ? zoom : last);
+
 export const viewport = (cam, vw, vh) => ({ ...toWorld(cam, 0, 0), w: vw / cam.k, h: vh / cam.k });
 
 export function stepFactor(k, factor, zoom = FOCUS_K) {

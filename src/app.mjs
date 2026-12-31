@@ -1,6 +1,6 @@
 import { createModel, raise } from "./core/model.mjs";
 import { CARD } from "./core/layout.mjs";
-import { atRest, browsing } from "./core/view.mjs";
+import { browsing, restZoom } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { restored, saveRect } from "./bridge/persist.mjs";
@@ -75,7 +75,7 @@ export function createApp(win, board) {
 
   app.setCamera = camera => {
     model.camera = camera;
-    app.rest = atRest(camera.k, app.settings.zoom / 100) ?? app.rest;
+    app.rest = restZoom(camera.k, app.settings.zoom / 100, app.rest);
     const id = tabs.selectedId();
     app.browsing = browsing(camera.k, model.cards.has(id) ? app.camera.at(id).k : app.settings.zoom / 100);
     stage.setCamera(camera, app.settings.toolbar, app.browsing);
