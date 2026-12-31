@@ -514,6 +514,46 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { alone: true, seen: ["1 / 3", "One 2 / 3", "Two 3 / 3", "Two 3 / 3"], list: ["One", "Two*"], tip: "Next page (Ctrl+PageDown)" });
   });
 
+  it("follows an arrow to the other page and back", async () => {
+    const r = await browser.run(async () => {
+      const parent = await addPage("Parent", "#fdd");
+      const child = await addPage("Child", "#dfd");
+      app.render();
+      const card = tab => app.model.cards.get(app.tabs.idOf(tab));
+      card(child).from = card(parent).uid;
+      Object.assign(card(child), { x: card(parent).x + card(parent).w + 120, y: card(parent).y, via: "the link" });
+      gBrowser.selectedTab = parent;
+      const click = async () => {
+        await app.camera.focus(app.tabs.selectedId(), 0.85);
+        await frames();
+        app.render();
+        const edge = [...app.stage.links.el.querySelectorAll(".cv-edge[data-to]")].find(e => e.dataset.to === String(app.tabs.idOf(child)));
+        const line = edge.querySelector(".cv-hit");
+        const origin = app.stage.links.el.getBoundingClientRect();
+        const spot = line.getPointAtLength(line.getTotalLength() * (gBrowser.selectedTab === parent ? 0.2 : 0.8));
+        const at = [origin.x + spot.x, origin.y + spot.y];
+        const hit = document.elementFromPoint(...at) === line;
+        const tip = edge.dataset.tip;
+        const before = gBrowser.selectedTab;
+        for (const type of ["mousedown", "mouseup"]) {
+          window.synthesizeMouseEvent(type, ...at, { button: 0, clickCount: 1, buttons: type === "mouseup" ? 0 : 1 }, { isDOMEventSynthesized: true });
+        }
+        await waitFor(() => gBrowser.selectedTab !== before, "followed");
+        return [hit, tip, gBrowser.selectedTab.label];
+      };
+      const seen = [await click(), await click()];
+      app.camera.overview();
+      await frames();
+      app.render();
+      const tags = () => [...app.stage.links.tags.children].filter(t => !t.hidden).map(t => t.textContent);
+      const named = tags().includes("the link");
+      gBrowser.removeTab(child);
+      gBrowser.removeTab(parent);
+      return { seen, named };
+    });
+    assert.deepEqual(r, { seen: [[true, "Child \u2192", "Child"], [true, "\u2190 Parent", "Parent"]], named: false });
+  });
+
   it("closes the toolbar menus on a second click", async () => {
     const r = await browser.run(async () => {
       const popup = () => document.getElementById("canvasfox-menu");
@@ -1350,7 +1390,12 @@ describe("canvasfox on official Firefox", () => {
       app.camera.overview();
       await frames();
       app.render();
-      const tag = [...app.stage.links.tags.children].find(t => !t.hidden)?.textContent;
+      const shown = () => [...app.stage.links.tags.children].find(t => !t.hidden)?.textContent;
+      const named = shown();
+      app.camera.set({ ...app.model.camera, x: app.model.camera.x + 20000 });
+      await frames();
+      app.render();
+      const tag = shown();
 
       gBrowser.selectedTab = hub;
       await app.camera.focus(app.tabs.idOf(hub), 0.8);
@@ -1361,12 +1406,12 @@ describe("canvasfox on official Firefox", () => {
       const note = app.notes.all().at(-1);
       app.notes.layout();
       const foot = document.querySelector(`[data-note="${note.id}"] .cv-note-source`);
-      const out = { via, tag, text: note.text, source: note.source?.title, foot: foot.hidden ? null : foot.textContent };
+      const out = { via, named: named ?? null, tag, text: note.text, source: note.source?.title, foot: foot.hidden ? null : foot.textContent };
       app.notes.erase([note.id]);
       Services.prefs.clearUserPref(guard);
       return out;
     });
-    assert.deepEqual(r, { via: "Read the tide table", tag: "Read the tide table", text: "Read the tide table", source: "Hub", foot: "Hub" });
+    assert.deepEqual(r, { via: "Read the tide table", named: null, tag: "Read the tide table", text: "Read the tide table", source: "Hub", foot: "Hub" });
   });
 
   it("keeps panning when a page slides under the pointer", async () => {

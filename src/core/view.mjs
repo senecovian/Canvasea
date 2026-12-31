@@ -1,4 +1,4 @@
-import { clamp, intersects, toWorld } from "./geometry.mjs";
+import { clamp, contains, intersects, toWorld } from "./geometry.mjs";
 
 export const FOCUS_K = 0.85;
 export const LIVE_LIMIT = 10;
@@ -13,6 +13,15 @@ const GRAZE = 4;
 export const headBox = box => ({ x: box.x, y: box.y - HEAD.rise, w: box.w, h: HEAD.h });
 
 export const covered = (rect, z, pages) => pages.some(p => p.z > z && intersects(rect, { x: p.x + GRAZE, y: p.y + GRAZE, w: p.w - GRAZE * 2, h: p.h - GRAZE * 2 }));
+
+export function titleSeen(box, z, pages, w, h) {
+  if (box.w < 90) {
+    return false;
+  }
+  const x = box.x + (box.w < LABEL_PX ? box.w : Math.min(box.w, 200)) / 2;
+  const y = box.w < LABEL_PX ? box.y + box.h / 2 : box.y - HEAD.rise + HEAD.h / 2;
+  return x >= 0 && x <= w && y >= 0 && y <= h && !pages.some(p => p.z > z && contains(p, x, y));
+}
 
 export const browsing = (k, rest) => k >= rest - 0.001;
 

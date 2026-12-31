@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, stepFactor, stepZoom, LIVE_LIMIT } from "../../src/core/view.mjs";
+import { atRest, comfortable, focusCamera, linkPath, liveSet, project, snapTarget, browsing, pageZoom, stepFactor, stepZoom, LIVE_LIMIT, titleSeen } from "../../src/core/view.mjs";
 import { valid } from "../../src/core/settings.mjs";
 
 const card = (x, y = 0) => ({ x, y, w: 1280, h: 800 });
@@ -68,4 +68,12 @@ test("page zoom makes up for the canvas zoom unless chosen", () => {
   assert.equal(stepZoom(1.25, 1), 1.43);
   assert.equal(stepZoom(1.25, -1), 1.1);
   assert.equal(stepZoom(5, 1), 5);
+});
+
+test("a page title counts as seen only when it is on screen, big enough and uncovered", () => {
+  const box = { x: 100, y: 100, w: 600, h: 400 };
+  assert.equal(titleSeen(box, 1, [], 1000, 800), true);
+  assert.equal(titleSeen({ ...box, x: 2000 }, 1, [], 1000, 800), false);
+  assert.equal(titleSeen({ ...box, w: 60 }, 1, [], 1000, 800), false);
+  assert.equal(titleSeen(box, 1, [{ x: 0, y: 0, w: 900, h: 700, z: 2 }], 1000, 800), false);
 });

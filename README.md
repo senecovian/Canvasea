@@ -38,7 +38,7 @@ Canvasfox is not a fork or a new engine. It is a layer that runs on top of offic
   </tr>
   <tr>
     <td align="center"><sub>Zoomed out: pages, link arrows, a group and a drawing</sub></td>
-    <td align="center"><sub>Closer: arrows name the link you clicked, and a map shows the rest</sub></td>
+    <td align="center"><sub>Closer: arrows show the trail, and a map shows the rest</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/notes.webp" alt="A yellow note with text and a drawing, with the painting tools above it"></td>
@@ -104,7 +104,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Light or dark canvas.** Pick one in Settings, or follow your system.
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 85%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
-- **A trail of links.** Arrows show which page led to which, and zoomed out they show the link you clicked.
+- **A trail of links.** Arrows show which page led to which. Click one to fly to the page at the other end, and again to come back. When that page's title is out of sight, the arrow shows the link you clicked.
 - **Note on a page.** Press `W` or **Note…** above a page to write why it is there.
 - **Closed by mistake?** A dashed outline stays behind for 1 second with a **Restore** button, then goes poof. Change or turn it off in Settings.
 - **No pile-ups.** Drop or grow a page onto another and they slide apart.

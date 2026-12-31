@@ -55,7 +55,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
 | `view/card.mjs` | still, label, title, shield, resize handle per tab |
-| `view/group.mjs` `view/links.mjs` | group frame and rename; parent-child arrows |
+| `view/group.mjs` `view/links.mjs` `css/links.css` | group frame and rename; parent-child arrows: a click on the line or label flies to the other end (back to the parent when on the child), hover names it; label only while the target's title is out of sight |
 | `core/toolbar.mjs` | toolbar buttons, pieces, hidden list, bar height and the room it needs at the top |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (centered), hint box |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |

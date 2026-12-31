@@ -69,6 +69,11 @@ export function attachPointer(app) {
     if (id !== null) {
       return grab(event, id);
     }
+    const edge = target.closest("[data-to]")?.dataset;
+    if (edge && !event.shiftKey) {
+      under.focus();
+      return { ...gestures.pan(), click: () => app.camera.focus(Number(tabs.selectedId() === Number(edge.to) ? edge.from : edge.to)) };
+    }
     const group = groupFrom(target);
     if (group && !event.shiftKey) {
       select(model, items.inGroup(group));

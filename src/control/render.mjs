@@ -1,6 +1,6 @@
 import { intersects } from "../core/geometry.mjs";
 import { freeSlot, groupRect, settle } from "../core/layout.mjs";
-import { covered, headBox, liveSet, pageZoom, project, viewport } from "../core/view.mjs";
+import { covered, headBox, liveSet, pageZoom, project, titleSeen, viewport } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
@@ -52,6 +52,7 @@ export function createRender(app) {
     const cam = model.camera;
     app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
     const boxes = new Map();
+    const spots = new Map();
     const screen = { x: -EDGE, y: -EDGE, w: w + EDGE * 2, h: h + EDGE * 2 };
     const resized = area !== `${w} ${h}`;
     area = `${w} ${h}`;
@@ -64,6 +65,7 @@ export function createRender(app) {
       }
       const box = project(cam, card);
       boxes.set(card.uid, box);
+      spots.set(card.uid, { id, z: card.z, box, title: tab.label });
       const seen = intersects(screen, box);
       if (seen || view.seen !== false || resized) {
         view.setBox(box, card.z);
@@ -93,7 +95,17 @@ export function createRender(app) {
     app.notes.layout();
     const away = app.settings.minimap && !app.browsing && !stage.popup;
     stage.map.draw(away ? app.items.all().map(i => ({ ...i, current: i.id === tabs.selectedId() })) : null, viewport(cam, w, h));
-    stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), app.browsing ? [] : linked.map(c => (faded(c) ? null : c.via)), linked.filter(faded).length, pages);
+    const seenTitle = ({ box, z }) => titleSeen(box, z, pages, w, h);
+    const names = app.browsing ? [] : linked.map(c => (faded(c) || seenTitle(spots.get(c.uid)) ? null : c.via));
+    const here = tabs.selectedId();
+    const edges = linked.map(c => {
+      if (faded(c)) {
+        return null;
+      }
+      const [from, to] = [spots.get(c.from), spots.get(c.uid)];
+      return { from: from.id, to: to.id, tip: here === to.id ? `\u2190 ${from.title}` : `${to.title} \u2192` };
+    });
+    stage.links.draw(linked.map(c => [ends.get(c.from), ends.get(c.uid)]), names, linked.filter(faded).length, pages, edges);
   };
 
   app.render = () => {
