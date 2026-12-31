@@ -20,12 +20,17 @@ export function createCard(doc, id) {
   const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, ...text);
   const level = step(0, ["100%"], "Reset page zoom");
   const zoom = h(doc, "span", { class: "cv-zoom" }, step(-1, [], "Make page smaller"), level, step(1, [], "Make page bigger"));
+  const go = (value, hint) => h(doc, "button", { "data-nav": value, title: hint, "aria-label": hint });
+  const back = go("back", "Back");
+  const forward = go("forward", "Forward");
+  const reload = go("reload", "Reload");
+  const nav = h(doc, "span", { class: "cv-nav" }, back, forward, reload);
   const why = h(doc, "button", { class: "cv-why", title: "Add a note to this page (W)" });
   const editor = h(doc, "span", { class: "cv-why-edit", contenteditable: "plaintext-only", "aria-label": "Note on this page", hidden: "" });
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", icon, title, zoom, why, editor, site, close);
+  const head = part("cv-head", nav, icon, title, zoom, why, editor, site, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
@@ -83,6 +88,7 @@ export function createCard(doc, id) {
       label.hidden = !small;
       label.classList.toggle("cv-tiny", box.w < 90);
       head.classList.toggle("cv-small", small);
+      head.classList.toggle("cv-narrow", box.w < 260);
       const top = headBox(box);
       place(head, { x: Math.round(top.x), y: Math.round(top.y), w: Math.round(top.w), h: top.h });
       place(size, { x: box.x + box.w - 12, y: box.y + box.h - 12, w: 24, h: 24 });
@@ -96,7 +102,12 @@ export function createCard(doc, id) {
       label.classList.toggle("cv-covered", body);
     },
     setZoom: value => setText(level, `${Math.round(value * 100)}%`),
-    setInfo({ icon: src = null, title: text, url, busy, current, selected, why: reason = "" }) {
+    setInfo({ icon: src = null, title: text, url, busy, current, selected, canBack, canForward, why: reason = "" }) {
+      back.disabled = !canBack;
+      forward.disabled = !canForward;
+      reload.toggleAttribute("data-busy", busy);
+      reload.title = busy ? "Stop" : "Reload";
+      reload.setAttribute("aria-label", reload.title);
       const image = src || FALLBACK_ICON;
       if (icon.getAttribute("src") !== image) {
         icon.setAttribute("src", image);

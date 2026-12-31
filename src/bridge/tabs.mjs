@@ -54,6 +54,8 @@ export function createTabs(win) {
         icon: tab.getAttribute("image"),
         url: tab.linkedBrowser.currentURI?.spec ?? "",
         busy: tab.hasAttribute("busy"),
+        canBack: !!tab.linkedBrowser.canGoBack,
+        canForward: !!tab.linkedBrowser.canGoForward,
         current: tab.selected,
         opener: tab.openerTab && live(tab.openerTab) ? idOf(tab.openerTab) : null,
         group: tab.group?.id ?? null,
@@ -87,6 +89,21 @@ export function createTabs(win) {
     reload(id) {
       const tab = get(id);
       if (tab) {
+        win.gBrowser.reloadTab(tab);
+      }
+    },
+    nav(id, step) {
+      const tab = get(id);
+      if (!tab) {
+        return;
+      }
+      if (step === "back") {
+        tab.linkedBrowser.goBack();
+      } else if (step === "forward") {
+        tab.linkedBrowser.goForward();
+      } else if (tab.hasAttribute("busy")) {
+        tab.linkedBrowser.stop();
+      } else {
         win.gBrowser.reloadTab(tab);
       }
     },
@@ -154,6 +171,7 @@ export function createTabs(win) {
       for (const type of CHANGE_EVENTS) {
         box.addEventListener(type, e => change(e, idOf));
       }
+      win.gBrowser.addTabsProgressListener({ onLocationChange: browser => change({ type: "LocationChange", target: win.gBrowser.getTabForBrowser(browser) }, idOf) });
       box.addEventListener("TabClose", e => byId.delete(ids.get(e.target)));
       box.addEventListener("TabSelect", select);
       box.addEventListener("SSTabRestoring", e => restoring(idOf(e.target)));

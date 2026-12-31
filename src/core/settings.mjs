@@ -19,6 +19,7 @@ export const SETTINGS = [
   { key: "toolbarLabels", section: "Toolbar", label: "Labels", fallback: "main", options: [["main", "Main buttons"], ["all", "All"], ["icons", "Icons only"]] },
   { key: "toolbarSize", section: "Toolbar", label: "Size", fallback: "medium", options: [["small", "Small"], ["medium", "Medium"], ["large", "Large"]] },
   { key: "toolbarHidden", section: "Toolbar", label: "Buttons", fallback: "closeAll,help", parts: CHOICES },
+  { key: "pageButtons", section: "Browser", label: "Page buttons", fallback: "always", options: [["always", "Always"], ["hover", "On hover"], ["hide", "Hidden"]] },
   { key: "live", section: "Browser", label: "Live pages", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "ghost", section: "Browser", label: "Restore after closing", fallback: 1, count: { max: 86400, unit: "seconds, 0 = off" } },
   { key: "undoBar", section: "Browser", label: "Undo message", fallback: false, options: ON },

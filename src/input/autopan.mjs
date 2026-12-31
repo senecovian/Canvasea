@@ -2,6 +2,8 @@ import { edgePush } from "../core/wrap.mjs";
 
 const MAX_MS = 50;
 
+export const follow = ({ move, last, pan }) => move(last.dx + (pan?.shift.x ?? 0), last.dy + (pan?.shift.y ?? 0), last.event);
+
 export function createAutopan(app, follow) {
   const { win, model, stage, camera } = app;
   const shift = { x: 0, y: 0 };

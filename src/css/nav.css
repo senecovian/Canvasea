@@ -1,0 +1,57 @@
+.cv-nav {
+  display: flex;
+  flex: none;
+
+  [cv-nav="hide"] & {
+    display: none;
+  }
+
+  [cv-nav="hover"] .cv-head:not(:hover) & {
+    opacity: 0;
+  }
+
+  button {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent center / 14px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+    color: var(--cv-dim);
+
+    &:hover:enabled {
+      background-color: var(--cv-line);
+      color: var(--cv-text);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+
+  [data-nav="back"] {
+    background-image: url("chrome://browser/skin/back.svg");
+  }
+
+  [data-nav="forward"] {
+    background-image: url("chrome://browser/skin/forward.svg");
+  }
+
+  [data-nav="reload"] {
+    background-image: url("chrome://global/skin/icons/reload.svg");
+
+    &[data-busy] {
+      background-image: url("chrome://global/skin/icons/close.svg");
+      background-size: 10px;
+    }
+  }
+}
+
+.cv-head.cv-small [data-nav="forward"],
+.cv-head.cv-narrow .cv-nav,
+.cv-far .cv-head.cv-small .cv-nav {
+  display: none;
+}

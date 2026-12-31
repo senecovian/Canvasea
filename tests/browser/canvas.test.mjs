@@ -122,7 +122,7 @@ describe("canvasfox on official Firefox", () => {
         window.synthesizeMouseEvent("mousemove", x + dx, y + dy, { buttons: 1 }, { isDOMEventSynthesized: true });
         window.synthesizeMouseEvent("mouseup", x + dx, y + dy, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
       };
-      drag(app.cards.get(id).head, 90, 45);
+      drag(app.cards.get(id).head.querySelector(".cv-title"), 90, 45);
       await frames();
       drag(app.cards.get(id).size, -60, -40);
       const now = app.model.cards.get(id);

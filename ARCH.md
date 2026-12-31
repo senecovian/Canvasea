@@ -56,7 +56,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/sheet.mjs` `input/sheet.mjs` `css/sheet.css` | draw mode on empty canvas: world-space strokes behind pages, kept as `sheet` in the notes file |
 | `bridge/import.mjs` | Firefox's import wizard |
 | `view/stage.mjs` | overlay root, world layers, camera to DOM, marquee |
-| `view/card.mjs` | still, label, title, shield, resize handle per tab |
+| `view/card.mjs` | still, label, title, back/forward/reload, shield, resize handle per tab |
 | `view/group.mjs` `view/links.mjs` `css/links.css` | group frame and rename; parent-child arrows: a click on the line or label flies to the other end (back to the parent when on the child), hover names it; label only while the target's title is out of sight |
 | `core/toolbar.mjs` | toolbar buttons, pieces, hidden list, bar height and the room it needs at the top |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (centered), hint box |
@@ -69,7 +69,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |
 | `css/look.css` `css/popups.css` | backgrounds, grid, guides, map, toast; help and find |
-| `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/tuck.css` (grip and top position) `css/settings.css` `css/fields.css` `css/hints.css` | components |
+| `css/card.css` `css/label.css` `css/group.css` `css/hud.css` `css/tuck.css` (grip and top position) `css/settings.css` `css/nav.css` (back, forward, reload on page headers; setting `pageButtons`) `css/fields.css` `css/hints.css` | components |
 | `icon.svg` | the logo: source of the Windows icon, Linux launcher icon, README |
 | `canvasfox.js` | default prefs (override firefox.js) |
 
@@ -120,6 +120,7 @@ Linux and macOS: never run.
 - Ghost (setting `ghost`, any whole seconds, default 1, 0 = off; a `count` setting is a number field, not a segment): on `TabClose` (not a window move, not a blank page) the card's place keeps a dashed outline, dashed arrows and a prompt until it expires; hover pauses. Restore finds the SessionStore closed tab by card `uid`, so the page returns to its place. Off-screen ghosts: only the newest prompt, held at the screen edge. Ghost rects count as occupied. The canvas tests run with it off.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Mouse pans loop at the canvas edge. Moves and corner resizes pan the camera instead (only toward the edge the pointer is heading to), so the item stays in view. Marquee and drawing do neither. The offset counts only once the cursor is seen on the far side, so a platform that cannot move it (Wayland) drags as before.
+- Header buttons (`data-nav`, `tabs.nav`) act on their page without selecting it or moving the camera; reload is stop while loading. Below 420 px forward goes, below 260 px (or a small far card) all three.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).
