@@ -105,6 +105,88 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { linked: true, arrows: 1, grouped: true, tabs: 1 });
   });
 
+  it("returns to the compensated page zoom after passing full size", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Zoom", "#fee");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const z = async () => {
+        await frames();
+        return Math.round(tab.linkedBrowser.fullZoom * 100);
+      };
+      await app.camera.focus(id, 1);
+      const full = await z();
+      app.camera.set({ ...app.model.camera, k: 0.7 });
+      return [full, await z()];
+    });
+    assert.deepEqual(r, [100, 118]);
+  });
+
+  it("goes back and forward from the page header without moving the view", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Here", "#efe");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const button = step => app.cards.get(id).head.querySelector(`[data-nav="${step}"]`);
+      const fresh = button("back").disabled && button("forward").disabled;
+      tab.linkedBrowser.loadURI(Services.io.newURI("data:text/html,<title>There</title>there"), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => tab.label === "There" && !button("back").disabled, "back offered");
+      const camera = JSON.stringify(app.model.camera);
+      button("back").click();
+      await waitFor(() => tab.label === "Here" && !button("forward").disabled, "went back");
+      button("forward").click();
+      await waitFor(() => tab.label === "There", "went forward");
+      return { fresh, still: camera === JSON.stringify(app.model.camera) };
+    });
+    assert.deepEqual(r, { fresh: true, still: true });
+  });
+
+  it("steps out of a page to the view it was entered from, and back", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Came", "#fdd");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const card = app.model.cards.get(id);
+      const { w, h } = app.stage.size();
+      app.camera.set({ k: 0.6, x: w / 2 - (card.x + card.w / 2) * 0.6, y: h / 2 - (card.y + card.h / 2) * 0.6 });
+      const seen = () => ["x", "y", "k"].map(key => app.model.camera[key]).join();
+      const entered = seen();
+      await app.camera.focus(id);
+      await frames();
+      const offered = app.cards.get(id).head.querySelector(".cv-out").getBoundingClientRect().width > 0;
+      await app.commands.toggle();
+      const back = seen() === entered;
+      await app.commands.toggle();
+      return { offered, back, again: app.model.camera.k };
+    });
+    assert.deepEqual(r, { offered: true, back: true, again: 0.85 });
+  });
+
+  it("pans the canvas when a page is dragged to the edge", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Edge", "#ffd");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const card = app.model.cards.get(id);
+      app.camera.set({ k: 0.5, x: 200 - card.x * 0.5, y: 200 - card.y * 0.5 });
+      await frames();
+      const from = { card: card.x, camera: app.model.camera.x };
+      const title = app.cards.get(id).head.querySelector(".cv-title");
+      const [x, y] = at(title, 4, 8);
+      const edge = gBrowser.tabbox.getBoundingClientRect().right - 2;
+      mouse(title, "mousedown", 4, 8);
+      window.synthesizeMouseEvent("mousemove", edge, y, { buttons: 1 }, { isDOMEventSynthesized: true });
+      await sleep(600);
+      window.synthesizeMouseEvent("mouseup", edge, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
+      const panned = from.camera - app.model.camera.x;
+      return { panned: panned > 100, followed: app.model.cards.get(id).x - from.card > (edge - x) / 0.5 + 100 };
+    });
+    assert.deepEqual(r, { panned: true, followed: true });
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");

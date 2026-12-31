@@ -44,13 +44,15 @@ export function createCamera(app) {
     return alone ? camera.at(list[0].id) : clear(fit(box, w, h, 72, rest()), box);
   };
 
-  const isAt = view => !!view && ["x", "y", "k"].every(key => model.camera[key] === view[key]);
+  const same = (a, b) => !!b && ["x", "y", "k"].every(key => a[key] === b[key]);
+  const isAt = view => same(model.camera, view);
   const zoomedOut = view => !!view && view.k < rest() && model.camera.k === view.k;
 
   const remember = () => {
-    const { x, y, k } = aim ?? model.camera;
+    const from = aim ?? model.camera;
+    const { x, y, k } = from;
     if (k < rest() - 0.001) {
-      came = { view: { x, y, k }, known: new Set(model.cards.keys()) };
+      came = same(from, wide) ? null : { view: { x, y, k }, known: new Set(model.cards.keys()) };
     }
   };
 

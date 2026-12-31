@@ -112,6 +112,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Step through your pages.** `‹` and `›` on the toolbar go to the previous or next page. Click `2 / 7` between them for the full list.
 - **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
 - **Find.** One box searches open pages, notes, groups and commands.
+- **Back, forward and reload** on every page's title, without going to the page first.
 - **It remembers.** Your layout comes back with your tabs after a restart.
 
 ### Take notes
@@ -156,7 +157,7 @@ These work anywhere, even while you use a page:
 
 | key | does |
 |---|---|
-| `Ctrl+Shift+Space` | see everything, and back |
+| `Ctrl+Shift+Space` | step out to the view you came from, and back |
 | `Ctrl+Shift+L` | find |
 | `Ctrl+PageUp` / `Ctrl+PageDown` | previous / next page |
 | `Ctrl+Shift+T` | reopen the last closed tab |

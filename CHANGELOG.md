@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.10.1
+
+### Added
+
+- Back, forward and reload (stop while loading) on every page header. Settings: **Page buttons**.
+- A header button steps out of a page to the view you came from. `Ctrl+Shift+Space` does the same.
+
+### Changed
+
+- Moving or resizing something at the edge of the canvas now pans the view, so it stays in sight. Panning still loops the cursor.
+
+### Fixed
+
+- Pages return to their compensated zoom after you zoom the canvas to 100% and out again.
+
 ## 1.4.10
 
 ### Added
