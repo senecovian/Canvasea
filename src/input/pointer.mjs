@@ -1,10 +1,9 @@
-import { warpCursor } from "../bridge/cursor.mjs";
 import { toWorld } from "../core/geometry.mjs";
 import { select, toggle } from "../core/model.mjs";
 import { INTERACT_K } from "../core/view.mjs";
-import { createWrap } from "../core/wrap.mjs";
 import { createAutopan, follow } from "./autopan.mjs";
 import { createGestures } from "./gestures.mjs";
+import { createLoop } from "./loop.mjs";
 
 const SLOP = 4;
 const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, .cv-ghost, button, [contenteditable=plaintext-only]";
@@ -107,12 +106,12 @@ export function attachPointer(app) {
     event.preventDefault();
     app.camera.stop();
     drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...(panning ? gestures.pan() : begin(event)) };
-    drag.wrap = createWrap(drag.x, drag.y);
+    drag.wrap = createLoop(app, drag.x, drag.y);
     drag.pan = drag.scroll ? createAutopan(app, () => follow(drag)) : null;
     host.classList.add("cv-held");
   });
 
-  host.addEventListener("pointermove", event => {
+  app.win.addEventListener("pointermove", event => {
     if (!drag || event.pointerId !== drag.pointer) {
       return;
     }
@@ -128,9 +127,8 @@ export function attachPointer(app) {
     drag.last = { ...drag.wrap.delta(point, event.timeStamp), event };
     follow(drag);
     drag.pan?.aim(point, drag);
-    const to = drag.loop && event.pointerType === "mouse" && drag.wrap.aim(point, host.getBoundingClientRect(), event.timeStamp);
-    if (to) {
-      warpCursor(app.win, to);
+    if (drag.loop && event.pointerType === "mouse") {
+      drag.wrap.aim(point, event.timeStamp);
     }
   });
 
@@ -138,6 +136,7 @@ export function attachPointer(app) {
     if (event.pointerId !== drag?.pointer) {
       return;
     }
+    drag.wrap.stop();
     drag.pan?.stop();
     if (drag.moved) {
       drag.end?.();

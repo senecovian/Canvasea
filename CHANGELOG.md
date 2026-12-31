@@ -14,6 +14,7 @@
 ### Fixed
 
 - Pages return to their compensated zoom after you zoom the canvas to 100% and out again.
+- Dragging past an edge no longer sticks.
 
 ## 1.4.10
 

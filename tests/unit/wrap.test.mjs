@@ -20,6 +20,16 @@ test("the drag distance carries on across a loop", () => {
   assert.deepEqual(wrap.delta({ x: to.x + 10, y: 300 }, 4), { dx: 109, dy: 0 });
 });
 
+test("a warp that was not seen is sent again", () => {
+  const wrap = createWrap(900, 300);
+  const to = wrap.aim({ x: 999, y: 300 }, box, 0);
+  assert.equal(wrap.pending(), true);
+  assert.equal(wrap.aim({ x: 999, y: 310 }, box, 20), null);
+  assert.deepEqual(wrap.aim({ x: 999, y: 320 }, box, 50), { x: to.x, y: 320 });
+  wrap.delta({ x: to.x, y: 320 }, 60);
+  assert.equal(wrap.pending(), false);
+});
+
 test("a cursor that never moves leaves the drag as it was", () => {
   const wrap = createWrap(900, 300);
   wrap.aim({ x: 999, y: 300 }, box, 0);

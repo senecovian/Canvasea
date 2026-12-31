@@ -187,6 +187,21 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { panned: true, followed: true });
   });
 
+  it("starts a pan whose first move already left the canvas", async () => {
+    const r = await browser.run(async () => {
+      await app.camera.overview();
+      await frames();
+      const from = app.model.camera.y;
+      const box = gBrowser.tabbox.getBoundingClientRect();
+      mouse(app.stage.under, "mousedown", 20, 20);
+      window.synthesizeMouseEvent("mousemove", box.left + 20, box.top - 10, { buttons: 1 }, { isDOMEventSynthesized: true });
+      const moved = app.model.camera.y - from;
+      window.synthesizeMouseEvent("mouseup", box.left + 20, box.top - 10, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
+      return moved;
+    });
+    assert.equal(r, -30);
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");

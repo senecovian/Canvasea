@@ -1,5 +1,6 @@
 const EDGE = 2;
 const INSET = 4;
+export const RETRY_MS = 40;
 const EXPIRE_MS = 250;
 const PAN_EDGE = 36;
 const PAN_SPEED = 1;
@@ -20,6 +21,7 @@ export function createWrap(x, y) {
   const offset = { x: 0, y: 0 };
   let jump = null;
   return {
+    pending: () => !!jump,
     delta(point, now) {
       if (jump && apart(point, jump.to) < apart(point, jump.from)) {
         offset.x += jump.from.x - jump.to.x;
@@ -32,7 +34,7 @@ export function createWrap(x, y) {
     },
     aim(point, box, now) {
       const to = wrapPoint(point, box);
-      if (jump || (to.x === point.x && to.y === point.y)) {
+      if ((jump && now - jump.at < RETRY_MS) || (to.x === point.x && to.y === point.y)) {
         return null;
       }
       jump = { from: point, to, at: now };
