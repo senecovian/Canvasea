@@ -3,7 +3,7 @@ import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
 import { NOTE } from "../core/notes.mjs";
 import { snap } from "../core/snap.mjs";
-import { viewport } from "../core/view.mjs";
+import { project, viewport } from "../core/view.mjs";
 
 const SNAP_PX = 7;
 
@@ -41,9 +41,12 @@ export function createGestures(app) {
 
     marquee(from) {
       const base = [...model.selection];
+      const anchor = { ...toWorld(model.camera, from.x, from.y), w: 0, h: 0 };
       return {
+        scroll: true,
         move(dx, dy) {
-          const box = spanning(from, { x: from.x + dx, y: from.y + dy });
+          const start = project(model.camera, anchor);
+          const box = spanning(start, { x: start.x + dx, y: start.y + dy });
           stage.setMarquee(box);
           const world = { ...toWorld(model.camera, box.x, box.y), w: box.w / model.camera.k, h: box.h / model.camera.k };
           select(model, [...base, ...items.all().filter(i => intersects(world, i.rect)).map(i => i.id)]);

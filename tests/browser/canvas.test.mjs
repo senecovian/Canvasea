@@ -202,6 +202,30 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, -30);
   });
 
+  it("pans the canvas when the selection box reaches the edge", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Box", "#ddf");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      const card = app.model.cards.get(id);
+      app.camera.set({ k: 0.5, x: 200 - card.x * 0.5, y: 200 - card.y * 0.5 });
+      app.model.selection.clear();
+      await frames();
+      const from = app.model.camera.x;
+      const box = gBrowser.tabbox.getBoundingClientRect();
+      const drag = (type, x, y) => window.synthesizeMouseEvent(type, x, y, { button: 0, buttons: type === "mouseup" ? 0 : 1, modifiers: type === "mouseup" ? 0 : Event.SHIFT_MASK }, { isDOMEventSynthesized: true });
+      drag("mousedown", box.left + 100, box.top + 100);
+      drag("mousemove", box.right - 2, box.top + 400);
+      await sleep(600);
+      const marquee = document.querySelector(".cv-marquee").getBoundingClientRect();
+      drag("mouseup", box.right - 2, box.top + 400);
+      const panned = from - app.model.camera.x;
+      return { panned: panned > 100, anchored: Math.abs(marquee.left - (box.left + 100 - panned)) < 40, picked: app.model.selection.has(id) };
+    });
+    assert.deepEqual(r, { panned: true, anchored: true, picked: true });
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
