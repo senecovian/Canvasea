@@ -54,9 +54,9 @@ export function snapTarget(cam, cards, point, factor) {
     return null;
   }
   const { x, y } = toWorld(cam, point.x, point.y);
-  const distance = c => Math.hypot(Math.max(c.x - x, 0, x - c.x - c.w), Math.max(c.y - y, 0, y - c.y - c.h));
-  const [nearest] = [...cards].sort((a, b) => distance(a[1]) - distance(b[1]) || b[1].z - a[1].z);
-  return nearest?.[0] ?? null;
+  const rise = HEAD.rise / cam.k;
+  const [top] = [...cards].filter(([, c]) => contains({ x: c.x, y: c.y - rise, w: c.w, h: c.h + rise }, x, y)).sort((a, b) => b[1].z - a[1].z);
+  return top?.[0] ?? null;
 }
 
 export function comfortable(cam, r, vw, vh) {

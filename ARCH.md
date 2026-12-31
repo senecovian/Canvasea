@@ -106,7 +106,7 @@ Linux and macOS: never run.
 - Camera is not persisted: windows open on the overview, never closer than page zoom.
 - Live: selected + nearest on screen, max `LIVE_LIMIT` (10), only if >= `LIVE_MIN_PX` wide. Others parked: panel hidden, docshell inactive, still shown.
 - Below `INTERACT_K` (.45) pages ignore the pointer; shield over them: click flies in, drag moves.
-- Wheel zoom-in crossing `SNAP_K` 0.55 flies to the page nearest the pointer at 100%; further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
+- Wheel zoom-in crossing `SNAP_K` 0.55 with the pointer on a page or its title flies to it at 100% (over empty canvas it zooms freely); further zoom-in is ignored until the wheel rests 250 ms. Buttons and keys do not snap.
 - Reset settings leaves `updates` and `channel` as the user set them.
 - Map (`minimap`): only when zoomed out and something is off screen.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
