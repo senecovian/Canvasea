@@ -50,7 +50,9 @@ export function createRender(app) {
   app.layout = () => {
     const { w, h } = stage.size();
     const cam = model.camera;
-    app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
+    if (!app.steady) {
+      app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
+    }
     const boxes = new Map();
     const spots = new Map();
     const screen = { x: -EDGE, y: -EDGE, w: w + EDGE * 2, h: h + EDGE * 2 };

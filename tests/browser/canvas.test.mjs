@@ -305,10 +305,11 @@ describe("canvasfox on official Firefox", () => {
       const panned = from - app.model.camera.x > 50;
       const seen = app.cards.get(id).frame.getBoundingClientRect();
       const held = Math.abs(seen.right - box.right) < 4;
+      const calm = app.steady && !document.querySelector(".cv-guide");
       window.synthesizeMouseEvent("mouseup", x + 150, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
-      return { inside, panned, held };
+      return { inside, panned, held, calm, over: !app.steady };
     });
-    assert.deepEqual(r, { inside: true, panned: true, held: true });
+    assert.deepEqual(r, { inside: true, panned: true, held: true, calm: true, over: true });
   });
 
   it("keeps canvas gestures on a zoomed out page that takes clicks", async () => {

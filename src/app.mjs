@@ -46,6 +46,7 @@ export function createApp(win, board) {
     live: new Set(),
     list: [],
     quiet: false,
+    steady: false,
     browsing: true,
     rest: 1,
     anchor: null,

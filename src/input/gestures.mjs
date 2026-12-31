@@ -68,10 +68,10 @@ export function createGestures(app) {
       return {
         scroll: true,
         area,
-        move(dx, dy, event) {
+        move(dx, dy, event, panning) {
           let x = dx / k;
           let y = dy / k;
-          if (app.settings.snap && start && !event.altKey) {
+          if (app.settings.snap && start && !event.altKey && !panning) {
             const seen = viewport(model.camera, w, h);
             const others = still.filter(rect => intersects(seen, rect));
             const pull = snap({ ...start, x: start.x + x, y: start.y + y }, others, SNAP_PX / k);
@@ -87,7 +87,9 @@ export function createGestures(app) {
             y += held.y / k;
           }
           mover(x, y);
-          app.layout();
+          if (!panning) {
+            app.layout();
+          }
         },
         end() {
           stage.setGuides(model.camera, []);
@@ -113,13 +115,15 @@ export function createGestures(app) {
       const picture = notes.get(id)?.image;
       return {
         scroll: true,
-        move(dx, dy) {
+        move(dx, dy, event, panning) {
           if (model.cards.has(id)) {
             item.fit = false;
           }
           item.w = Math.round(Math.max(min.minW, w + dx / model.camera.k));
           item.h = picture ? Math.round(((h - NOTE.head) * item.w) / w) + NOTE.head : Math.round(Math.max(min.minH, h + dy / model.camera.k));
-          app.layout();
+          if (!panning) {
+            app.layout();
+          }
         },
         end() {
           app.glide(() => {

@@ -127,7 +127,9 @@ export function attachPointer(app) {
       host.classList.add("cv-dragging");
     }
     drag.last = { ...drag.wrap.delta(point, event.timeStamp), event };
-    follow(drag);
+    if (!drag.pan?.active) {
+      follow(drag);
+    }
     drag.pan?.aim(point, drag);
     if (drag.loop && app.settings.loop && event.pointerType === "mouse") {
       drag.wrap.aim(point, event.timeStamp);
@@ -139,7 +141,7 @@ export function attachPointer(app) {
       return;
     }
     drag.wrap.stop();
-    drag.pan?.stop();
+    drag.pan?.end();
     if (drag.moved) {
       drag.end?.();
     } else if (event.type === "pointerup") {

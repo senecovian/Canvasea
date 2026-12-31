@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createWrap, edgePush, keepIn, leavePush, panBoost, strongest, wrapPoint } from "../../src/core/wrap.mjs";
+import { createWrap, edgePush, keepIn, leavePush, pace, panBoost, strongest, wrapPoint } from "../../src/core/wrap.mjs";
 
 const box = { left: 0, top: 40, right: 1000, bottom: 800 };
 
@@ -57,8 +57,14 @@ test("a moved item stops at the screen edge and pushing on pans", () => {
   assert.deepEqual(keepIn(area, { x: 700, y: 0 }, view), { x: -100, y: 30 });
   assert.deepEqual(keepIn(area, { x: -40, y: 400 }, view), { x: 40, y: -100 });
   assert.deepEqual(leavePush(area, 500, 0, view), { x: 0, y: 0 });
-  assert.deepEqual(leavePush(area, 588, 0, view), { x: 0.6, y: 0 });
+  assert.deepEqual(leavePush(area, 628, 0, view), { x: 0.3, y: 0 });
   assert.deepEqual(leavePush(area, -2000, 2000, view), { x: -1.2, y: 1.2 });
   assert.deepEqual(keepIn({ x: -50, y: 40, w: 1100, h: 400, top: 30 }, { x: -50, y: 40 }, view), { x: 0, y: 0 });
   assert.deepEqual(strongest({ x: 1, y: 0 }, { x: -0.5, y: -0.2 }), { x: 1, y: -0.2 });
+});
+
+test("a corner pans no faster than an edge", () => {
+  const { x, y } = pace({ x: 1.2, y: 1.2 });
+  assert.ok(Math.abs(Math.hypot(x, y) - 1.2) < 1e-9);
+  assert.deepEqual(pace({ x: 0.5, y: 0 }), { x: 0.5, y: 0 });
 });
