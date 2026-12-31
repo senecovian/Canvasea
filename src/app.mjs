@@ -82,6 +82,7 @@ export function createApp(win, board) {
     stage.setCamera(camera, app.settings.toolbar, app.browsing);
     app.layout();
     app.hint?.();
+    app.camera?.track();
   };
 
   let glided = 0;

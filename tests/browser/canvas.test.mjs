@@ -164,6 +164,45 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { offered: true, back: true, again: 0.85 });
   });
 
+  it("always steps clearly out of a page, however it was zoomed", async () => {
+    const r = await browser.run(async () => {
+      const { w, h } = app.stage.size();
+      const out = async id => {
+        const from = app.model.camera.k;
+        app.cards.get(id).head.querySelector(".cv-out").click();
+        await sleep(100);
+        const { x, y, k } = app.model.camera;
+        const c = app.model.cards.get(id);
+        const seen = Math.abs((c.x + c.w / 2) * k + x - w / 2) < w / 2 && Math.abs((c.y + c.h / 2) * k + y - h / 2) < h / 2;
+        return k <= from * 0.8 && seen;
+      };
+      const only = app.tabs.selectedId();
+      const alone = await out(only);
+      await app.commands.toggle();
+      const inside = app.model.camera.k === 0.85;
+      const id = app.tabs.idOf(await addPage("Wheel", "#efe"));
+      app.render();
+      await app.camera.focus(id);
+      const c = app.model.cards.get(id);
+      const start = { k: 0.4, x: w / 2 - (c.x + c.w / 2) * 0.4, y: h / 2 - (c.y + c.h / 2) * 0.4 };
+      app.camera.set(start);
+      await sleep(600);
+      for (let i = 0; i < 9; i++) {
+        app.camera.zoom(1.12, { x: w / 2, y: h / 2 });
+        await sleep(20);
+      }
+      const full = app.model.camera.k;
+      const wheeled = await out(id);
+      const returned = Math.abs(app.model.camera.k - 0.4) < 0.001;
+      app.camera.set(app.camera.at(id, 0.75));
+      await sleep(600);
+      await app.camera.focus(id);
+      const near = await out(id);
+      return { alone, inside, full, wheeled, returned, near };
+    });
+    assert.deepEqual(r, { alone: true, inside: true, full: 1, wheeled: true, returned: true, near: true });
+  });
+
   it("pans the canvas when a page is dragged to the edge", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Edge", "#ffd");

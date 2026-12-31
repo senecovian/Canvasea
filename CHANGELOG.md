@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.11.1
+
+### Fixed
+
+- **Back to the canvas** always zooms out: with a single page open too, and after zooming in with the wheel it returns to where you started, not to a point halfway.
+
 ## 1.4.11
 
 ### Added

@@ -28,7 +28,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `core/spring.mjs` | critically damped animation |
 | `core/wrap.mjs` `bridge/cursor.mjs` | a pan reaching the canvas edge moves the real cursor to the opposite side and keeps going; edge push speed |
 | `input/loop.mjs` | warps the cursor for a looping pan and repeats a warp that was not seen |
-| `input/through.mjs` | replays a plain click on a zoomed-out page into it |\n| `input/autopan.mjs` | pans the camera while a moved or resized item, or the selection box, is held at an edge |
+| `input/through.mjs` | replays a plain click on a zoomed-out page into it |
+| `input/autopan.mjs` | pans the camera while a moved or resized item, or the selection box, is held at an edge |
 | `core/model.mjs` | cards, camera, selection |
 | `core/settings.mjs` | setting keys, options, defaults |
 | `core/hints.mjs` | hint texts and order |
@@ -122,7 +123,7 @@ Linux and macOS: never run.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
 - Mouse pans loop at the canvas edge. Moves, corner resizes and the selection box pan the camera instead (only toward the edge the pointer is heading to), so the item stays in view. Drawing does neither. A move keeps the moved items on screen (`core/wrap.keepIn`): they stop at the edge, header included, and pushing further pans under them (`leavePush`), the harder the faster. While panning, speed eases in and out, snapping is off, items and camera move in one layout per frame, and `app.steady` keeps the live set as it is, so pages do not flash. A drag ends where it is when the window is deactivated. Edge panning gets faster the longer it is held (`core/wrap.panBoost`, up to 3x after 0.9 s, 1.5x for moves). Settings `loop` and `edgePan` (both on) turn each off. A warp not seen within `RETRY_MS` is sent again. Drag moves are read from the window, so a drag whose first move leaves the canvas still starts. The offset counts only once the cursor is seen on the far side, so a platform that cannot move it (Wayland) drags as before.
 - Header buttons (`data-nav`, `tabs.nav`) act on their page without selecting it or moving the camera; reload is stop while loading. Below 420 px forward goes, below 260 px (or a small far card) all three.
-- `camera.focus` from below the resting zoom remembers that view (an overview is not kept: leaving then fits everything afresh). `leave` (header button `.cv-out`, shown only at the resting zoom, and `toggle`) returns there once, if the current page existed then and its centre is in it (`core/view.holds`).
+- `leave` (header button `.cv-out`, shown only at the resting zoom, and `toggle`) always zooms out clearly (`core/view.further`, to 80% of the zoom or less): to the last zoomed-out view the camera rested on for `REST_MS` or a page was opened from, if the current page existed then and its centre is in it (`core/view.holds`); else the overview; else (a lone page, where that is no further out) that page at 60% of the resting zoom. Views passed through while wheeling in are not kept, nor is an overview: leaving then fits everything afresh. `toggle` zoomed out goes into the current page.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).

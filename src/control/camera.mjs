@@ -1,10 +1,12 @@
 import { bounds, fit, zoomAt } from "../core/geometry.mjs";
 import { animate } from "../core/spring.mjs";
-import { atRest, comfortable, focusCamera, holds, snapTarget, stepFactor } from "../core/view.mjs";
+import { atRest, centered, comfortable, focusCamera, further, holds, snapTarget, stepFactor } from "../core/view.mjs";
 import { raise } from "../core/model.mjs";
 import { clearTop, headroom } from "../core/toolbar.mjs";
 
 const SETTLE_MS = 250;
+const REST_MS = 500;
+const ALONE = 0.6;
 
 export function createCamera(app) {
   const { win, model, stage, tabs } = app;
@@ -13,7 +15,7 @@ export function createCamera(app) {
   let settling = 0;
   let wide = null;
   let came = null;
-  let left = null;
+  let resting = 0;
   let aim = null;
 
   const stop = () => {
@@ -46,12 +48,11 @@ export function createCamera(app) {
 
   const same = (a, b) => !!b && ["x", "y", "k"].every(key => a[key] === b[key]);
   const isAt = view => same(model.camera, view);
-  const zoomedOut = view => !!view && view.k < rest() && model.camera.k === view.k;
 
   const remember = () => {
     const from = aim ?? model.camera;
     const { x, y, k } = from;
-    if (k < rest() - 0.001) {
+    if (further(k, rest())) {
       came = same(from, wide) ? null : { view: { x, y, k }, known: new Set(model.cards.keys()) };
     }
   };
@@ -61,8 +62,20 @@ export function createCamera(app) {
     return [model.cards.get(id), w, h];
   };
 
+  const enter = (id, k) => {
+    raise(model, id);
+    app.select(id);
+    const flight = fly(camera.at(id, k));
+    flight.then(landed => landed && win.document.activeElement === stage.under && !app.paint.drawing && tabs.focusPage());
+    return flight;
+  };
+
   const camera = {
     stop,
+    track() {
+      win.clearTimeout(resting);
+      resting = win.setTimeout(remember, REST_MS);
+    },
     fly,
     clear,
     set(value) {
@@ -76,11 +89,7 @@ export function createCamera(app) {
         return Promise.resolve();
       }
       remember();
-      raise(model, id);
-      app.select(id);
-      const flight = fly(camera.at(id, k));
-      flight.then(landed => landed && win.document.activeElement === stage.under && !app.paint.drawing && tabs.focusPage());
-      return flight;
+      return enter(id, k);
     },
     show(rect) {
       const { w, h } = stage.size();
@@ -98,17 +107,25 @@ export function createCamera(app) {
     atHome: () => isAt(wide),
     leave() {
       const id = tabs.selectedId();
+      const card = model.cards.get(id);
       const { w, h } = stage.size();
-      const back = came;
-      came = null;
-      if (!back?.known.has(id) || !model.cards.has(id) || !holds(back.view, model.cards.get(id), w, h)) {
+      const { k } = model.camera;
+      if (card && came?.known.has(id) && further(came.view.k, k) && holds(came.view, card, w, h)) {
+        stage.under.focus();
+        return fly(came.view);
+      }
+      if (!card || further(all().k, k)) {
         return camera.overview();
       }
       stage.under.focus();
-      left = back.view;
-      return fly(left);
+      return fly(centered(card, w, h, rest() * ALONE));
     },
-    toggle: () => (zoomedOut(wide) || zoomedOut(left) || isAt(all()) ? camera.focus(tabs.selectedId()) : camera.leave()),
+    toggle() {
+      const { k } = aim ?? model.camera;
+      const fits = all();
+      const out = further(k, rest()) || (isAt(fits) && fits.k < rest() - 0.001);
+      return out ? camera.focus(tabs.selectedId()) : camera.leave();
+    },
     zoom(factor, point) {
       if (point && factor > 1) {
         const now = win.performance.now();
@@ -116,7 +133,7 @@ export function createCamera(app) {
         const id = snapped ? null : snapTarget(model.camera, model.cards, point, factor);
         if (snapped || (id !== null && camera.at(id, 1).k > model.camera.k + 0.001)) {
           settling = now + SETTLE_MS;
-          return snapped ? undefined : camera.focus(id, 1);
+          return snapped ? undefined : enter(id, 1);
         }
       }
       settling = 0;
