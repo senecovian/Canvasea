@@ -635,6 +635,36 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(await browser.run(() => !!document.getElementById("canvasfox-button")), false);
   });
 
+  it("pans with the right button while drawing and opens the menu with Shift", async () => {
+    const r = await browser.run(async () => {
+      await app.commands.overview();
+      const under = document.getElementById("canvasfox");
+      const open = app.menu.open;
+      let menus = 0;
+      app.menu.open = () => menus++;
+      const right = (type, x, y, modifiers = 0) =>
+        window.synthesizeMouseEvent(type, ...at(under, x, y), { button: 2, buttons: type === "mousedown" || type === "mousemove" ? 2 : 0, clickCount: 1, modifiers }, { isDOMEventSynthesized: true });
+      app.commands.draw();
+      const start = { ...app.model.camera };
+      const strokes = app.notes.strokes().length;
+      right("mousedown", 12, 90);
+      right("contextmenu", 12, 90);
+      right("mousemove", 72, 130);
+      right("mouseup", 72, 130);
+      await frames();
+      const panned = [app.model.camera.x - start.x, app.model.camera.y - start.y, app.notes.strokes().length - strokes, menus];
+      right("mousedown", 12, 90, Ci.nsIDOMWindowUtils.MODIFIER_SHIFT);
+      right("contextmenu", 12, 90, Ci.nsIDOMWindowUtils.MODIFIER_SHIFT);
+      right("mouseup", 12, 90, Ci.nsIDOMWindowUtils.MODIFIER_SHIFT);
+      const shifted = menus;
+      app.commands.draw();
+      right("contextmenu", 12, 90);
+      app.menu.open = open;
+      return { panned, shifted, plain: menus };
+    });
+    assert.deepEqual(r, { panned: [60, 40, 0, 0], shifted: 1, plain: 2 });
+  });
+
   it("draws on the empty canvas and keeps it", async () => {
     const r = await browser.run(async () => {
       await app.commands.overview();

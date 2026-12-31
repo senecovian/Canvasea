@@ -61,7 +61,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `bridge/styles.mjs` `view/look.mjs` | stylesheet loaded synchronously per window; theme, backdrop, grid and accent on `#tabbrowser-tabbox` |
 | `view/dom.mjs` | `h`, `place`, `setText` |
-| `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize |
+| `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize. In draw mode right-drag pans and only Shift+right-click (or the menu key) opens the menu |
 | `input/wheel.mjs` | pan, alt = sideways, ctrl/pinch zoom, wheel hand-over to far pages |
 | `input/keys.mjs` `input/popups.mjs` `input/drop.mjs` | shortcuts; settings, help and find panels; files, links and text dropped in |
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |

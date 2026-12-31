@@ -14,6 +14,7 @@ export function attachPointer(app) {
 
   const groupFrom = el => el.closest(".cv-group")?.dataset.group;
   const ours = target => target.closest?.("#canvasfox, #canvasfox-top");
+  const panHeld = event => app.paint.drawing && event.button === 2 && !event.shiftKey;
 
   app.pick = (target, point) => {
     const el = target.closest("[data-note], .cv-head, .cv-shield, .cv-size");
@@ -93,15 +94,16 @@ export function attachPointer(app) {
 
   host.addEventListener("pointerdown", event => {
     const { target, button } = event;
-    if (notes.active && !target.closest?.(".cv-note, .cv-paintbar, .cv-hud, .cv-panel")) {
+    const panning = panHeld(event);
+    if (notes.active && !panning && !target.closest?.(".cv-note, .cv-paintbar, .cv-hud, .cv-panel")) {
       notes.activate(null);
     }
-    if (!event.isPrimary || button > 1 || !ours(target) || target.closest(CONTROLS)) {
+    if (!event.isPrimary || (button > 1 && !panning) || !ours(target) || target.closest(CONTROLS)) {
       return;
     }
     event.preventDefault();
     app.camera.stop();
-    drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...begin(event) };
+    drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...(panning ? gestures.pan() : begin(event)) };
     host.classList.add("cv-held");
   });
 
@@ -191,7 +193,9 @@ export function attachPointer(app) {
     if (ours(event.target) && !event.target.closest("textarea, input, .cv-panel, .cv-hud, .cv-paintbar")) {
       event.preventDefault();
       event.stopPropagation();
-      app.menu.open(event);
+      if (!panHeld(event)) {
+        app.menu.open(event);
+      }
     }
   });
 }

@@ -9,6 +9,8 @@ const MOUSE = [
   ["Page bigger, smaller, reset", "Ctrl with +, \u2212 or 0"],
   ["Move left and right", "Alt + scroll"],
   ["Pan", "Scroll, drag empty canvas, middle-drag or Space + drag"],
+  ["Pan while drawing", "Right-drag"],
+  ["Canvas menu while drawing", "Shift + right-click"],
   ["Select several", "Shift + drag, or Shift + click"],
   ["Move without lining up", "Hold Alt while dragging"],
   ["Nudge the selection", "Arrow keys, Shift for bigger steps"],

@@ -91,7 +91,7 @@ Before a separate copy is used, setup checks the Firefox download against Mozill
 2. **Go to a page** by clicking it when zoomed far out, or by double-clicking its title.
 3. **Move a page** by dragging its title. Resize it from the bottom-right corner.
 4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow, and you go straight to it. Middle-click opens it in the background instead.
-5. **Right-click the canvas** for notes, drawing and everything else.
+5. **Right-click the canvas** for notes, drawing and everything else. While **Draw** is on, right-drag moves the canvas and `Shift`+right-click opens this menu.
 
 To bring your bookmarks and passwords along, open **Settings** (the sliders icon on the toolbar) and choose **Import from another browser**.
 
@@ -117,7 +117,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 ### Take notes
 
 - **Type or paint on a note.** Pen, highlighter, eraser, lines, arrows and shapes, in ten colours and four widths.
-- **Or straight on the canvas.** Turn on **Draw** and use the empty space.
+- **Or straight on the canvas.** Turn on **Draw** and use the empty space. Hold the right button to drag the canvas without leaving the pen.
 - **Paste or drop things in.** Pictures and text become notes, and links open as pages. Text copied or dragged from a page keeps a link back to it.
 - **Take it with you.** Save a note as an image, or copy your links and notes as Markdown.
 
@@ -140,6 +140,8 @@ These are the ones worth knowing. Press `?` on the canvas for the full list, and
 | Zoom only the page | `Ctrl`+`Shift`+wheel, or `Ctrl`+`+` / `Ctrl`+`-` |
 | Reset the page's zoom | `Ctrl`+`0` |
 | Move around | scroll or drag empty canvas, middle-drag, or `Space`+drag |
+| Move around while drawing | right-drag |
+| Canvas menu while drawing | `Shift`+right-click |
 | Move left and right | `Alt`+wheel, over pages too |
 | Scroll a page | wheel over it, even when zoomed out |
 | Move without lining up | hold `Alt` while dragging |
