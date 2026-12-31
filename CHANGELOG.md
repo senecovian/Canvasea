@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.4.9.1 - 2026-12-31
+## 1.4.10 - 2026-12-31
 ### Added
-- Dragging past the edge of the canvas loops the cursor to the other side, so a pan, move or resize can go on.
+- Drag past the edge of the canvas and the cursor comes out on the other side, so panning, moving and resizing can go on.
 ### Fixed
 - Pages have square corners at 100%.
 
