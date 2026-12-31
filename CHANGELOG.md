@@ -1,12 +1,6 @@
 # Changelog
 
-## 1.4.10.2
-
-### Fixed
-
-- Dragging on the map no longer jumps when the view gets near a page.
-
-## 1.4.10.1
+## 1.4.11
 
 ### Added
 
@@ -25,6 +19,7 @@
 
 - Pages return to their compensated zoom after you zoom the canvas to 100% and out again.
 - Dragging past an edge no longer sticks.
+- Dragging on the map no longer jumps when the view gets near a page.
 
 ## 1.4.10
 
