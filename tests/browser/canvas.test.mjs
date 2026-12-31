@@ -569,7 +569,8 @@ describe("canvasfox on official Firefox", () => {
       };
       app.model.selection.clear();
       app.render();
-      const out = { first: seen(), names: named(), menu: await menu() };
+      const alone = [...hud.button("tidy").parentNode.children].map(b => b.dataset.cmd).join();
+      const out = { alone, first: seen(), names: named(), menu: await menu() };
       app.commands.settings();
       app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
       await waitFor(() => app.settings.toolbarHidden === "zoom,closeAll,help", "zoom hidden");
@@ -597,6 +598,7 @@ describe("canvasfox on official Firefox", () => {
       return out;
     });
     assert.deepEqual(r, {
+      alone: "tidy",
       first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more",
       names: "New,Note,Draw,85%",
       menu: ["Close all", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],

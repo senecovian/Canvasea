@@ -1,7 +1,7 @@
 import { clamp } from "./geometry.mjs";
 import { HEAD } from "./view.mjs";
 
-export const PIECES = { create: "Create", pages: "Pages", view: "View", more: "More", selection: "Selection" };
+export const PIECES = { create: "Create", pages: "Pages", view: "View", arrange: "Arrange", more: "More", selection: "Selection" };
 
 export const BUTTONS = [
   { id: "newTab", piece: "create", name: "New", title: "New tab", icon: "tab", main: true },
@@ -15,7 +15,7 @@ export const BUTTONS = [
   { id: "actual", piece: "view", name: "", title: "Page zoom or full size", unit: "zoom" },
   { id: "zoomIn", piece: "view", name: "", title: "Zoom in", icon: "plus", unit: "zoom" },
   { id: "find", piece: "view", name: "Find", title: "Find a page, note or command", icon: "find" },
-  { id: "tidy", piece: "more", name: "Tidy", title: "Tidy the canvas", icon: "tidy" },
+  { id: "tidy", piece: "arrange", name: "Tidy", title: "Tidy the canvas", icon: "tidy" },
   { id: "closeAll", piece: "more", name: "Close all", title: "Close every unpinned tab (click twice)", icon: "clear" },
   { id: "help", piece: "more", name: "Shortcuts", title: "Keyboard shortcuts", icon: "help" },
   { id: "settings", piece: "more", name: "Settings", title: "Canvas settings", icon: "settings", fixed: true },
