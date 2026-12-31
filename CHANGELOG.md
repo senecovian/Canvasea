@@ -1,0 +1,226 @@
+# Changelog
+
+## 1.4.9 - 2026-12-31
+### Added
+- Click an arrow, or its label, to fly to the page at the other end; click again to come back. Hovering highlights it and names the target.
+- While drawing, right-drag moves the canvas and `Shift`+right-click opens the menu. Both are in the `?` help.
+### Changed
+- An arrow shows the clicked link's text only when the target page's title is out of sight.
+### Fixed
+- Zooming in snaps to 100% only when the pointer is on a page or its title; over empty canvas it zooms freely.
+
+## 1.4.8 - 2026-12-30
+### Changed
+- The restore timer for closed pages defaults to 1 second (was 5). A timer you set yourself is kept.
+
+## 1.4.6 - 2026-12-30
+### Fixed
+- A second click on `⋯` or the page counter closes its menu.
+
+## 1.4.5 - 2026-12-30
+### Added
+- **Clear notes and drawings**, only what is in view or everywhere, in the `⋯` menu and the canvas menu. One undo step; pages stay.
+### Changed
+- Overview sits beside the page switcher.
+
+## 1.4.4 - 2026-12-30
+### Added
+- Page switcher on the toolbar: previous, next and a list of all pages (`Ctrl+PageUp` / `Ctrl+PageDown`).
+- Zoom only the page with `Ctrl`+`Shift`+wheel, `Ctrl`+`+` / `-` and `Ctrl`+`0`. Range 30% to 500%, remembered per page.
+- Toolbar settings: position (bottom or top), layout, labels, size and which buttons show. Hidden buttons move to `⋯`.
+### Changed
+- Toolbar split into three pieces with icons (create, view, more); a selection piece appears when needed.
+- **Close all** and **Shortcuts** moved to `⋯`.
+- Settings panel in two columns, centred.
+
+## 1.4.3 - 2026-12-30
+### Changed
+- Page zoom is 85% for startup, new tabs and overview (startup fitted the window and new tabs used 80%).
+- Toolbar `−` and `+` stop at 85% and 100%.
+- Double-clicking empty canvas always opens a full-size page.
+- Changing a page's size keeps it centred.
+- Grouping pages or recovering lost notes moves the view to them if off screen.
+### Fixed
+- No oversized unstyled logo while the browser starts.
+- **Restore** always goes to the restored page instead of leaving the view on empty canvas.
+- Toolbar buttons no longer keep the bar stuck open.
+- Overview refits when the window is resized.
+- Clicking the resize corner no longer stops a page following the window size.
+- A failed update restores the previous version.
+### Performance
+- Background pages pause while the window is minimised.
+- Closed pages are released from memory.
+- Off-screen pages are skipped when drawing.
+
+## 1.4.2 - 2026-12-30
+### Changed
+- **Keyboard shortcuts** and **Reset settings** sit on the right of the settings panel.
+
+## 1.4.1 - 2026-12-30
+### Changed
+- Restore timer uses a `−` value `+` control that no longer overlaps.
+- Settings open above their button.
+
+## 1.4.0 - 2026-12-30
+### Added
+- **Note…** on a page (`W`): why you opened it. Stays with the page, searchable with Find, included in Markdown.
+- Closing a page leaves a dashed outline and arrows with a countdown and **Restore**, then it puffs away. Timer of any length, 0 turns it off (default 5 s).
+### Fixed
+- Pages no longer overlap: dropped or resized pages slide apart. Covered titles and arrow labels are hidden.
+
+## 1.3.0 - 2026-12-30
+### Added
+- Update channel setting: Stable (`main`) or Nightly (`nightly`).
+
+## 1.2.0 - 2026-12-30
+### Added
+- Arrows show the text of the link you clicked.
+- Text copied or dragged from a page onto the canvas keeps a link back to it.
+### Fixed
+- A pan started on the canvas continues when a page slides under the pointer.
+- Linux and macOS installers create the profile, refuse `sudo` and repair files owned by root ("Profile Missing" error).
+
+## 1.1.0 - 2026-12-30
+### Changed
+- New default background, **System**: plain, following light or dark. Softer Mint, Sand, Sky and Slate.
+### Removed
+- Paper background.
+
+## 1.0.9 - 2026-12-30
+### Fixed
+- The "set as default" card in the ☰ menu had no text.
+
+## 1.0.8 - 2026-12-30
+### Fixed
+- Background choices are clearly different in light and dark.
+
+## 1.0.7 - 2026-12-30
+### Added
+- Canvas theme: System, Light or Dark.
+### Fixed
+- Close button on coloured notes is readable in dark mode.
+
+## 1.0.6 - 2026-12-30
+### Changed
+- The separate copy shows the Canvasfox name inside the browser.
+
+## 1.0.5 - 2026-12-30
+### Changed
+- The browser starts in the overview, fitted to the window.
+### Removed
+- Firefox ESR support: setup installs only the latest Firefox.
+### Fixed
+- The separate copy no longer adds Firefox shortcuts or starts with Windows.
+
+## 1.0.4 - 2026-12-30
+### Changed
+- `Ctrl`+click on a link goes to the new tab.
+### Fixed
+- Auto update works more than once (downloaded files were read-only).
+- Closing a linked tab no longer stops the canvas redrawing.
+
+## 1.0.3 - 2026-12-30
+### Fixed
+- Firefox's own pages (Settings, Add-ons) scroll, zoom at the pointer and take clicks on the canvas.
+
+## 1.0.2 - 2026-12-30
+### Added
+- **Reopen closed tab** in the canvas menu.
+- **Undo message** setting.
+### Changed
+- The "Closed 1 tab / Undo" message is off by default.
+
+## 1.0.1 - 2026-12-30
+### Added
+- `CanvasfoxSetup.exe`: one-window Windows setup to install, update or remove.
+- **Check for updates** in Settings and Find.
+### Changed
+- Install scripts detect an existing copy and offer to update it.
+- The toolbar stays visible while drawing.
+
+## 1.0.0 - 2026-12-30
+### Added
+- Undo and redo for moves, resizing, tidying, notes and drawings.
+- Pages, notes and drawings can be selected, moved, duplicated and deleted together, with lining-up guides.
+- Right-click menus for pages, notes, groups and canvas, including phone, tablet and laptop page sizes.
+- Small map when something is off screen.
+- **Undo** button after closing tabs or deleting notes.
+- Settings for lining up and the map.
+- Find (`Ctrl+Shift+L`) across pages, notes, groups and commands.
+- Paste or drop pictures, text and links; type straight on the canvas in four sizes.
+- Copy links and notes as Markdown.
+- Backgrounds, grid styles, accent colours and editable shortcuts (`?`).
+- `Alt`+wheel moves left and right.
+### Changed
+- Each window has its own notes; private-window notes vanish with the window.
+- Deleting a note takes one click.
+- Notes save more safely, with a backup file; drawing repaints less.
+
+## 0.3.4 - 2026-12-30
+### Added
+- Text colours, tool shortcuts, `Shift` snapping, notes that grow with text, light ink on dark surfaces.
+### Changed
+- Choosing a width picks a brush; highlighter and eraser keep their own settings; the tool bar no longer takes focus.
+
+## 0.3.3 - 2026-12-30
+### Added
+- Draw on the empty canvas.
+- Delete notes from their tools or the keyboard.
+### Removed
+- Canvas button in the Firefox toolbar.
+### Fixed
+- Zoom icons stay visible on hover.
+
+## 0.3.1 - 2026-12-30
+### Changed
+- Page zoom sits next to the tab name.
+
+## 0.3.0 - 2026-12-30
+### Added
+- Notes with painting (pen, highlighter, eraser, lines, arrows, shapes; save as image).
+- **Close all** and per-page zoom that offsets canvas zoom.
+- Install scripts for Windows, Linux and macOS: separate copy, add to your Firefox, or remove.
+- Self update from `main`.
+- Tab bar setting (hidden by default).
+- First-run hints, bookmark import offer and labels on pages when zoomed out.
+### Changed
+- Renamed to Canvasfox; profile, layout and settings carry over.
+- Scripts live in `installer/` and always fetch the latest code.
+- Installer questions are numbered choices and handle a running browser.
+### Removed
+- Setup file (returned in 1.0.1).
+### Fixed
+- Closing the last tab focuses the new one.
+- Crisp toolbar `−` / `+` icons.
+
+## 0.2.3 - 2026-12-29
+### Changed
+- Subtle close button again, red on hover.
+
+## 0.2.2 - 2026-12-28
+### Added
+- Updates and the downloaded Firefox are verified against SHA-256 checksums.
+
+## 0.2.1 - 2026-12-28
+### Added
+- Zooming in snaps to 100%.
+### Fixed
+- Reinstalling clears Firefox's startup cache so new files load.
+
+## 0.2.0 - 2026-12-28
+### Added
+- Windows installer for latest or ESR Firefox, with self update.
+- Runs on official, unmodified Firefox.
+- Canvas settings panel: page zoom, live pages, scroll behaviour, toolbar hiding, link arrows, automatic updates.
+- Pages scroll at any zoom.
+### Fixed
+- Faint card corners and tiled background; red close button.
+
+## 0.1.0 - 2026-12-28
+First release, for Windows.
+### Added
+- Live, full-size pages on an infinite canvas instead of a tab bar.
+- Move, resize, group and tidy pages; arrows from parent to child tab.
+- Overview (`Ctrl+Shift+Space`), 80% default zoom, hideable toolbar.
+- Layout restored after restart.
+- Windows zip package.
