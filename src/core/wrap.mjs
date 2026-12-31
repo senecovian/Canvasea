@@ -1,11 +1,20 @@
 const EDGE = 2;
 const INSET = 4;
 const EXPIRE_MS = 250;
+const PAN_EDGE = 36;
+const PAN_SPEED = 1;
 
 const past = (v, lo, hi) => (v <= lo + EDGE ? hi - EDGE - INSET : v >= hi - 1 - EDGE ? lo + EDGE + INSET : v);
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export const wrapPoint = ({ x, y }, box) => ({ x: past(x, box.left, box.right), y: past(y, box.top, box.bottom) });
+
+const push = (v, from, lo, hi) => {
+  const depth = v > from ? v - (hi - PAN_EDGE) : v < from ? lo + PAN_EDGE - v : 0;
+  return depth > 0 ? Math.sign(v - from) * Math.min(1, depth / PAN_EDGE) * PAN_SPEED : 0;
+};
+
+export const edgePush = (point, from, box) => ({ x: push(point.x, from.x, box.left, box.right), y: push(point.y, from.y, box.top, box.bottom) });
 
 export function createWrap(x, y) {
   const offset = { x: 0, y: 0 };

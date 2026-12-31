@@ -26,7 +26,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
 | `core/view.mjs` | projection, live set, focus camera, link path |
 | `core/spring.mjs` | critically damped animation |
-| `core/wrap.mjs` `bridge/cursor.mjs` | a drag reaching the canvas edge moves the real cursor to the opposite side and keeps going |
+| `core/wrap.mjs` `bridge/cursor.mjs` | a pan reaching the canvas edge moves the real cursor to the opposite side and keeps going; edge push speed |
+| `input/autopan.mjs` | pans the camera while a moved or resized item is held at an edge |
 | `core/model.mjs` | cards, camera, selection |
 | `core/settings.mjs` | setting keys, options, defaults |
 | `core/hints.mjs` | hint texts and order |
@@ -118,7 +119,7 @@ Linux and macOS: never run.
 - A reopened tab is placed twice (a free spot, then its saved rect on `SSTabRestoring`): `sync` re-aims a view that followed it. Restore on a ghost is such a reopen, so it always lands on the page.
 - Ghost (setting `ghost`, any whole seconds, default 1, 0 = off; a `count` setting is a number field, not a segment): on `TabClose` (not a window move, not a blank page) the card's place keeps a dashed outline, dashed arrows and a prompt until it expires; hover pauses. Restore finds the SessionStore closed tab by card `uid`, so the page returns to its place. Off-screen ghosts: only the newest prompt, held at the screen edge. Ghost rects count as occupied. The canvas tests run with it off.
 - Ctrl/Cmd+click on a page flies to the tab it opens (director). Middle-click and the context menu stay in the background: the pressed button is read in `control/sync.mjs`, not Firefox's `loadInBackground`.
-- Mouse pans, moves and corner resizes loop at the canvas edge; marquee and drawing do not. The offset counts only once the cursor is seen on the far side, so a platform that cannot move it (Wayland) drags as before.
+- Mouse pans loop at the canvas edge. Moves and corner resizes pan the camera instead (only toward the edge the pointer is heading to), so the item stays in view. Marquee and drawing do neither. The offset counts only once the cursor is seen on the far side, so a platform that cannot move it (Wayland) drags as before.
 - Tab id: session-local int from `bridge/tabs.mjs`.
 - Group membership = native `tab.group`. Frame derived from member rects, never stored.
 - Persisted: tab value `canvasfox` = rect + zoom (ignored without `uid`).

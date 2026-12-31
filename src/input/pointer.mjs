@@ -3,6 +3,7 @@ import { toWorld } from "../core/geometry.mjs";
 import { select, toggle } from "../core/model.mjs";
 import { INTERACT_K } from "../core/view.mjs";
 import { createWrap } from "../core/wrap.mjs";
+import { createAutopan } from "./autopan.mjs";
 import { createGestures } from "./gestures.mjs";
 
 const SLOP = 4;
@@ -92,6 +93,11 @@ export function attachPointer(app) {
     return gestures.pan();
   };
 
+  const follow = () => {
+    const { last, pan } = drag;
+    drag.move(last.dx + (pan?.shift.x ?? 0), last.dy + (pan?.shift.y ?? 0), last.event);
+  };
+
   host.addEventListener("dragstart", event => ours(event.target) && event.preventDefault());
 
   host.addEventListener("pointerdown", event => {
@@ -107,6 +113,7 @@ export function attachPointer(app) {
     app.camera.stop();
     drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, ...(panning ? gestures.pan() : begin(event)) };
     drag.wrap = createWrap(drag.x, drag.y);
+    drag.pan = drag.scroll ? createAutopan(app, follow) : null;
     host.classList.add("cv-held");
   });
 
@@ -123,8 +130,9 @@ export function attachPointer(app) {
       host.setPointerCapture(event.pointerId);
       host.classList.add("cv-dragging");
     }
-    const { dx, dy } = drag.wrap.delta(point, event.timeStamp);
-    drag.move(dx, dy, event);
+    drag.last = { ...drag.wrap.delta(point, event.timeStamp), event };
+    follow();
+    drag.pan?.aim(point, drag);
     const to = drag.loop && event.pointerType === "mouse" && drag.wrap.aim(point, host.getBoundingClientRect(), event.timeStamp);
     if (to) {
       warpCursor(app.win, to);
@@ -135,6 +143,7 @@ export function attachPointer(app) {
     if (event.pointerId !== drag?.pointer) {
       return;
     }
+    drag.pan?.stop();
     if (drag.moved) {
       drag.end?.();
     } else if (event.type === "pointerup") {
@@ -145,6 +154,7 @@ export function attachPointer(app) {
   };
   host.addEventListener("pointerup", finish);
   host.addEventListener("pointercancel", finish);
+  host.addEventListener("lostpointercapture", finish);
   app.win.addEventListener("pointerup", finish);
 
   host.addEventListener("click", event => {

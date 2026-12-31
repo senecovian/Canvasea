@@ -59,14 +59,15 @@ export function createGestures(app) {
       const start = bounds(ids.map(items.rect).filter(Boolean).map(({ x, y, w, h }) => ({ x, y, w, h })));
       const { w, h } = stage.size();
       const { k } = model.camera;
-      const seen = viewport(model.camera, w, h);
-      const others = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id) && intersects(seen, i.rect)).map(i => i.rect);
+      const still = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id)).map(i => i.rect);
       return {
-        loop: true,
+        scroll: true,
         move(dx, dy, event) {
           let x = dx / k;
           let y = dy / k;
           if (app.settings.snap && start && !event.altKey) {
+            const seen = viewport(model.camera, w, h);
+            const others = still.filter(rect => intersects(seen, rect));
             const pull = snap({ ...start, x: start.x + x, y: start.y + y }, others, SNAP_PX / k);
             x += pull.dx;
             y += pull.dy;
@@ -100,7 +101,7 @@ export function createGestures(app) {
       const min = model.cards.has(id) ? CARD : NOTE;
       const picture = notes.get(id)?.image;
       return {
-        loop: true,
+        scroll: true,
         move(dx, dy) {
           if (model.cards.has(id)) {
             item.fit = false;

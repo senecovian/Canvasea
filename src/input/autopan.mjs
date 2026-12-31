@@ -1,0 +1,40 @@
+import { edgePush } from "../core/wrap.mjs";
+
+const MAX_MS = 50;
+
+export function createAutopan(app, follow) {
+  const { win, model, stage, camera } = app;
+  const shift = { x: 0, y: 0 };
+  let push = { x: 0, y: 0 };
+  let frame = 0;
+  let then = 0;
+
+  const stop = () => {
+    win.cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  const tick = now => {
+    const ms = Math.min(MAX_MS, Math.max(0, now - then));
+    then = now;
+    shift.x += push.x * ms;
+    shift.y += push.y * ms;
+    camera.set({ ...model.camera, x: model.camera.x - push.x * ms, y: model.camera.y - push.y * ms });
+    follow();
+    frame = win.requestAnimationFrame(tick);
+  };
+
+  return {
+    shift,
+    stop,
+    aim(point, from) {
+      push = edgePush(point, from, stage.host.getBoundingClientRect());
+      if (!push.x && !push.y) {
+        stop();
+      } else if (!frame) {
+        then = win.performance.now();
+        frame = win.requestAnimationFrame(tick);
+      }
+    },
+  };
+}
