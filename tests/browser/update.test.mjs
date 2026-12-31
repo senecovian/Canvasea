@@ -112,8 +112,8 @@ describe("self update", () => {
     const last = await browser.run(async () => {
       const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
       const has = (...path) => IOUtils.exists(PathUtils.join(app, ...path));
-      return [await has("canvasfox", "marker.txt"), await has("canvasfox", "old.mjs")];
+      return [await has("canvasfox", "marker.txt"), await has("canvasfox", "old.mjs"), await has("canvasfox", "loader"), await has("canvasfox.cfg"), await has("defaults", "pref", "canvasfox-autoconfig.js")];
     });
-    assert.deepEqual(last, [true, false]);
+    assert.deepEqual(last, [true, false, false, true, true]);
   });
 });

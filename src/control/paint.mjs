@@ -2,6 +2,7 @@ import { imageUrl } from "../bridge/boards.mjs";
 import { reveal } from "../bridge/clipboard.mjs";
 import { loadBrush, saveBrush, saveImage } from "../bridge/notes.mjs";
 import { drawable, inked, inkOf, nextSize, restoreBrush, sized, sizeOf, TOOL_KEYS, withTool } from "../core/brush.mjs";
+import { latin } from "../core/keys.mjs";
 import { commit, FONTS, INKS, nextOf, PATTERNS, SHEET, step } from "../core/notes.mjs";
 import { intersects } from "../core/geometry.mjs";
 import { INTERACT_K, project } from "../core/view.mjs";
@@ -151,7 +152,7 @@ export function createPaint(app) {
     },
     shortcut(event) {
       const id = target();
-      const key = event.key.toLowerCase();
+      const key = latin(event).toLowerCase();
       if (!id || event.altKey) {
         return false;
       }

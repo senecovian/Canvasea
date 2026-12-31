@@ -1849,6 +1849,78 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { via: "Read the tide table", named: null, tag: "Read the tide table", text: "Read the tide table", source: "Hub", foot: "Hub" });
   });
 
+  it("brings back notes and drawings of closed windows, but not into a private one", async () => {
+    const r = await browser.run(async () => {
+      const open = async options => {
+        const win = OpenBrowserWindow(options);
+        return [win, await waitFor(() => Canvasfox.get(win), "second window")];
+      };
+      const close = async win => {
+        win.close();
+        await sleep(500);
+      };
+      app.commands.bringLost();
+      const before = [app.notes.all().length, app.notes.strokes().length];
+      const [win, other] = await open();
+      other.notes.create({ text: "kept" });
+      other.ink.begin("sheet", 0, 0, 0.5, 1);
+      other.ink.extend(100, 100, 0.5);
+      other.ink.end();
+      await close(win);
+      const [secret, hidden] = await open({ private: true });
+      const inPrivate = hidden.commands.lost();
+      hidden.commands.bringLost();
+      const taken = hidden.notes.all().length;
+      await close(secret);
+      const lost = app.commands.lost();
+      app.commands.bringLost();
+      app.commands.undo();
+      const now = [app.notes.all().length, app.notes.strokes().length];
+      const left = app.commands.lost();
+      app.commands.clearNotes(false);
+      return { inPrivate, taken, lost, back: now.map((n, i) => n - before[i]), left };
+    });
+    assert.deepEqual(r, { inPrivate: "", taken: 0, lost: "1 note, 1 drawing", back: [1, 1], left: "" });
+  });
+
+  it("hides the tab bar without touching the profile and gives your own tabs back", async () => {
+    const r = await browser.run(async () => {
+      const { prefs } = Services;
+      const names = ["sidebar.revamp", "sidebar.verticalTabs", "sidebar.visibility"];
+      const look = () => [prefs.getBoolPref(names[1]), prefs.getStringPref(names[2])];
+      const own = names.map(n => prefs.prefHasUserValue(n));
+      const hidden = [...look(), Math.round(gBrowser.tabContainer.getBoundingClientRect().height)];
+      const show = async mode => {
+        prefs.setStringPref("canvasfox.tabs", mode);
+        await sleep(300);
+      };
+      await show("show");
+      const shown = [look()[0], look()[1] !== "hide-sidebar", gBrowser.tabContainer.getBoundingClientRect().height > 0];
+      prefs.setBoolPref(names[1], true);
+      prefs.setStringPref(names[2], "expand-on-hover");
+      await show("hide");
+      const again = look();
+      await show("show");
+      const mine = look();
+      names.forEach(n => prefs.clearUserPref(n));
+      prefs.clearUserPref("canvasfox.tabs");
+      await sleep(300);
+      return { own, hidden, shown, again, mine, end: look() };
+    });
+    assert.deepEqual(r, { own: [false, false, false], hidden: [true, "hide-sidebar", 0], shown: [false, true, true], again: [true, "hide-sidebar"], mine: [true, "expand-on-hover"], end: [true, "hide-sidebar"] });
+  });
+
+  it("opens the source of a note that is a file on this computer", async () => {
+    const r = await browser.run(async () => {
+      const path = PathUtils.join(PathUtils.profileDir, "source.html");
+      await IOUtils.writeUTF8(path, "<title>Local</title>");
+      app.tabs.openUrl(PathUtils.toFileURI(path));
+      await waitFor(() => gBrowser.selectedTab.label === "Local", "file opens");
+      return gBrowser.selectedBrowser.currentURI.scheme;
+    });
+    assert.equal(r, "file");
+  });
+
   it("keeps panning when a page slides under the pointer", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Glide", "#def");

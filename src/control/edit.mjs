@@ -1,10 +1,10 @@
 import { copyText, readClipboard } from "../bridge/clipboard.mjs";
-import { storeImage } from "../bridge/boards.mjs";
+import { lostItems, storeImage, takeLostItems } from "../bridge/boards.mjs";
 import { bounds, intersects, toWorld } from "../core/geometry.mjs";
 import { toMarkdown } from "../core/export.mjs";
 import { isBlankPage } from "../core/ghost.mjs";
 import { NOTE } from "../core/notes.mjs";
-import { crosses, newId } from "../core/strokes.mjs";
+import { crosses, moveStroke, newId, strokeRect } from "../core/strokes.mjs";
 import { select } from "../core/model.mjs";
 import { viewport } from "../core/view.mjs";
 
@@ -156,19 +156,24 @@ export function createEdit(app) {
       app.render();
       return id;
     },
-    bringNotes(lists) {
-      const brought = lists.flat();
-      history.run(() => {
-        for (const list of lists) {
-          const from = bounds(list);
-          const all = bounds(items.obstacles());
-          for (const note of list) {
-            notes.put(Object.assign(note, all && { x: note.x - from.x + all.x, y: note.y - from.y + all.y + all.h + 200 }));
-          }
-        }
+    lost() {
+      const found = lostItems(win);
+      return [...count(found.flatMap(l => l.notes).length, "note"), ...count(found.flatMap(l => l.strokes).filter(s => s.tool !== "eraser").length, "drawing")].join(", ");
+    },
+    bringLost() {
+      const brought = takeLostItems(win).map(list => {
+        const from = bounds([...list.notes, ...list.strokes.map(strokeRect)]);
+        const all = bounds(items.obstacles());
+        const [dx, dy] = all ? [all.x - from.x, all.y + all.h + 200 - from.y] : [0, 0];
+        list.notes.forEach(note => notes.put(Object.assign(note, { x: note.x + dx, y: note.y + dy })));
+        notes.setStrokes([...notes.strokes(), ...list.strokes.map(s => moveStroke(s, dx, dy))]);
+        return { ...from, x: from.x + dx, y: from.y + dy };
       });
-      app.render();
-      app.camera.show(bounds(brought));
+      if (brought.length) {
+        history.clear();
+        app.render();
+        app.camera.show(bounds(brought));
+      }
     },
   };
   return edit;

@@ -30,14 +30,26 @@ const discard = async path => {
   await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
 };
 
-async function extract(zip, app, staging) {
+const LOADER = { "canvasfox.cfg": ["canvasfox.cfg"], "autoconfig.js": ["defaults", "pref", "canvasfox-autoconfig.js"] };
+
+async function placeLoader(app, staging) {
+  const folder = PathUtils.join(staging, "loader");
+  for (const [name, path] of Object.entries(LOADER)) {
+    const target = PathUtils.join(app, ...path);
+    await IOUtils.makeDirectory(PathUtils.parent(target));
+    await unlock(target);
+    await IOUtils.move(PathUtils.join(folder, name), target);
+  }
+  await discard(folder);
+}
+
+async function extract(zip, staging) {
   const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
   reader.open(new FileUtils.File(zip));
   try {
-    const loader = { "loader/canvasfox.cfg": ["canvasfox.cfg"], "loader/autoconfig.js": ["defaults", "pref", "canvasfox-autoconfig.js"] };
     const files = [...reader.findEntries("*")].filter(e => !e.endsWith("/")).map(e => [e, e.slice(e.indexOf("/") + 1)]);
     const code = files.filter(([, path]) => path.startsWith("src/"));
-    const boot = files.filter(([, path]) => loader[path]);
+    const boot = files.filter(([, path]) => path.startsWith("loader/") && LOADER[path.slice(7)]);
     if (!code.length || boot.length !== 2) {
       throw new Error("Canvasfox update: unexpected archive");
     }
@@ -53,7 +65,7 @@ async function extract(zip, app, staging) {
     }
     await IOUtils.writeUTF8(PathUtils.join(staging, "chrome.manifest"), "content canvasfox ./\n");
     for (const [entry, path] of boot) {
-      await write(entry, app, ...loader[path]);
+      await write(entry, staging, ...path.split("/"));
     }
   } finally {
     reader.close();
@@ -76,11 +88,12 @@ export async function installUpdate(current, app, source = channelSource("stable
   const zip = PathUtils.join(PathUtils.tempDir, "canvasfox-update.zip");
   await IOUtils.write(zip, new Uint8Array(await (await get(source.archive)).arrayBuffer()));
   try {
-    await extract(zip, app, staging);
+    await extract(zip, staging);
   } finally {
     await IOUtils.remove(zip);
   }
   await discard(ready);
+  await placeLoader(app, staging);
   await IOUtils.move(staging, ready);
   await IOUtils.writeUTF8(PathUtils.join(app, "browser", ".purgecaches"), "");
   Services.appinfo.invalidateCachesOnRestart();

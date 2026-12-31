@@ -1,4 +1,3 @@
-import { lostNotes, takeLostNotes } from "../bridge/boards.mjs";
 import { checkUpdate, restart, updateText } from "../bridge/update.mjs";
 import { intersects, toWorld } from "../core/geometry.mjs";
 import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
@@ -174,8 +173,6 @@ export function createCommands(app) {
         stage.toast.show("Could not check for updates. Check your connection.", "Try again", () => commands.checkUpdates(source));
       }
     },
-    lost: () => lostNotes(),
-    bringLost: () => commands.bringNotes(takeLostNotes()),
   };
   return commands;
 }

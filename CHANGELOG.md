@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.12.1
+
+### Fixed
+
+- Notes from closed windows can no longer be lost by bringing them back in a private window or by pressing Undo afterwards. Drawings come back too.
+- Removing Canvasfox from your own Firefox brings its tab bar back. Your own vertical tabs settings return when you show the tab bar.
+- Keyboard shortcuts work with Greek, Cyrillic and other non-Latin keyboards.
+- A note's source opens when it is a file on your computer.
+- Setup no longer offers the older Stable version as an update to Nightly.
+- An update that is interrupted cannot leave Canvasfox half updated.
+
 ## 1.4.12
 
 ### Fixed

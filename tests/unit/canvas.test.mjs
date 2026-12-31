@@ -16,6 +16,14 @@ test("key names ignore shift for symbols and keep it for letters", () => {
   assert.equal(press("Shift", { shiftKey: true }), null);
 });
 
+test("shortcuts work on keyboards with other alphabets", () => {
+  assert.equal(combo({ key: "\u03b6", code: "KeyZ", ctrlKey: true }), "Ctrl+Z");
+  assert.equal(combo({ key: "\u0393", code: "KeyG", shiftKey: true }), "Shift+G");
+  assert.equal(combo({ key: "\u0431", code: "Comma" }), ",");
+  assert.equal(combo({ key: "a", code: "KeyQ" }), "A");
+  assert.equal(combo({ key: "\u00f6", code: "KeyO" }), "\u00d6");
+});
+
 test("a custom key replaces the defaults and takes over from others", () => {
   const map = keymap(parseKeys('{"tidy":"M","nope":"X"}'));
   assert.equal(map.get("M"), "tidy");

@@ -306,17 +306,26 @@ find_installed() {
   [ -n "$copy_root$added_to" ]
 }
 
+is_current() {
+  [ "$1" = "$newest" ] && return 0
+  printf '%s %s\n' "$1" "$newest" | awk '
+    NF != 2 || /[^0-9. ]/ { exit 1 }
+    { split($1, a, "."); split($2, b, "."); for (i = 1; i <= 4; i++) if (a[i] + 0 != b[i] + 0) exit !(a[i] + 0 > b[i] + 0) }' || return 1
+  nightly=yes
+}
+
 show_installed() {
   current=yes
+  nightly=
   printf '\nFound Canvasfox on this computer:\n'
   if [ -n "$copy_root" ]; then
     echo "  $copy_version (separate copy)"
-    [ "$copy_version" = "$newest" ] || current=
+    is_current "$copy_version" || current=
   fi
   while IFS= read -r dir <&3; do
     [ -n "$dir" ] || continue
     echo "  $(version_of "$dir") (added to $dir)"
-    [ "$(version_of "$dir")" = "$newest" ] || current=
+    is_current "$(version_of "$dir")" || current=
   done 3<<LIST
 $added_to
 LIST
@@ -347,6 +356,7 @@ case $mode in
         first='Update it'
         if [ -n "$newest" ]; then first="Update to $newest (recommended)"; fi
         if [ -n "$current" ]; then first='Reinstall it (already up to date)'; fi
+        if [ -n "$current$nightly" ] && [ "$current" = "$nightly" ]; then first="Go back to the older Stable version $newest"; fi
         choose 'What do you want to do?' "$first" 'Something else (install or remove)' 'Close'
         case $reply in 1) mode=update ;; 3) exit 0 ;; esac
       fi

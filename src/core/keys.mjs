@@ -28,7 +28,13 @@ export const ACTIONS = [
 const known = new Set(ACTIONS.map(a => a.id));
 const MODIFIERS = new Set(["Control", "Shift", "Alt", "Meta", "AltGraph", "OS"]);
 
-export function combo({ key, code, ctrlKey, metaKey, altKey, shiftKey }) {
+const FOREIGN = /^(?!\p{Script=Latin})\p{L}$/u;
+const SIGNS = { BracketLeft: "[", BracketRight: "]", Comma: ",", Period: "." };
+
+export const latin = ({ key, code }) => (FOREIGN.test(key) ? (/^Key([A-Z])$/.exec(code)?.[1].toLowerCase() ?? SIGNS[code] ?? key) : key);
+
+export function combo({ key: typed, code, ctrlKey, metaKey, altKey, shiftKey }) {
+  const key = typed && latin({ key: typed, code });
   if (!key || MODIFIERS.has(key) || key === "Dead" || key === "Process") {
     return null;
   }

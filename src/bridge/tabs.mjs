@@ -78,7 +78,9 @@ export function createTabs(win) {
       return idOf(win.gBrowser.selectedTab);
     },
     openUrl(url) {
-      const tab = win.gBrowser.addTab(url, { triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({}) });
+      const { scriptSecurityManager } = Services;
+      const triggeringPrincipal = url.startsWith("file:") ? scriptSecurityManager.createContentPrincipal(Services.io.newURI(url), {}) : scriptSecurityManager.createNullPrincipal({});
+      const tab = win.gBrowser.addTab(url, { triggeringPrincipal });
       win.gBrowser.selectedTab = tab;
       return idOf(tab);
     },

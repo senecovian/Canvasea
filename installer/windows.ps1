@@ -182,6 +182,11 @@ function Get-Newest {
   $null
 }
 
+function Test-Current($version, $newest) {
+  $have, $want = ($version -as [version]), ($newest -as [version])
+  $have -and $want -and $have -ge $want
+}
+
 function Find-Installed {
   $root = if (Test-Firefox $app) { $dest } elseif (Test-Firefox "$old\firefox") { $old }
   if ($root) {
@@ -201,12 +206,16 @@ function Show-Open($root) {
 }
 
 function Show-ForUi($items, $newest) {
-  if ($newest) { Write-Host "@newest|$newest" }
+  $current = @($items | Where-Object { Test-Current $_.Version $newest })
+  $shown = $newest
+  if ($current -and $current.Count -eq @($items).Count) { $shown = "$($current | ForEach-Object { [version]$_.Version } | Sort-Object | Select-Object -Last 1)" }
+  if ($shown) { Write-Host "@newest|$shown" }
   foreach ($item in $items) {
+    $version = if (Test-Current $item.Version $newest) { $shown } else { $item.Version }
     if ($item.Copy) {
-      Write-Host "@copy|$($item.Version)|latest"
+      Write-Host "@copy|$version|latest"
       if (Test-Firefox $app) { Show-Open $dest }
-    } else { Write-Host "@added|$($item.Version)|$($item.Dir)" }
+    } else { Write-Host "@added|$version|$($item.Dir)" }
   }
   $own = Find-Firefox
   if ($own -and -not ($items | Where-Object { -not $_.Copy -and $_.Dir -eq $own })) { Write-Host "@firefox|$own" }
@@ -340,8 +349,9 @@ elseif ($installed) {
   $newest = Get-Newest
   Show-Installed $installed $newest
   if (-not $Mode) {
-    $current = $newest -and -not ($installed | Where-Object { $_.Version -ne $newest })
-    $first = if ($current) { 'Reinstall it (already up to date)' } elseif ($newest) { "Update to $newest (recommended)" } else { 'Update it' }
+    $current = $newest -and -not ($installed | Where-Object { -not (Test-Current $_.Version $newest) })
+    $nightly = $current -and ($installed | Where-Object { $_.Version -ne $newest })
+    $first = if ($nightly) { "Go back to the older Stable version $newest" } elseif ($current) { 'Reinstall it (already up to date)' } elseif ($newest) { "Update to $newest (recommended)" } else { 'Update it' }
     $picked = Read-Choice 'What do you want to do?' $first, 'Something else (install or remove)', 'Close'
     if ($picked -eq 1) { $Mode = 'update' }
     if ($picked -eq 3) { Remove-Temp; exit 0 }

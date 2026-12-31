@@ -100,16 +100,13 @@ export function closeBoard(board) {
   }
 }
 
-export const lostNotes = () => [...boards.values()].filter(b => !open.has(b.id)).reduce((sum, b) => sum + b.notes.size, 0);
+const lost = win => (isPrivate(win) ? [] : [...boards.values()].filter(b => !open.has(b.id) && !isBlank(b)));
 
-export function takeLostNotes() {
-  const found = [];
-  for (const board of boards.values()) {
-    if (!open.has(board.id) && board.notes.size) {
-      found.push([...board.notes.values()]);
-      board.notes.clear();
-    }
-  }
+export const lostItems = win => lost(win).map(({ notes, sheet }) => ({ notes: [...notes.values()], strokes: sheet.strokes }));
+
+export function takeLostItems(win) {
+  const found = lostItems(win);
+  lost(win).forEach(board => boards.delete(board.id));
   return found;
 }
 
