@@ -285,7 +285,7 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { used: ["hit", 0.35], small: ["Far", 0.85], off: ["Far", 0.85] });
   });
 
-  it("pans the canvas when a moved page goes off screen with the cursor inside", async () => {
+  it("keeps a moved page on screen and pans under it", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Out", "#dff");
       app.render();
@@ -303,10 +303,12 @@ describe("canvasfox on official Firefox", () => {
       const inside = x + 150 < box.right - 36;
       await sleep(500);
       const panned = from - app.model.camera.x > 50;
+      const seen = app.cards.get(id).frame.getBoundingClientRect();
+      const held = Math.abs(seen.right - box.right) < 4;
       window.synthesizeMouseEvent("mouseup", x + 150, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
-      return { inside, panned };
+      return { inside, panned, held };
     });
-    assert.deepEqual(r, { inside: true, panned: true });
+    assert.deepEqual(r, { inside: true, panned: true, held: true });
   });
 
   it("keeps canvas gestures on a zoomed out page that takes clicks", async () => {

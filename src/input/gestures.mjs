@@ -3,7 +3,8 @@ import { CARD, dropTarget, groupRect } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
 import { NOTE } from "../core/notes.mjs";
 import { snap } from "../core/snap.mjs";
-import { project, viewport } from "../core/view.mjs";
+import { HEAD, project, viewport } from "../core/view.mjs";
+import { keepIn } from "../core/wrap.mjs";
 
 const SNAP_PX = 7;
 
@@ -63,9 +64,10 @@ export function createGestures(app) {
       const { w, h } = stage.size();
       const { k } = model.camera;
       const still = items.all().filter(i => i.kind !== "ink" && !ids.includes(i.id)).map(i => i.rect);
+      const area = start && app.settings.edgePan ? { ...project(model.camera, start), top: ids.some(id => model.cards.has(id)) ? HEAD.rise : 0 } : null;
       return {
         scroll: true,
-        area: start && project(model.camera, start),
+        area,
         move(dx, dy, event) {
           let x = dx / k;
           let y = dy / k;
@@ -78,6 +80,11 @@ export function createGestures(app) {
             stage.setGuides(model.camera, pull.guides);
           } else {
             stage.setGuides(model.camera, []);
+          }
+          if (area) {
+            const held = keepIn(area, project(model.camera, { ...start, x: start.x + x, y: start.y + y }), { width: w, height: h });
+            x += held.x / k;
+            y += held.y / k;
           }
           mover(x, y);
           app.layout();

@@ -6,8 +6,8 @@ const PAN_EDGE = 36;
 const PAN_SPEED = 1.2;
 const RAMP_MS = 900;
 const TOP_BOOST = 3;
-const OUT_SLACK = 24;
-const OUT_DEPTH = 240;
+const OUT_SLACK = 8;
+const OUT_DEPTH = 160;
 
 const past = (v, lo, hi) => (v <= lo + EDGE ? hi - EDGE - INSET : v >= hi - 1 - EDGE ? lo + EDGE + INSET : v);
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -21,12 +21,19 @@ const push = (v, from, lo, hi) => {
 
 export const edgePush = (point, from, box) => ({ x: push(point.x, from.x, box.left, box.right), y: push(point.y, from.y, box.top, box.bottom) });
 
-const leaving = (lo, size, d, view) => {
-  const depth = (d > 0 ? lo + size + d - Math.max(view, lo + size) : d < 0 ? Math.min(0, lo) - lo - d : 0) - OUT_SLACK;
-  return depth > 0 ? Math.sign(d) * Math.min(1, depth / OUT_DEPTH) * PAN_SPEED : 0;
+const hold = (at, lo, size, view, margin) => Math.min(Math.max(at, Math.min(margin, lo)), Math.max(view - size, lo)) - at;
+
+export const keepIn = (area, at, view) => ({ x: hold(at.x, area.x, area.w, view.width, 0), y: hold(at.y, area.y, area.h, view.height, area.top) });
+
+const shove = over => {
+  const depth = Math.abs(over) - OUT_SLACK;
+  return depth > 0 ? -Math.sign(over) * Math.min(1, depth / OUT_DEPTH) * PAN_SPEED : 0;
 };
 
-export const leavePush = (area, dx, dy, view) => ({ x: leaving(area.x, area.w, dx, view.width), y: leaving(area.y, area.h, dy, view.height) });
+export const leavePush = (area, dx, dy, view) => {
+  const held = keepIn(area, { x: area.x + dx, y: area.y + dy }, view);
+  return { x: shove(held.x), y: shove(held.y) };
+};
 
 export const strongest = (a, b) => ({ x: Math.abs(a.x) >= Math.abs(b.x) ? a.x : b.x, y: Math.abs(a.y) >= Math.abs(b.y) ? a.y : b.y });
 
