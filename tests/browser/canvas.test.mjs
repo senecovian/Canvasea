@@ -173,16 +173,16 @@ describe("canvasfox on official Firefox", () => {
       const card = app.model.cards.get(id);
       app.camera.set({ k: 0.5, x: 200 - card.x * 0.5, y: 200 - card.y * 0.5 });
       await frames();
-      const from = { card: card.x, camera: app.model.camera.x };
+      const from = app.model.camera.x;
       const title = app.cards.get(id).head.querySelector(".cv-title");
-      const [x, y] = at(title, 4, 8);
+      const [, y] = at(title, 4, 8);
       const edge = gBrowser.tabbox.getBoundingClientRect().right - 2;
       mouse(title, "mousedown", 4, 8);
       window.synthesizeMouseEvent("mousemove", edge, y, { buttons: 1 }, { isDOMEventSynthesized: true });
       await sleep(600);
       window.synthesizeMouseEvent("mouseup", edge, y, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: true });
-      const panned = from.camera - app.model.camera.x;
-      return { panned: panned > 100, followed: app.model.cards.get(id).x - from.card > (edge - x) / 0.5 + 100 };
+      const right = (card.x + card.w) * 0.5 + app.model.camera.x;
+      return { panned: from - app.model.camera.x > 100, followed: Math.abs(right - app.stage.size().w) < 2 };
     });
     assert.deepEqual(r, { panned: true, followed: true });
   });
@@ -1533,6 +1533,8 @@ describe("canvasfox on official Firefox", () => {
       const leaf = await addPage("Leaf", "#efe", hub);
       app.render();
       const id = app.tabs.idOf(leaf);
+      app.model.cards.get(id).x += 0.12345;
+      app.save([id]);
       const { x, y } = app.model.cards.get(id);
       await app.camera.overview();
       app.commands.deleteItems([id]);
@@ -1544,7 +1546,7 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => !app.stage.prompts.childElementCount, "ghost gone");
       app.render();
       const card = app.model.cards.get(app.tabs.idOf(back));
-      const same = [card.x === x && card.y === y, app.stage.links.el.querySelectorAll(".cv-link:not(.cv-gapped)").length];
+      const same = [Math.hypot(card.x - x, card.y - y) < 0.01, app.stage.links.el.querySelectorAll(".cv-link:not(.cv-gapped)").length];
       app.settings.ghost = 1;
       app.commands.deleteItems([app.tabs.idOf(back)]);
       await waitFor(() => !app.stage.prompts.childElementCount, "expired", 4000);
