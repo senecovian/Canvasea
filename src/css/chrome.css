@@ -41,6 +41,11 @@
     background: transparent !important;
   }
 
+  #tabbrowser-tabpanels .browserContainer {
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
   #tabbrowser-tabpanels > .browserSidebarContainer {
     position: absolute;
     inset: 0 auto auto 0;

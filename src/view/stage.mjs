@@ -94,7 +94,9 @@ export function createStage(doc, host) {
       under.style.backgroundSize = `${step}px ${step}px, 100% 100%`;
       under.style.backgroundPosition = `${x}px ${y}px, 0 0`;
       host.classList.toggle("cv-far", k < INTERACT_K);
-      host.classList.toggle("cv-tuck", toolbar === "hide" || (toolbar === "auto" && Math.abs(k - 1) < 0.001));
+      const full = Math.abs(k - 1) < 0.001;
+      host.classList.toggle("cv-full", full);
+      host.classList.toggle("cv-tuck", toolbar === "hide" || (toolbar === "auto" && full));
       hud.setZoom(k);
     },
     setTabBar: mode => doc.documentElement.setAttribute("cv-tabs", mode),

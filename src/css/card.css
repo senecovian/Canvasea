@@ -17,6 +17,10 @@
   background: var(--cv-surface);
   box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
 
+  .cv-full & {
+    border-radius: 0;
+  }
+
   &.cv-current {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--cv-link) 70%, transparent), var(--cv-shadow);
   }
