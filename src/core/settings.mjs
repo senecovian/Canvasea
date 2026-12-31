@@ -11,6 +11,7 @@ export const SETTINGS = [
   { key: "zoom", section: "Canvas", label: "Page zoom", fallback: 85, options: [[70, "70%"], [80, "80%"], [85, "85%"], [90, "90%"], [100, "100%"]] },
   { key: "loop", section: "Canvas", label: "Loop cursor when panning", fallback: true, options: ON },
   { key: "edgePan", section: "Canvas", label: "Pan at edges when dragging", fallback: true, options: ON },
+  { key: "farClick", section: "Canvas", label: "Click pages when zoomed far out", fallback: false, options: ON },
   { key: "wheel", section: "Canvas", label: "Scroll on empty canvas", fallback: "pan", options: [["pan", "Pan"], ["zoom", "Zoom"]] },
   { key: "snap", section: "Canvas", label: "Snap to line up", fallback: true, options: ON },
   { key: "minimap", section: "Canvas", label: "Map when zoomed out", fallback: true, options: ON },

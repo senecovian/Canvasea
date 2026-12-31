@@ -6,6 +6,7 @@
 
 - Back, forward and reload (stop while loading) on every page header. Settings: **Page buttons**.
 - Settings to turn off **Loop cursor when panning** and **Pan at edges when dragging**.
+- Setting **Click pages when zoomed far out**, off by default: the first click goes into the page and the view stays where it is.
 - A header button steps out of a page to the view you came from. `Ctrl+Shift+Space` does the same.
 
 ### Changed

@@ -186,6 +186,10 @@
   .cv-dragging & {
     pointer-events: auto;
   }
+
+  .cv-far.cv-use:not(.cv-through, .cv-dragging) &.cv-live {
+    pointer-events: none;
+  }
 }
 
 .cv-size {

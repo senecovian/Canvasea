@@ -75,6 +75,7 @@ export function createRender(app) {
       const zoom = pageZoom(card.zoom, app.rest);
       const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
       view.setZoom(shown || zoom);
+      view.shield.classList.toggle("cv-live", !!shown);
       if (!app.live.has(id) && (panels.park(tab) || view.shotUrl === null)) {
         view.shotUrl ??= "";
         app.shoot(id);

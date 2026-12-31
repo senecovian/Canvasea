@@ -1,7 +1,7 @@
 import { reopenBoard } from "../bridge/boards.mjs";
 import { watchSettings } from "../bridge/settings.mjs";
 import { headroom } from "../core/toolbar.mjs";
-import { atRest } from "../core/view.mjs";
+import { atRest, INTERACT_K } from "../core/view.mjs";
 
 const FOLLOW_MS = 1500;
 
@@ -92,7 +92,7 @@ export function attachSync(app) {
       const id = tabs.idOf(tab);
       if (tab !== gBrowser.selectedTab) {
         app.select(id);
-      } else if (!app.quiet && !pressing && !camera.comfortable(id)) {
+      } else if (!app.quiet && !pressing && !(app.settings.farClick && model.camera.k < INTERACT_K) && !camera.comfortable(id)) {
         camera.focus(id);
       }
     },

@@ -251,6 +251,37 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, true);
   });
 
+  it("flies in on a far click, unless pages are set to take it", async () => {
+    const r = await browser.run(async () => {
+      const html = `<title>Far</title><body style="margin:0;height:100vh" onmousedown="document.title='hit'">`;
+      const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => tab.label === "Far", "far page");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const press = async () => {
+        await app.camera.focus(id);
+        const card = app.model.cards.get(id);
+        const { w, h } = app.stage.size();
+        app.camera.set({ k: 0.3, x: w / 2 - (card.x + card.w / 2) * 0.3, y: h / 2 - (card.y + card.h / 2) * 0.3 });
+        app.stage.under.focus();
+        await frames();
+        await sleep(200);
+        const box = gBrowser.tabbox.getBoundingClientRect();
+        for (const type of ["mousedown", "mouseup"]) {
+          window.synthesizeMouseEvent(type, box.left + w / 2, box.top + h / 2 - 40, { button: 0, buttons: type === "mouseup" ? 0 : 1, clickCount: 1 }, { isDOMEventSynthesized: true });
+        }
+        await sleep(600);
+        return [tab.label, app.model.camera.k];
+      };
+      const usual = await press();
+      Services.prefs.setBoolPref("canvasfox.farClick", true);
+      const used = await press();
+      Services.prefs.clearUserPref("canvasfox.farClick");
+      return { usual, used };
+    });
+    assert.deepEqual(r, { usual: ["Far", 0.85], used: ["hit", 0.3] });
+  });
+
   it("moves, resizes and saves a page", async () => {
     const r = await browser.run(async () => {
       const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
