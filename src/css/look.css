@@ -35,7 +35,13 @@
 :root:is([canvasfox], [cv-opening]):not([inDOMFullscreen]) #tabbrowser-tabbox[cv-backdrop="theme"] {
   --cv-tint: linear-gradient(160deg, rgb(246 246 248 / 0.4), rgb(232 232 237 / 0.4));
   background: var(--cv-tint), var(--lwt-header-image, none), var(--lwt-additional-images, none), var(--cv-bg);
-  background-position: right top;
+  background-position: center;
+  background-size: cover;
+
+  &[cv-picture="repeat"] {
+    background-position: right top;
+    background-size: auto;
+  }
 
   &[cv-dark] {
     --cv-tint: linear-gradient(160deg, rgb(29 29 32 / 0.4), rgb(20 20 22 / 0.4));

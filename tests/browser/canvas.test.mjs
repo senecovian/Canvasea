@@ -1943,16 +1943,21 @@ describe("canvasfox on official Firefox", () => {
       const clear = !getComputedStyle(app.stage.under).backgroundImage.includes("url(");
       app.commands.pan(10, 0);
       const moving = window.windowUtils.imageAnimationMode === 0;
-      const { backgroundSize, backgroundRepeat } = getComputedStyle(host);
+      const size = () => getComputedStyle(host).backgroundSize.split(", ")[1];
+      const sizes = [size()];
+      Services.prefs.setStringPref("canvasfox.picture", "repeat");
+      await waitFor(() => size() === "auto", "picture at its own size");
+      Services.prefs.clearUserPref("canvasfox.picture");
+      await waitFor(() => size() === "cover", "picture fills again");
       await pick("system");
       const off = picture();
       await pick("theme");
       await addon.uninstall();
       await waitFor(() => !picture(), "picture goes with the theme");
       Services.prefs.clearUserPref("canvasfox.backdrop");
-      return { without, clear, moving, off, size: [backgroundSize, backgroundRepeat].map(value => value.split(", ")[1]) };
+      return { without, clear, moving, off, sizes };
     });
-    assert.deepEqual(r, { without: false, clear: true, moving: true, off: false, size: ["auto", "repeat"] });
+    assert.deepEqual(r, { without: false, clear: true, moving: true, off: false, sizes: ["cover"] });
   });
 
   it("zooms with the wheel held down unless the setting is off, and keeps middle-click", async () => {

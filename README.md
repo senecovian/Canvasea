@@ -199,7 +199,8 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | setting | choices (**default**) |
 |---|---|
 | Theme | **System**, Light, Dark |
-| Background | **System** (plain light or dark), Mint, Sand, Sky, Slate, Theme (the picture of your Firefox theme repeated at its own size, animated ones too) |
+| Background | **System** (plain light or dark), Mint, Sand, Sky, Slate, Theme (the picture of your Firefox theme, animated ones too) |
+| Theme picture | **Fill** (one large picture, soft), Repeat (sharp, at its own size) |
 | Grid | **Dots**, Lines, None |
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
 | Tab bar | **Hide**, Auto (only while browsing), Show |
