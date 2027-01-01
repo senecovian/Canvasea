@@ -1,10 +1,12 @@
 import { channelSource, wanted } from "../core/version.mjs";
+import { digest, KEY, signedFiles } from "../core/release.mjs";
 import { loadSettings } from "./settings.mjs";
 
 const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
 let checked = false;
 let looking = null;
 let ready = null;
+const UNSIGNED = "Canvasfox update: bad signature";
 
 const get = async url => {
   const response = await fetch(url, { cache: "no-store" });
@@ -43,7 +45,26 @@ async function placeLoader(app, staging) {
   await discard(folder);
 }
 
-async function extract(zip, staging) {
+async function readSigned(files, write, staging, key, version) {
+  const parts = [];
+  for (const name of ["release.txt", "release.sig"]) {
+    const entry = files.find(([, path]) => path === name)?.[0];
+    if (!entry) {
+      throw new Error(UNSIGNED);
+    }
+    const target = PathUtils.join(staging, name);
+    await write(entry, target);
+    parts.push(await IOUtils.read(target));
+    await IOUtils.remove(target);
+  }
+  const signed = await signedFiles(key, parts[0], new TextDecoder().decode(parts[1]));
+  if (signed?.version !== version) {
+    throw new Error(UNSIGNED);
+  }
+  return signed.files;
+}
+
+async function extract(zip, staging, key, version) {
   const reader = Cc["@mozilla.org/libjar/zip-reader;1"].createInstance(Ci.nsIZipReader);
   reader.open(new FileUtils.File(zip));
   try {
@@ -53,29 +74,38 @@ async function extract(zip, staging) {
     if (!code.length || boot.length !== 2) {
       throw new Error("Canvasfox update: unexpected archive");
     }
-    const write = async (entry, ...names) => {
-      const target = PathUtils.join(...names);
+    const write = async (entry, target) => {
       await IOUtils.makeDirectory(PathUtils.parent(target));
       await unlock(target);
       reader.extract(entry, new FileUtils.File(target));
       await IOUtils.setPermissions(target, 0o644, false);
     };
-    for (const [entry, path] of code) {
-      await write(entry, staging, ...path.split("/").slice(1));
+    const signed = key ? await readSigned(files, write, staging, key, version) : null;
+    const all = [...code, ...boot];
+    const listed = [...(signed?.keys() ?? [])].filter(path => path.startsWith("src/") || (path.startsWith("loader/") && LOADER[path.slice(7)]));
+    if (signed && (listed.length !== all.length || !all.every(([, path]) => signed.has(path)))) {
+      throw new Error(UNSIGNED);
+    }
+    for (const [entry, path] of all) {
+      const target = PathUtils.join(staging, ...path.split("/").slice(path.startsWith("src/") ? 1 : 0));
+      await write(entry, target);
+      if (signed && (await digest(await IOUtils.read(target))) !== signed.get(path)) {
+        throw new Error(UNSIGNED);
+      }
     }
     await IOUtils.writeUTF8(PathUtils.join(staging, "chrome.manifest"), "content canvasfox ./\n");
-    for (const [entry, path] of boot) {
-      await write(entry, staging, ...path.split("/"));
-    }
   } finally {
     reader.close();
   }
 }
 
-export async function installUpdate(current, app, source = channelSource("stable"), { back, reinstall } = {}) {
+export async function installUpdate(current, app, source = channelSource("stable"), { back, reinstall, stable } = {}) {
   const version = (await (await get(source.version)).text()).trim();
   if (!reinstall && !wanted(version, current, back)) {
     return null;
+  }
+  if (stable && version.split(".").length > 3) {
+    return { version, rejected: true };
   }
   const staging = PathUtils.join(app, "canvasfox.download");
   const ready = PathUtils.join(app, "canvasfox.new");
@@ -88,7 +118,13 @@ export async function installUpdate(current, app, source = channelSource("stable
   const zip = PathUtils.join(PathUtils.tempDir, "canvasfox-update.zip");
   await IOUtils.write(zip, new Uint8Array(await (await get(source.archive)).arrayBuffer()));
   try {
-    await extract(zip, staging);
+    await extract(zip, staging, source.key ?? KEY, version);
+  } catch (error) {
+    if (error.message !== UNSIGNED) {
+      throw error;
+    }
+    await discard(staging);
+    return { version, rejected: true };
   } finally {
     await IOUtils.remove(zip);
   }
@@ -110,9 +146,9 @@ async function look(channel, source, manual) {
     ready = null;
     await discard(PathUtils.join(app, "canvasfox.new"));
   }
-  const options = { back: manual && channel === "stable", reinstall };
+  const options = { back: manual && channel === "stable", reinstall, stable: channel === "stable" };
   const result = { current, channel, ...(await installUpdate(current, app, source, options)) };
-  ready = result.version && !result.blocked ? result : null;
+  ready = result.version && !result.blocked && !result.rejected ? result : null;
   return result;
 }
 
@@ -128,10 +164,12 @@ export async function checkUpdate(source, manual) {
   return looking.done;
 }
 
-export const updateText = ({ current, version, blocked }) =>
+export const updateText = ({ current, version, blocked, rejected }) =>
   !version
     ? `Canvasfox ${current} is up to date.`
-    : blocked
+    : rejected
+      ? `Canvasfox ${version} failed its signature check and was not installed.`
+      : blocked
       ? `Canvasfox ${version} is out. Run the installer again to get it.`
       : `Canvasfox ${version} is ready. Restart to use it.`;
 
@@ -143,6 +181,6 @@ export async function update(win) {
   const result = await checkUpdate();
   if (result.version) {
     const button = { label: "Restart now", accessKey: "R", callback: restart };
-    win.gNotificationBox?.appendNotification("canvasfox-update", { label: updateText(result), priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked ? [] : [button]);
+    win.gNotificationBox?.appendNotification("canvasfox-update", { label: updateText(result), priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked || result.rejected ? [] : [button]);
   }
 }

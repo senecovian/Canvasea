@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -21,6 +22,7 @@ using Microsoft.Win32;
 class Setup
 {
     const string Archive = "https://codeload.github.com/senecovian/Canvasfox/zip/refs/heads/main";
+    const string ReleaseKey = "";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Canvasfox";
     static readonly string Dest = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"), "Canvasfox");
     static readonly string Kept = Path.Combine(Dest, "CanvasfoxSetup.exe");
@@ -125,7 +127,34 @@ class Setup
         var zip = Path.Combine(temp, "canvasfox.zip");
         using (var client = new WebClient()) await client.DownloadFileTaskAsync(Archive, zip);
         await Task.Run(() => ZipFile.ExtractToDirectory(zip, Path.Combine(temp, "out")));
-        source = Directory.GetDirectories(Path.Combine(temp, "out")).Single();
+        var root = Directory.GetDirectories(Path.Combine(temp, "out")).Single();
+        await Task.Run(() => Verify(root));
+        source = root;
+    }
+
+    static void Verify(string root)
+    {
+        if (ReleaseKey.Length == 0) return;
+        var bad = new Exception("The download is not signed by the Canvasfox release key.");
+        var manifest = Path.Combine(root, "release.txt");
+        var signature = Path.Combine(root, "release.sig");
+        if (!File.Exists(manifest) || !File.Exists(signature)) throw bad;
+        var bytes = File.ReadAllBytes(manifest);
+        using (var rsa = new RSACryptoServiceProvider())
+        using (var sha = SHA256.Create())
+        {
+            rsa.FromXmlString("<RSAKeyValue><Modulus>" + ReleaseKey + "</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>");
+            if (!rsa.VerifyData(bytes, "SHA256", Convert.FromBase64String(File.ReadAllText(signature)))) throw bad;
+            var listed = Encoding.UTF8.GetString(bytes).Split('\n').Where(l => l.Length > 66).ToDictionary(l => l.Substring(66), l => l.Substring(0, 64));
+            foreach (var entry in listed)
+            {
+                var path = Path.Combine(root, entry.Key.Replace('/', '\\'));
+                if (!File.Exists(path) || BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant() != entry.Value) throw bad;
+            }
+            foreach (var folder in new[] { "src", "loader" })
+                foreach (var file in Directory.GetFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories))
+                    if (!listed.ContainsKey(file.Substring(root.Length + 1).Replace('\\', '/'))) throw bad;
+        }
     }
 
     async Task<bool> Run(string arguments)

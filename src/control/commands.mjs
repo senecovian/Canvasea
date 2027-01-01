@@ -166,7 +166,7 @@ export function createCommands(app) {
       stage.toast.show("Checking for updates\u2026");
       try {
         const result = await checkUpdate(source, true);
-        const ready = result.version && !result.blocked;
+        const ready = result.version && !result.blocked && !result.rejected;
         stage.toast.show(updateText(result), ready ? "Restart now" : null, ready ? restart : null);
       } catch (error) {
         console.error(error);

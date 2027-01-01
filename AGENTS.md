@@ -18,6 +18,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 | `$env:CANVASFOX_SOURCE = "$PWD"; installer\windows.cmd -Mode update` | director only: puts this checkout, logo included, into the installed copy |
 | `node tools/icon.mjs` | `installer/canvasfox.ico` from `src/icon.svg`. Rerun after editing the logo |
 | `node tools/setup.mjs` | `installer/CanvasfoxSetup.exe` from `installer/setup/` (Windows only, its built-in C# compiler). Rerun after editing those files or the icon |
+| `node tools/sign.mjs` | director only, asks the key passphrase: signs what is staged into `release.txt` and `release.sig`. `key` argument makes the key, once |
 | `node tools/shots.mjs` | README images `docs/*.webp` (committed) from live sites, needs internet. Look at them before committing. Not `browse.webp`: the director's own screenshot |
 
 ## Rules
@@ -27,6 +28,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
 - Shipping a change: bump `src/version.txt`, or installed copies never update.
+- Signing: once a key exists, a push to `main` or `nightly` that touches `src/`, `loader/` or the setup scripts must be signed and committed by the director first, or updates and setup reject it. Never ask for or handle the passphrase.
 - Channels: `main` is Stable (3-part version), `nightly` is Nightly. A nightly build adds a 4th number to the last stable (`1.3.0.1`). Release: merge into `main` with the next 3-part version, then merge `main` back into `nightly`.
 - Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasfox) only when the director asks. No GitHub workflows, no releases: `installer/` reads `main`, self update reads the channel's branch.
 - Stop only Firefox processes you started (the copy under `.firefox/`). Never touch the director's own browser or profiles.
