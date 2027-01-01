@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.25.1
+
+### Fixed
+
+- Thin dark lines no longer show across pages at the page zoom. Text there is also sharper.
+
 ## 1.4.25
 
 ### Fixed

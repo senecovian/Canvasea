@@ -1,6 +1,6 @@
 import { intersects } from "../core/geometry.mjs";
 import { freeSlot, groupRect, settle } from "../core/layout.mjs";
-import { covered, headBox, LABEL_PX, liveSet, pageZoom, project, titleSeen, viewport } from "../core/view.mjs";
+import { atRest, covered, headBox, LABEL_PX, liveSet, pageZoom, project, titleSeen, viewport } from "../core/view.mjs";
 import { loadRect, saveRect } from "../bridge/persist.mjs";
 import { snapshot } from "../bridge/snapshot.mjs";
 import { createCard } from "../view/card.mjs";
@@ -53,6 +53,7 @@ export function createRender(app) {
     if (!app.steady) {
       app.live = liveSet(cam, model.cards, w, h, tabs.selectedId(), app.settings.live);
     }
+    const rest = atRest(cam.k, app.settings.zoom / 100) !== null;
     const boxes = new Map();
     const spots = new Map();
     const screen = { x: -EDGE, y: -EDGE, w: w + EDGE * 2, h: h + EDGE * 2 };
@@ -75,7 +76,7 @@ export function createRender(app) {
       }
       view.seen = seen;
       const zoom = pageZoom(card.zoom, app.rest);
-      const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom);
+      const shown = app.live.has(id) && panels.show(tab, box, card, cam.k, card.z, zoom, rest);
       view.setZoom(shown || zoom);
       view.shield.classList.toggle("cv-live", !!shown && box.w >= LABEL_PX);
       if (!app.live.has(id) && (panels.park(tab) || view.shotUrl === null)) {

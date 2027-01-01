@@ -6,7 +6,7 @@ Official Firefox (latest; ESR does not work, director) + autoconfig loader + `sr
 ## Boot
 `loader/autoconfig.js` -> `loader/canvasfox.cfg`: registers the chrome manifest, applies `canvasfox.js` as default prefs, on `browser-window-before-show` runs `Canvasfox.prime` (stylesheet, look and `cv-opening`, which hides the tab area behind the canvas background until the canvas is built), then `Canvasfox.init`. Init throws -> tabs restored, notice shown. Profile pref `canvasfox.disabled` -> tabs restored.
 Module URL `chrome://canvasfox/content/` = `src/`. Firefox internals hooked at runtime by `bridge/hook.mjs`.
-Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed), `#canvasfox-top` (z2: titles, notes, panels, HUD).
+Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid, groups, links, frames), `#tabbrowser-tabpanels` (z1: real pages, CSS-transformed; at rest not scaled, see Flat pages), `#canvasfox-top` (z2: titles, notes, panels, HUD).
 
 ## Map (paths relative to src/)
 | file | owns |
@@ -125,6 +125,7 @@ Linux and macOS: never run.
 - Settings panel builds itself from `SETTINGS`: a boolean is a switch, `when(settings)` hides a row that does not apply, `note` is a hint beside it. Groups and their columns are in `view/settings.mjs`. `channel` always shows: Check for updates uses it with auto update off too.
 - Map (`minimap`): only when zoomed out and something is off screen. Stacks above cards, which carry their own z-index. Its scale is fixed while dragged (`map.hold`) and refits on release; grabbing the view box keeps the grip, a press elsewhere centres there.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
+- Flat pages: with the camera at page zoom or 100%, `panels.show` sizes the panel at its screen size and sets `fullZoom` to page zoom times camera zoom instead of `scale()`, which leaves dark seams. Read the page zoom with `panels.zoomOf`, not `browser.fullZoom`. PDFs stay scaled.
 - Caret: `canvasfox.js` sets `ui.caretWidth` 2, because a 1 px caret vanishes on a page scaled below 100% (Mozilla bug 868570).
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores. A pan keeps panning over pages until a 400ms pause or pointer move.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.

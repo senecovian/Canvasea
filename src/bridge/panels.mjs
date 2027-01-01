@@ -19,10 +19,16 @@ export function createPanels(win) {
     return { target, clientX: x, clientY: y };
   };
 
+  const zoomOf = browser => {
+    const last = applied.get(browser);
+    return last && Math.abs(browser.fullZoom - last.real) < 0.005 ? last.zoom : browser.fullZoom;
+  };
+
   return {
     locate,
+    zoomOf: tab => zoomOf(tab.linkedBrowser),
     reset: tab => applied.delete(tab.linkedBrowser),
-    show(tab, box, size, k, z, zoom) {
+    show(tab, box, size, k, z, zoom, rest) {
       const panel = panelOf(tab);
       if (!panel) {
         return false;
@@ -35,19 +41,24 @@ export function createPanels(win) {
         browser.renderLayers = true;
         browser.docShellIsActive = !doc.hidden || tab.selected;
       }
-      if (applied.get(browser) !== zoom && !pdf(browser)) {
-        win.ZoomManager.setZoomForBrowser(browser, zoom);
+      const fixed = pdf(browser);
+      const real = Math.round(zoom * k * 100) / 100;
+      const flat = rest && !fixed && real >= win.ZoomManager.MIN && real <= win.ZoomManager.MAX;
+      const want = flat ? real : zoom;
+      const last = applied.get(browser);
+      if (!fixed && (last?.zoom !== zoom || last.real !== want)) {
+        win.ZoomManager.setZoomForBrowser(browser, want);
         browser.tabHasCustomZoom = true;
-        applied.set(browser, zoom);
+        applied.set(browser, { zoom, real: want });
       }
       const ratio = win.devicePixelRatio;
       const snap = v => Math.round(v * ratio) / ratio;
-      panel.style.width = `${size.w}px`;
-      panel.style.height = `${size.h}px`;
-      panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px) scale(${k})`;
+      panel.style.width = `${flat ? snap(size.w * k) : size.w}px`;
+      panel.style.height = `${flat ? snap(size.h * k) : size.h}px`;
+      panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px)${flat ? "" : ` scale(${k})`}`;
       panel.style.zIndex = z;
-      panel.style.borderRadius = `${Math.abs(k - 1) < 0.001 ? 0 : RADIUS / k}px`;
-      return browser.fullZoom;
+      panel.style.borderRadius = `${Math.abs(k - 1) < 0.001 ? 0 : flat ? RADIUS : RADIUS / k}px`;
+      return zoomOf(browser);
     },
     park(tab) {
       const panel = panelOf(tab);

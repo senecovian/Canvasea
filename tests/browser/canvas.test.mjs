@@ -112,7 +112,7 @@ describe("canvasfox on official Firefox", () => {
       const id = app.tabs.idOf(tab);
       const z = async () => {
         await frames();
-        return Math.round(tab.linkedBrowser.fullZoom * 100);
+        return Math.round(app.panels.zoomOf(tab) * 100);
       };
       await app.camera.focus(id, 1);
       const full = await z();
@@ -552,6 +552,22 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, ["none", "flex"]);
   });
 
+  it("draws a resting page at real size, without scaling it", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Flat", "#eff");
+      app.render();
+      await app.camera.focus(app.tabs.idOf(tab));
+      await frames();
+      const panel = document.getElementById(tab.linkedPanel);
+      const seen = () => [panel.style.transform.includes("scale"), Math.round(tab.linkedBrowser.fullZoom * 100), Math.round(app.panels.zoomOf(tab) * 100)];
+      const resting = seen();
+      app.camera.set({ ...app.model.camera, k: 0.7 });
+      await frames();
+      return [resting, seen()];
+    });
+    assert.deepEqual(r, [[false, 100, 118], [true, 118, 118]]);
+  });
+
   it("zooms each page to make up for the canvas, with its own controls", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Zoom", "#eff");
@@ -559,7 +575,7 @@ describe("canvasfox on official Firefox", () => {
       const id = app.tabs.idOf(tab);
       await app.camera.focus(id);
       await frames();
-      const z = () => Math.round(tab.linkedBrowser.fullZoom * 100);
+      const z = () => Math.round(app.panels.zoomOf(tab) * 100);
       const button = step => app.cards.get(id).head.querySelector(`[data-zoom="${step}"]`);
       const beside = button(0).parentElement.previousElementSibling.className;
       const auto = z();
@@ -576,7 +592,7 @@ describe("canvasfox on official Firefox", () => {
       const bigger = [z(), button(0).textContent];
       button(0).click();
       await frames();
-      return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(gBrowser.tabs[0].linkedBrowser.fullZoom * 100) };
+      return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(app.panels.zoomOf(gBrowser.tabs[0]) * 100) };
     });
     assert.deepEqual(r, { beside: "cv-title", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
   });
@@ -589,7 +605,7 @@ describe("canvasfox on official Firefox", () => {
       await app.camera.focus(id);
       await frames();
       const camera = JSON.stringify(app.model.camera);
-      const z = () => Math.round(tab.linkedBrowser.fullZoom * 100);
+      const z = () => Math.round(app.panels.zoomOf(tab) * 100);
       const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
       const press = async key => {
         tip.beginInputTransactionForTests(window);
