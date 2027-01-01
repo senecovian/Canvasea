@@ -86,8 +86,6 @@ On macOS, run `sh installer/macos.command` instead of the last line. Do not use 
 
 Before a separate copy is used, setup checks the Firefox download against Mozilla's checksum, and on Windows also its signature.
 
-**Coming from Canvasea?** Run setup and choose **Update**. Your profile and layout move over.
-
 ## First steps
 
 1. **Zoom out** with `Ctrl`+wheel. Your tabs are pages on a canvas.
