@@ -45,6 +45,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/snapshot.mjs` | `drawSnapshot` still for parked pages |
 | `bridge/tabbar.mjs` | hide the tab strip via locked default values of the vertical-tabs prefs, set by the loader before the first window; undo. Nothing is saved in the profile, so removing Canvasfox brings the tabs back and the user's own values return |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from the channel's branch |
+| `core/release.mjs` | public release key, signature and hash check |
 | `bridge/brand.sys.mjs` `core/brand.mjs` | Canvasfox name inside the browser: registers the override manifest and rewritten brand `.ftl` files |
 | `bridge/shortcut.mjs` | Windows, own copy only: gives the Start menu and desktop shortcuts the running app's taskbar id (`defaultGroupId`, made from the install path), so a pin gets the Canvasfox icon and profile. The installer cannot know the id, so this runs at startup, again only after the shortcut changed (pref `canvasfox_shortcut`) |
 | `brand/brand.manifest` `brand/brand.properties` `brand/wordmark.svg` | `chrome://branding` logo, wordmark and string overrides |
@@ -80,7 +81,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 
 ## Install scripts
 `installer/windows.ps1` (`windows.cmd` double-click) and `installer/unix.sh` (`linux.sh`, `macos.command`). Args: `new`, `existing [dir]`, `remove [dir]`, `update` (everything found), `check`; Windows uses `-Mode -FirefoxDir` (`-Channel` accepted and ignored: released setup exes pass it); none = menu. An existing install (separate copy, `applied.txt`, found Firefox, old Canvasea) is shown with installed and newest version, update first. A Nightly newer than Stable counts as up to date; for the window it is also sent as `@newest`.
-They download `main` as a zip and copy `src/` + `loader/` from it, so script and product update independently (`CANVASFOX_SOURCE` = a checkout instead, `CANVASFOX_ARCHIVE` = a local zip). Layout contract: `src/`, `loader/canvasfox.cfg`, `loader/autoconfig.js`, `installer/canvasfox.ico`.
+They download `main` as a zip, check its signature and copy `src/` + `loader/` from it, so script and product update independently (`CANVASFOX_SOURCE` = a checkout instead, `CANVASFOX_ARCHIVE` = a local zip). Layout contract: `src/`, `loader/canvasfox.cfg`, `loader/autoconfig.js`, `installer/canvasfox.ico`.
 `new`: Mozilla download, verified against `SHA256SUMS` (+ Authenticode on Windows), in `%LOCALAPPDATA%\Canvasfox`, `~/.local/share/canvasfox` or `~/Library/Application Support/Canvasfox`; profile `Profile`. An old ESR copy shows as `<version> on ESR` (so it offers Update), gets latest Firefox and its `Profile-esr` renamed to `Profile`.
 `existing`: refuses foreign autoconfig, Snap/Flatpak; records dirs in `applied.txt`.
 Old name (`Canvasea`): folder and profiles are moved, files and shortcuts removed. Tab values and prefs are migrated by `bridge/persist.mjs` and the loader.
@@ -89,13 +90,17 @@ Old name (`Canvasea`): folder and profiles are moved, files and shortcuts remove
 
 ## Self update
 At startup (setting `updates`), `bridge/update.mjs` reads `src/version.txt` on the branch of setting `channel` (`core/version.mjs`: `stable` = `main`, `nightly` = `nightly`); if newer than installed, extracts that branch's zip to `canvasfox.download`, then moves the two loader files into place and renames the rest to `canvasfox.new` (in this order: an interrupted update is simply done again at the next check). The loader swaps `canvasfox.new` in at next start. Unwritable app folder -> notice to rerun the installer. GitHub zips carry no file permissions, so `reader.extract` yields read-only files: everything is made writable after extracting and before overwriting or removing. Copies that updated once with 1.0.3 or older are stuck until setup runs once. `checkUpdate` is the same on demand (Settings, Find), answered in a toast.
-Changing `channel` checks at once and replaces a staged build of the other channel. A manual check on Stable also takes `main` over an installed 4-part (nightly) version; the startup check never downgrades. Release = bump `src/version.txt` and push. No checksum or signature: trust is HTTPS + the GitHub account.
+Changing `channel` checks at once and replaces a staged build of the other channel. A manual check on Stable also takes `main` over an installed 4-part (nightly) version; the startup check never downgrades. Release = bump `src/version.txt` and push. Releases must be signed (below).
+
+## Signed releases
+`node tools/sign.mjs key` (director, own terminal) makes an RSA-3072 key, stores it passphrase-encrypted (scrypt + AES-GCM) in `~/.canvasfox/release-key.json` (`CANVASFOX_KEY`), writes the public key into `core/release.mjs`, `unix.sh`, `windows.ps1`, `Setup.cs` and rebuilds the exe. `node tools/sign.mjs` asks the passphrase and writes `release.txt` (`version X`, then `sha256  path` of every indexed file in `src/`, `loader/`, both setup scripts, the icon) and `release.sig` (PKCS1 v1.5 SHA-256, base64) at the root. It hashes git index blobs, which is what the branch zip serves. Passphrase input needs a TTY, so nothing can pipe it in.
+Self update, setup scripts and the exe reject a download whose signature, hashes or file set differ; self update also requires the signed version to be the offered one and a 3-part one on Stable. An empty key (none made yet) skips the check; so does `CANVASFOX_SOURCE`. An old exe does not check. A lost key strands installed copies until they run a setup with the new key.
 
 `installer/canvasfox.ico` is committed; after editing `src/icon.svg` run `node tools/icon.mjs` (draws it in the test Firefox). Only the installer copies it, self update does not. Set as window icon by root `icon="main-window"`.
 Linux and macOS: never run.
 
 ## Tools
-`tools/browser.mjs`: copies an installed Firefox (`CANVASFOX_FIREFOX` or the default folder) to `.firefox/`, adds Canvasfox with `installer/`'s `existing` mode, launches it on a temp profile. `tools/marionette.mjs`: protocol client. Used by `tests/browser/`, `tools/run.mjs`, `tools/shots.mjs` (live sites to `docs/*.webp`).
+`tools/sign.mjs`: release key and signing. `tools/browser.mjs`: copies an installed Firefox (`CANVASFOX_FIREFOX` or the default folder) to `.firefox/`, adds Canvasfox with `installer/`'s `existing` mode, launches it on a temp profile. `tools/marionette.mjs`: protocol client. Used by `tests/browser/`, `tools/run.mjs`, `tools/shots.mjs` (live sites to `docs/*.webp`).
 
 ## Contracts
 - `app = {win, model, tabs, panels, stage, camera, cards, groups, live, notes, ink, items, history, paint, find, menu, keymap, commands, render(), schedule(), layout(), defaultSize(), save(ids), setCamera(c), select(id), shoot(id)}`

@@ -2,6 +2,7 @@
 set -eu
 
 repo=senecovian/Canvasfox
+release_key='MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAmU73nSwgcCKUR12EwZsM26XB7vOZtjascXkH5uWEAHJDOjq3LGbu6Es9+2wF3famVbGhrKHBdQtSqWbscHErq+Uzb9Pq5spY7a26eG8sIRd+UBmOZpwuY2T+UkpZamzeZsJo2SvuErNEFmh2Aeq+DvFRtCgoeM0lRzjmq24riFRo1l29t7n/L17GhyiD0z7zqh7xKTT+/zmtor4DClR7hPUphyzGEo8+hr83mtg6G+G/J7ZpkcH+WM6gRDZaJ9fCPh/QFkQU8Fu3Xq64dMAOuFIQ/+qbrsmpcGHbxQdmy47wNAs8QeQMlUN1bLW2dLWeM8rNhtBuuE2Rvs8KIrkU8Sigge/uBRAcEPsctMCNLVi50tMyw+vjdRM8R6v13jwuQla9ACOXU+LajAgECgXj1Nrkld6Nf6cgpgvfo49X8DuUO3XwD6gKR4VeesYjuL+iWzowmxTumuMoErHd2IXuccCUjH2Qy727UZUcCZoYmZXPW8pMAF/Z0JdMDeEwru31AgMBAAE='
 source_dir=${CANVASFOX_SOURCE:-}
 archive=${CANVASFOX_ARCHIVE:-}
 os=$(uname -s)
@@ -61,6 +62,22 @@ clear_canvasfox() {
     "$1/canvasea" "$1/canvasea.new" "$1/canvasea.cfg" "$1/defaults/pref/canvasea-autoconfig.js"
 }
 
+verify_release() {
+  [ -n "$release_key" ] || return 0
+  command -v openssl >/dev/null 2>&1 || fail 'Please install openssl first.'
+  bad='The download is not signed by the Canvasfox release key.'
+  { echo '-----BEGIN PUBLIC KEY-----'; printf '%s\n' "$release_key" | fold -w 64; echo '-----END PUBLIC KEY-----'; } > "$fetched/key.pem"
+  openssl base64 -d -in "$1/release.sig" -out "$fetched/signature" 2>/dev/null &&
+    openssl dgst -sha256 -verify "$fetched/key.pem" -signature "$fetched/signature" "$1/release.txt" >/dev/null 2>&1 || fail "$bad"
+  while read -r hash path; do
+    [ "$hash" = version ] || [ "$(checksum "$1/$path" 2>/dev/null)" = "$hash" ] || fail "$bad"
+  done < "$1/release.txt"
+  listed=$(sed -n 's/^[0-9a-f]\{64\}  //p' "$1/release.txt")
+  (cd "$1" && find src loader ! -type d) | while IFS= read -r path; do
+    printf '%s\n' "$listed" | grep -qxF -- "$path" || exit 1
+  done || fail "$bad"
+}
+
 fetch_source() {
   [ -z "$source_dir" ] || return 0
   command -v curl >/dev/null 2>&1 || fail 'Please install curl first.'
@@ -74,8 +91,10 @@ fetch_source() {
     curl -fsSL -o "$zip" "https://codeload.github.com/$repo/zip/refs/heads/main"
   fi
   unzip -q "$zip" -d "$fetched/out"
-  for dir in "$fetched"/out/*/; do source_dir=${dir%/}; done
-  [ -f "$source_dir/loader/canvasfox.cfg" ] || fail 'The download does not contain Canvasfox.'
+  for dir in "$fetched"/out/*/; do root=${dir%/}; done
+  [ -f "$root/loader/canvasfox.cfg" ] || fail 'The download does not contain Canvasfox.'
+  verify_release "$root"
+  source_dir=$root
 }
 
 add_canvasfox() {

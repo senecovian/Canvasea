@@ -13,6 +13,7 @@ $ProgressPreference = 'SilentlyContinue'
 if ($Ui) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }
 
 $repo = 'senecovian/Canvasfox'
+$releaseKey = 'mU73nSwgcCKUR12EwZsM26XB7vOZtjascXkH5uWEAHJDOjq3LGbu6Es9+2wF3famVbGhrKHBdQtSqWbscHErq+Uzb9Pq5spY7a26eG8sIRd+UBmOZpwuY2T+UkpZamzeZsJo2SvuErNEFmh2Aeq+DvFRtCgoeM0lRzjmq24riFRo1l29t7n/L17GhyiD0z7zqh7xKTT+/zmtor4DClR7hPUphyzGEo8+hr83mtg6G+G/J7ZpkcH+WM6gRDZaJ9fCPh/QFkQU8Fu3Xq64dMAOuFIQ/+qbrsmpcGHbxQdmy47wNAs8QeQMlUN1bLW2dLWeM8rNhtBuuE2Rvs8KIrkU8Sigge/uBRAcEPsctMCNLVi50tMyw+vjdRM8R6v13jwuQla9ACOXU+LajAgECgXj1Nrkld6Nf6cgpgvfo49X8DuUO3XwD6gKR4VeesYjuL+iWzowmxTumuMoErHd2IXuccCUjH2Qy727UZUcCZoYmZXPW8pMAF/Z0JdMDeEwru31'
 $dest = Join-Path $env:LOCALAPPDATA 'Canvasfox'
 $old = Join-Path $env:LOCALAPPDATA 'Canvasea'
 $temp = $null
@@ -49,6 +50,26 @@ function Clear-Canvasfox($dir) {
   }
 }
 
+function Assert-Signed($root) {
+  if (-not $releaseKey) { return }
+  $bad = 'The download is not signed by the Canvasfox release key.'
+  if (-not (Test-Path "$root\release.txt") -or -not (Test-Path "$root\release.sig")) { throw $bad }
+  $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider
+  $rsa.FromXmlString("<RSAKeyValue><Modulus>$releaseKey</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>")
+  $bytes = [IO.File]::ReadAllBytes("$root\release.txt")
+  if (-not $rsa.VerifyData($bytes, 'SHA256', [Convert]::FromBase64String((Get-Content "$root\release.sig" -Raw)))) { throw $bad }
+  $listed = @{}
+  foreach ($line in [Text.Encoding]::UTF8.GetString($bytes) -split "`n") {
+    if ($line -match '^([0-9a-f]{64})  (.+)$') { $listed[$Matches[2]] = $Matches[1] }
+  }
+  foreach ($path in $listed.Keys) {
+    if (-not (Test-Path -LiteralPath "$root\$path") -or (Get-FileHash -LiteralPath "$root\$path").Hash -ne $listed[$path]) { throw $bad }
+  }
+  foreach ($file in Get-ChildItem "$root\src", "$root\loader" -Recurse -File -Force) {
+    if (-not $listed.ContainsKey($file.FullName.Substring($root.Length + 1).Replace('\', '/'))) { throw $bad }
+  }
+}
+
 function Get-Source {
   if ($script:From) { return $script:From }
   if ($env:CANVASFOX_SOURCE) { return ($script:From = $env:CANVASFOX_SOURCE) }
@@ -61,8 +82,10 @@ function Get-Source {
     Invoke-WebRequest "https://codeload.github.com/$repo/zip/refs/heads/main" -OutFile $zip -UseBasicParsing
   }
   Expand-Archive $zip "$($script:temp)\out" -Force
-  $script:From = (Get-ChildItem "$($script:temp)\out" -Directory | Select-Object -First 1).FullName
-  if (-not (Test-Path "$($script:From)\loader\canvasfox.cfg")) { throw 'The download does not contain Canvasfox.' }
+  $root = (Get-ChildItem "$($script:temp)\out" -Directory | Select-Object -First 1).FullName
+  if (-not (Test-Path "$root\loader\canvasfox.cfg")) { throw 'The download does not contain Canvasfox.' }
+  Assert-Signed $root
+  $script:From = $root
   $script:From
 }
 

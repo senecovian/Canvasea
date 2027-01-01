@@ -10,7 +10,7 @@ describe("self update", () => {
   after(() => browser?.close());
 
   it("stages a newer version from an archive and applies it on restart", { timeout: 180000 }, async () => {
-    const r = await browser.run(async () => {
+    const { key, ...r } = await browser.run(async () => {
       const { installUpdate } = ChromeUtils.importESModule("chrome://canvasfox/content/bridge/update.mjs");
       const dir = PathUtils.join(PathUtils.profileDir, "fake-release");
       const zip = PathUtils.join(dir, "release.zip");
@@ -23,7 +23,11 @@ describe("self update", () => {
         return f;
       };
       writer.open(file(zip), 0x02 | 0x08 | 0x20);
-      const add = (name, path) => writer.addEntryFile(`repo-main/${name}`, 6, file(path), false);
+      const listed = [];
+      const add = (name, path) => {
+        listed.push([name, path]);
+        writer.addEntryFile(`repo-main/${name}`, 6, file(path), false);
+      };
       const marker = PathUtils.join(dir, "marker.txt");
       await IOUtils.writeUTF8(marker, "new");
       const walk = async (folder, prefix) => {
@@ -40,7 +44,18 @@ describe("self update", () => {
       add("src/marker.txt", marker);
       add("loader/canvasfox.cfg", PathUtils.join(app, "canvasfox.cfg"));
       add("loader/autoconfig.js", PathUtils.join(app, "defaults", "pref", "canvasfox-autoconfig.js"));
+      const algorithm = { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
+      const pair = await crypto.subtle.generateKey(algorithm, true, ["sign", "verify"]);
+      const base64 = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer)));
+      const lines = await Promise.all(listed.map(async ([name, path]) => `${await IOUtils.computeHexDigest(path, "sha256")}  ${name}`));
+      const manifest = `version 9.0.0\n${lines.join("\n")}\n`;
+      for (const [name, text] of [["release.txt", manifest], ["release.sig", base64(await crypto.subtle.sign(algorithm, pair.privateKey, new TextEncoder().encode(manifest)))]]) {
+        const path = PathUtils.join(dir, name);
+        await IOUtils.writeUTF8(path, text);
+        add(name, path);
+      }
       writer.close();
+      const key = base64(await crypto.subtle.exportKey("spki", pair.publicKey));
       const bytes = await IOUtils.read(zip);
       const view = new DataView(bytes.buffer);
       for (let i = 0; i < bytes.length - 46; i++) {
@@ -52,7 +67,7 @@ describe("self update", () => {
       await IOUtils.write(zip, bytes);
       const version = PathUtils.join(dir, "version.txt");
       await IOUtils.writeUTF8(version, "9.0.0\n");
-      const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip) };
+      const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip), key };
       const same = await installUpdate("9.0.0", app, source);
       const { Canvasfox } = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs");
       while (!Canvasfox.get(window)) {
@@ -70,12 +85,16 @@ describe("self update", () => {
       const found = await said(source);
       const kept = await installUpdate("9.0.0.1", app, source);
       const back = await installUpdate("9.0.0.1", app, source, { back: true });
+      const other = PathUtils.join(dir, "other.txt");
+      await IOUtils.writeUTF8(other, "9.0.1\n");
+      const forged = await installUpdate("9.0.0", app, { ...source, version: PathUtils.toFileURI(other) });
       const result = await installUpdate("0.3.0", app, source);
-      return { same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
+      return { key, forged, same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
     });
     assert.deepEqual(r, {
       same: null,
       kept: null,
+      forged: { version: "9.0.1", rejected: true },
       back: { version: "9.0.0" },
       result: { version: "9.0.0" },
       failed: ["Could not check for updates. Check your connection.", "Try again"],
@@ -96,17 +115,17 @@ describe("self update", () => {
       };
     });
     assert.deepEqual(after, { applied: true, left: false, running: true });
-    const again = await browser.run(async () => {
+    const again = await browser.run(async key => {
       const { installUpdate } = ChromeUtils.importESModule("chrome://canvasfox/content/bridge/update.mjs", { global: "current" });
       const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
       const dir = PathUtils.join(PathUtils.profileDir, "fake-release");
-      const source = { version: PathUtils.toFileURI(PathUtils.join(dir, "version.txt")), archive: PathUtils.toFileURI(PathUtils.join(dir, "release.zip")) };
+      const source = { version: PathUtils.toFileURI(PathUtils.join(dir, "version.txt")), archive: PathUtils.toFileURI(PathUtils.join(dir, "release.zip")), key };
       const leftover = PathUtils.join(app, "canvasfox.download", "old.mjs");
       await IOUtils.writeUTF8(leftover, "old");
       await IOUtils.setPermissions(leftover, 0o444, false);
       await IOUtils.remove(PathUtils.join(app, "canvasfox", "marker.txt"));
       return installUpdate("0.3.0", app, source);
-    });
+    }, key);
     assert.deepEqual(again, { version: "9.0.0" });
     await browser.restart();
     const last = await browser.run(async () => {
