@@ -158,7 +158,7 @@ export function createStacks(app) {
       save([id]);
     },
     adopt(stored, host) {
-      const at = stored?.stack ? frontIn(stored.stack) : stored || app.spawnAt ? undefined : frontOf(host);
+      const at = stored?.stack ? frontIn(stored.stack) : stored || app.spawnAt || (app.joining == null && app.settings.linkTabs === "page") ? undefined : frontOf(host);
       const base = cards.get(at);
       if (!base || !app.settings.pageTabs) {
         return null;

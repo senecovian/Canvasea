@@ -122,7 +122,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 
 - **Type or paint on a note.** Pen, highlighter, eraser, lines, arrows and shapes, in ten colours and four widths.
 - **Or straight on the canvas.** Turn on **Draw** and use the empty space. Hold the right button to drag the canvas without leaving the pen.
-- **Paste or drop things in.** Pictures and text become notes, and links open as pages. A link dragged out of a page opens where you drop it, with an arrow from that page. Text copied or dragged from a page keeps a link back to it.
+- **Paste or drop things in.** Pictures and text become notes, and links open as pages. A link dragged out of a page opens where you drop it, with an arrow from that page. Drop it on a page's title bar to add it there as a tab. Text copied or dragged from a page keeps a link back to it.
 - **Take it with you.** Save a note as an image, or copy your links and notes as Markdown.
 
 ### Arrange
@@ -231,6 +231,9 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Page buttons (back, forward, reload) | **Always**, On hover, Hidden |
 | Click pages when zoomed out | **On**, Off |
 | Go to links opened in new tabs (middle-click or the link's menu) | On, **Off** |
+| Tabs inside pages | **On**, Off |
+| Links opened in a new tab (middle-click, `Ctrl`+click or the link's menu) | **Own page**, Tab in the page |
+| Links dropped on a page's title | **Tab in the page**, Own page |
 | Link arrows | **On**, Off |
 | Pages kept running | 4, **10**, 20 |
 
