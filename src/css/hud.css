@@ -69,7 +69,7 @@
       min-width: calc(var(--cv-key) + 22px);
     }
 
-    &[data-cmd="closeTabs"]:hover {
+    &[data-cmd="closeTabs"]:is(:hover, .cv-asking) {
       background-color: #ff453a;
       color: #fff;
     }
@@ -107,7 +107,7 @@
 
 .cv-hud[data-labels="all"]:not(.cv-tight) .cv-name:not(:empty),
 .cv-hud[data-labels="main"]:not(.cv-tight) .cv-main .cv-name,
-.cv-hud :is([data-cmd="actual"], [data-cmd="pageList"]) .cv-name {
+.cv-hud :is([data-cmd="actual"], [data-cmd="pageList"], .cv-asking) .cv-name {
   display: inline;
 }
 

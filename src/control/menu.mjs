@@ -110,6 +110,9 @@ export function createMenu(app) {
       return [title, pageList()];
     }
     const key = keysOf(app.keymap, id)[0] ?? keys;
+    if (id === "closeTabs" && commands.mustAsk()) {
+      return [title, [[`Close ${commands.closable().length} tabs`, () => commands.closeAll()]]];
+    }
     return [title, () => commands[id](), false, key && showKey(key, win.navigator.platform.startsWith("Mac"))];
   };
 

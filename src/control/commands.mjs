@@ -5,11 +5,19 @@ import { select } from "../core/model.mjs";
 import { FOCUS_K, LABEL_PX, pageZoom, stepZoom, viewport } from "../core/view.mjs";
 import { createEdit } from "./edit.mjs";
 
+const ASK_MS = 4000;
 const WHY_MAX = 140;
 
 export function createCommands(app) {
   const { win, model, tabs, panels, stage, items, history } = app;
   const edit = createEdit(app);
+  let asking = 0;
+
+  const ask = count => {
+    win.clearTimeout(asking);
+    asking = count ? win.setTimeout(ask, ASK_MS, 0) : 0;
+    stage.hud.askClose(count);
+  };
 
   const place = positions => {
     history.run(() => items.arrange(positions));
@@ -56,8 +64,18 @@ export function createCommands(app) {
         app.render();
       });
     },
+    closable: () => app.list.filter(i => !i.tab.pinned).map(i => i.id),
+    mustAsk: () => app.settings.askClose && commands.closable().length > 1,
     closeTabs() {
-      commands.deleteItems(app.list.filter(i => !i.tab.pinned).map(i => i.id));
+      if (!asking && commands.mustAsk()) {
+        ask(commands.closable().length);
+        return;
+      }
+      ask(0);
+      commands.closeAll();
+    },
+    closeAll() {
+      commands.deleteItems(commands.closable());
       app.camera.focus(tabs.selectedId());
     },
     leave: () => app.camera.leave(),

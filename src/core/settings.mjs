@@ -15,6 +15,7 @@ export const SETTINGS = [
   { key: "snap", section: "Moving around", label: "Snap to line up", fallback: true, options: ON },
   { key: "minimap", section: "Moving around", label: "Map when zoomed out", fallback: true, options: ON },
   { key: "ghost", section: "Closing tabs", label: "Keep closed pages for", fallback: 1, note: "0 = off", count: { max: 86400, unit: "seconds" } },
+  { key: "askClose", section: "Closing tabs", label: "Ask before closing all tabs", fallback: true, options: ON },
   { key: "undoBar", section: "Closing tabs", label: "Undo message", fallback: false, options: ON },
   { key: "updates", section: "Updates", label: "Auto update", fallback: true, options: ON },
   { key: "channel", section: "Updates", label: "Update channel", fallback: "stable", options: [["stable", "Stable"], ["nightly", "Nightly"]] },

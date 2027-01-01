@@ -624,7 +624,7 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { steps: [118, 125, 110, 118, 125, 110, 118, 125, 110, 118], still: true, far: true });
   });
 
-  it("closes every tab but pinned ones on one click of the bin", async () => {
+  it("closes every tab but pinned ones from the bin, asking first when there are several", async () => {
     const r = await browser.run(async () => {
       await addPage("A", "#fdd");
       const kept = await addPage("B", "#dfd");
@@ -632,14 +632,22 @@ describe("canvasfox on official Firefox", () => {
       gBrowser.pinTab(kept);
       const button = app.stage.hud.el.querySelector('[data-cmd="closeTabs"]');
       const last = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-1) === button;
+      const before = gBrowser.tabs.length;
       button.click();
+      const asked = [button.textContent === `Are you sure? Close ${before - 1} tabs`, gBrowser.tabs.length === before];
+      button.click();
+      const quiet = button.textContent;
       const pinned = gBrowser.tabs.length === 1 && gBrowser.tabs[0] === kept;
       gBrowser.unpinTab(kept);
+      await addPage("C", "#ddf");
       app.render();
+      Services.prefs.setBoolPref("canvasfox.askClose", false);
+      await waitFor(() => !app.settings.askClose, "asking off");
       button.click();
-      return { last, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
+      Services.prefs.clearUserPref("canvasfox.askClose");
+      return { last, asked, quiet, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
     });
-    assert.deepEqual(r, { last: true, pinned: true, tabs: 1, cards: 1 });
+    assert.deepEqual(r, { last: true, asked: [true, true], quiet: "Close all", pinned: true, tabs: 1, cards: 1 });
   });
 
   it("types, paints, undoes and saves a note", async () => {

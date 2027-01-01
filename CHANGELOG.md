@@ -8,7 +8,7 @@
 - **Theme picture** in Settings: Fill shows one large picture, Repeat keeps it sharp at its own size.
 
 - **Go to links opened in new tabs** in Settings: middle-click and Open Link in New Tab take you to the new page. Off by default.
-- A bin at the right end of the toolbar closes all tabs at once, without asking. Pinned tabs stay. It replaces **Close all**.
+- A bin at the right end of the toolbar closes all tabs. Pinned tabs stay. With two or more it asks first; turn that off with **Ask before closing all tabs** in Settings. It replaces **Close all**.
 
 ### Changed
 
