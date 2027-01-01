@@ -96,9 +96,28 @@
 #canvasfox {
   z-index: 0;
   outline: none;
-  background:
-    radial-gradient(circle at 1px 1px, var(--cv-grid) 1px, transparent 1.6px),
-    var(--cv-bg);
+  background: var(--cv-bg);
+}
+
+.cv-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("chrome://canvasfox/content/css/dots.svg");
+  -moz-context-properties: fill;
+  fill: var(--cv-grid);
+
+  [cv-grid="lines"] & {
+    background-image: url("chrome://canvasfox/content/css/lines.svg");
+  }
+
+  [cv-grid="none"] & {
+    display: none;
+  }
+}
+
+.cv-moving :is(.cv-frame, .cv-note) {
+  --cv-shadow: 0 0 transparent;
 }
 
 #canvasfox-top {

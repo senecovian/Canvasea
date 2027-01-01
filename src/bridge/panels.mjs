@@ -28,7 +28,7 @@ export function createPanels(win) {
     locate,
     zoomOf: tab => zoomOf(tab.linkedBrowser),
     reset: tab => applied.delete(tab.linkedBrowser),
-    show(tab, box, size, k, z, zoom, rest) {
+    show(tab, box, size, k, z, zoom, base) {
       const panel = panelOf(tab);
       if (!panel) {
         return false;
@@ -42,9 +42,11 @@ export function createPanels(win) {
         browser.docShellIsActive = !doc.hidden || tab.selected;
       }
       const fixed = pdf(browser);
-      const real = Math.round(zoom * k * 100) / 100;
-      const flat = rest && !fixed && real >= win.ZoomManager.MIN && real <= win.ZoomManager.MAX;
+      const real = Math.round(zoom * base * 100) / 100;
+      const flat = !fixed && real >= win.ZoomManager.MIN && real <= win.ZoomManager.MAX;
       const want = flat ? real : zoom;
+      const own = flat ? base : 1;
+      const scale = k / own;
       const last = applied.get(browser);
       if (!fixed && (last?.zoom !== zoom || last.real !== want)) {
         win.ZoomManager.setZoomForBrowser(browser, want);
@@ -53,11 +55,11 @@ export function createPanels(win) {
       }
       const ratio = win.devicePixelRatio;
       const snap = v => Math.round(v * ratio) / ratio;
-      panel.style.width = `${flat ? snap(size.w * k) : size.w}px`;
-      panel.style.height = `${flat ? snap(size.h * k) : size.h}px`;
-      panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px)${flat ? "" : ` scale(${k})`}`;
+      panel.style.width = `${snap(size.w * own)}px`;
+      panel.style.height = `${snap(size.h * own)}px`;
+      panel.style.transform = `translate(${snap(box.x)}px,${snap(box.y)}px)${Math.abs(scale - 1) < 0.001 ? "" : ` scale(${scale})`}`;
       panel.style.zIndex = z;
-      panel.style.borderRadius = `${Math.abs(k - 1) < 0.001 ? 0 : flat ? RADIUS : RADIUS / k}px`;
+      panel.style.borderRadius = `${Math.abs(k - 1) < 0.001 ? 0 : RADIUS / scale}px`;
       return zoomOf(browser);
     },
     park(tab) {

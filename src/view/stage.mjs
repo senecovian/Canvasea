@@ -12,8 +12,11 @@ import { createSettingsPanel } from "./settings.mjs";
 import { createSheet } from "./sheet.mjs";
 import { createToast } from "./toast.mjs";
 
+const GRID_CELLS = 8;
+
 export function createStage(doc, host) {
   const layer = name => h(doc, "div", { class: `cv-${name}` });
+  const dots = layer("dots");
   const groups = layer("groups");
   const frames = layer("frames");
   const links = createLinks(doc);
@@ -21,7 +24,7 @@ export function createStage(doc, host) {
   const marquee = h(doc, "div", { class: "cv-marquee", hidden: "" });
   const ghosts = layer("ghosts");
   const prompts = layer("prompts");
-  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, groups, sheet.el, links.el, ghosts, frames, marquee);
+  const under = h(doc, "div", { id: "canvasfox", tabindex: "0" }, dots, groups, sheet.el, links.el, ghosts, frames, marquee);
   const cards = layer("cards");
   const notes = layer("notes");
   const guides = layer("guides");
@@ -95,8 +98,8 @@ export function createStage(doc, host) {
       while (step < 18) {
         step *= 2;
       }
-      under.style.backgroundSize = `${step}px ${step}px, 100% 100%`;
-      under.style.backgroundPosition = `${x}px ${y}px, 0 0`;
+      dots.style.backgroundSize = `${step * GRID_CELLS}px ${step * GRID_CELLS}px`;
+      dots.style.backgroundPosition = `${Math.round(x)}px ${Math.round(y)}px`;
       host.classList.toggle("cv-far", k < INTERACT_K);
       const full = Math.abs(k - 1) < 0.001;
       host.classList.toggle("cv-full", full);

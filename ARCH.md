@@ -16,6 +16,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `control/render.mjs` | reconcile tabs to cards, layout (live vs parked) |
 | `control/camera.mjs` | focus (page zoom / 100%; stays at 100% when already there), overview (never closer than page zoom; a lone page is shown as `focus` shows it), home (startup overview, redone once session restore ends and on resize), leave (back to the zoomed-out view the page was entered from, else overview), toggle, zoom with snap |
 | `control/commands.mjs` `control/edit.mjs` | every user command (HUD `data-cmd`, `core/keys.mjs` ids and the menu name these); edit: delete, duplicate, paste, copy, page size |
+| `css/dots.svg` `css/lines.svg` | grid tiles of 8x8 cells (`GRID_CELLS` in `view/stage.mjs`), coloured by `--cv-grid` |
 | `control/stacks.mjs` `css/stack.css` | tabs inside pages (`pageTabs`, off by default): `model.cards` holds the front tab of each card, `model.under` the hidden ones (same `stack`, same rect); the selected tab comes to the front; `app.save` copies the front rect to the hidden ones. Off: hidden tabs get their own cards |
 | `control/items.mjs` | pages, notes and strokes as one list: rects, moving, saving, refit |
 | `control/history.mjs` | canvas undo/redo: `run(fn)` or `end = track()` |
@@ -126,7 +127,8 @@ Linux and macOS: never run.
 - Settings panel builds itself from `SETTINGS`: a boolean is a switch, `when(settings)` hides a row that does not apply, `note` is a hint beside it. Groups and their columns are in `view/settings.mjs`. `channel` always shows: Check for updates uses it with auto update off too.
 - Map (`minimap`): only when zoomed out and something is off screen. Stacks above cards, which carry their own z-index. Its scale is fixed while dragged (`map.hold`) and refits on release; grabbing the view box keeps the grip, a press elsewhere centres there.
 - Firefox's own pages (Settings, add-ons, tab dialogs) run in-process: their events reach our listeners with targets and coordinates of their own document. Read them through `panels.locate`.
-- Flat pages: with the camera at page zoom or 100%, `panels.show` sizes the panel at its screen size and sets `fullZoom` to page zoom times camera zoom instead of `scale()`, which leaves dark seams. Read the page zoom with `panels.zoomOf`, not `browser.fullZoom`. PDFs stay scaled.
+- Flat pages: `panels.show` sizes the panel for the resting zoom (`app.rest`) and sets `fullZoom` to page zoom times that, so at rest there is no `scale()`, which leaves dark seams. Away from rest only `scale()` changes: a page is never laid out again while the camera moves. Read the page zoom with `panels.zoomOf`, not `browser.fullZoom`. PDFs stay scaled.
+- Motion: from the third camera change in a row until `STILL_MS` after the last, or until a flight lands (`app.land`), `app.moving` is on (host `cv-moving`): the live set is frozen (the current page still joins), snapshots wait, soft shadows are off. Pointer and wheel go through `camera.move`, one layout per frame; `app.relayout` does the same for drags. Drawing, not our code, is the cost: blurred shadows, `backdrop-filter` and repeated gradients over moving pages took most of a frame. Keep them out; outlines are `outline`, not `box-shadow`.
 - Caret: `canvasfox.js` sets `ui.caretWidth` 2, because a 1 px caret vanishes on a page scaled below 100% (Mozilla bug 868570).
 - Wheel over a live page scrolls it at any zoom; over empty canvas follows `wheel` setting; ctrl+wheel always zooms canvas; alt+wheel always moves it sideways (the Alt release is swallowed so the menu bar stays shut). Far pages sit under a shield: first wheel sets `.cv-through` and resends the event; mouse move or 1.5s idle restores. A pan keeps panning over pages until a 400ms pause or pointer move.
 - Trail: `from` = parent `uid`, from `tab.openerTab`.
@@ -167,6 +169,7 @@ Linux and macOS: never run.
 - Parked pages never visited show icon only.
 - Mozilla privacy notice tab on first launch.
 - 30 live pages stutter (median 125 ms frames while zooming), hence `LIVE_LIMIT`.
+- Zooming over many heavy pages is slower than panning: Firefox draws every live page again at each scale (software drawing, 7 heavy pages: 69 ms a frame, 7 ms with the pages hidden; panning 14 to 21 ms). Only pictures of pages during the zoom would avoid it, see Decisions.
 - Not tried by hand: pen tablets, video fullscreen, Alt+wheel with a visible menu bar.
 
 ## Decisions

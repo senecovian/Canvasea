@@ -15,18 +15,19 @@
   overflow: clip;
   border-radius: 10px;
   background: var(--cv-surface);
-  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  outline: 1px solid var(--cv-line);
+  box-shadow: var(--cv-shadow);
 
   .cv-full & {
     border-radius: 0;
   }
 
   &.cv-current {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cv-link) 70%, transparent), var(--cv-shadow);
+    outline: 2px solid color-mix(in srgb, var(--cv-link) 70%, transparent);
   }
 
   &.cv-selected {
-    box-shadow: 0 0 0 4px var(--cv-accent), var(--cv-shadow);
+    outline: 4px solid var(--cv-accent);
   }
 }
 

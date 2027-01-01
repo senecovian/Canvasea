@@ -159,7 +159,7 @@ export function createCommands(app) {
       }
     },
     pan(dx, dy) {
-      app.camera.set({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
+      app.camera.move({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
     },
     checkUpdates: source => app.news.check(source, true),
   };

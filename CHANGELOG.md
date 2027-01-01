@@ -6,6 +6,11 @@
 
 - **Tabs inside pages**: a new setting under Pages, off by default. Links that open a new tab stay in the same page, and **+** adds a tab to it. Turning it off gives every tab its own page again.
 
+### Fixed
+
+- Moving around the canvas is much smoother with many pages open or a video playing. Pages no longer switch on and off while you move; they wake up when you stop.
+- Zooming in and out no longer makes pages lay themselves out again.
+
 ## 1.4.26
 
 ### Fixed

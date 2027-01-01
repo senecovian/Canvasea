@@ -33,7 +33,6 @@
 .cv-tuck:not(.cv-open, .cv-drawing, .cv-more) .cv-hud:not(:hover, :focus-within) {
   translate: 0 calc(100% + var(--cv-gap) - 22px);
   background: none;
-  backdrop-filter: none;
   box-shadow: none;
 
   .cv-grip {

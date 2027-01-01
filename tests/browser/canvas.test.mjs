@@ -582,6 +582,36 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1], apart: [3, 0] });
   });
 
+  it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Far", "#eff");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      await sleep(300);
+      const other = app.tabs.idOf(gBrowser.tabs[0]);
+      const { x, y, k } = app.model.camera;
+      const own = app.layout;
+      let count = 0;
+      app.layout = () => (count++, own());
+      for (let i = 0; i < 5; i++) {
+        app.camera.move({ k, x: x + i, y });
+      }
+      await frames();
+      const batched = count;
+      app.layout = own;
+      for (let i = 1; i <= 8; i++) {
+        app.camera.move({ k: k - i * 0.05, x: x + i * 20, y });
+        await frames();
+      }
+      const during = [app.moving, app.live.has(other), Math.round(tab.linkedBrowser.fullZoom * 100)];
+      await app.camera.overview();
+      await waitFor(() => !app.moving && app.live.has(other), "settled");
+      return { batched, during };
+    });
+    assert.deepEqual(r, { batched: 1, during: [true, false, 100] });
+  });
+
   it("draws a resting page at real size, without scaling it", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Flat", "#eff");
@@ -595,7 +625,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       return [resting, seen()];
     });
-    assert.deepEqual(r, [[false, 100, 118], [true, 118, 118]]);
+    assert.deepEqual(r, [[false, 100, 118], [true, 100, 118]]);
   });
 
   it("zooms each page to make up for the canvas, with its own controls", async () => {

@@ -35,6 +35,8 @@ import { attachPopups } from "./input/popups.mjs";
 import { attachDrop } from "./input/drop.mjs";
 
 const GLIDE_MS = 260;
+const STILL_MS = 200;
+const MOVING_STEPS = 3;
 
 export function createApp(win, board) {
   const app = {
@@ -50,6 +52,7 @@ export function createApp(win, board) {
     list: [],
     quiet: false,
     steady: false,
+    moving: false,
     browsing: true,
     rest: 1,
     anchor: null,
@@ -71,7 +74,39 @@ export function createApp(win, board) {
   app.stacks = createStacks(app);
   app.save = app.stacks.save;
 
+  let drawn = {};
+  let shifted = -STILL_MS;
+  let still = 0;
+  let steps = 0;
+  const setMoving = on => {
+    app.moving = on;
+    stage.host.classList.toggle("cv-moving", on);
+  };
+  app.land = () => {
+    win.clearTimeout(still);
+    steps = 0;
+    if (app.moving) {
+      setMoving(false);
+      app.layout();
+    }
+  };
+  const noteMove = ({ x, y, k }) => {
+    if (x === drawn.x && y === drawn.y && k === drawn.k) {
+      return;
+    }
+    drawn = { x, y, k };
+    const now = win.performance.now();
+    steps = now - shifted < STILL_MS ? steps + 1 : 0;
+    if (steps >= MOVING_STEPS) {
+      setMoving(true);
+      win.clearTimeout(still);
+      still = win.setTimeout(app.land, STILL_MS);
+    }
+    shifted = now;
+  };
+
   app.setCamera = camera => {
+    noteMove(camera);
     model.camera = camera;
     app.rest = restZoom(camera.k, app.settings.zoom / 100, app.rest);
     const id = tabs.selectedId();
