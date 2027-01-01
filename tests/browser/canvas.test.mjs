@@ -1074,6 +1074,40 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(after, [1, 0]);
   });
 
+  it("turns a rough stroke clean, and clears only what is in view", async () => {
+    const r = await browser.run(async () => {
+      await app.commands.overview();
+      const under = document.getElementById("canvasfox");
+      const neat = document.querySelector('.cv-paintbar [data-act="neat"]');
+      const scribble = () => {
+        mouse(under, "mousedown", 12, 90);
+        [[20, 92], [30, 90], [42, 93], [55, 91], [70, 93], [90, 91]].forEach(([x, y]) => mouse(under, "mousemove", x, y));
+        mouse(under, "mouseup", 90, 91);
+        return app.notes.strokes().at(-1).points.length;
+      };
+      app.paint.setDrawing(true);
+      await app.paint.act("tool", "pen");
+      const rough = scribble();
+      neat.click();
+      await frames();
+      const on = neat.getAttribute("aria-pressed");
+      const clean = scribble();
+      const { camera } = app.model;
+      const [first] = app.notes.strokes();
+      app.notes.setStrokes([...app.notes.strokes(), { ...first, id: "ink-away", points: first.points.map(([x, y, p]) => [x + 9000 / camera.k, y, p]) }]);
+      await app.paint.act("act", "clear");
+      const left = app.notes.strokes().map(s => s.id);
+      app.history.undo();
+      const back = app.notes.strokes().length;
+      app.notes.setStrokes([]);
+      neat.click();
+      await frames();
+      app.paint.setDrawing(false);
+      return { rough: rough > 2, on, clean, left, back, off: neat.getAttribute("aria-pressed") };
+    });
+    assert.deepEqual(r, { rough: true, on: "true", clean: 2, left: ["ink-away"], back: 3, off: "false" });
+  });
+
   it("connects typing, colours and brushes", async () => {
     const r = await browser.run(async () => {
       app.commands.newNote();
