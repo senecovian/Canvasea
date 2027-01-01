@@ -140,7 +140,7 @@ These are the ones worth knowing. Press `?` on the canvas for the full list, and
 
 | do | how |
 |---|---|
-| Zoom the canvas | `Ctrl`+wheel |
+| Zoom the canvas | `Ctrl`+wheel, or hold the wheel down and scroll (off by default, see Settings) |
 | Zoom only the page | `Ctrl`+`Shift`+wheel, or `Ctrl`+`+` / `Ctrl`+`-` |
 | Reset the page's zoom | `Ctrl`+`0` |
 | Move around | scroll or drag empty canvas, middle-drag, or `Space`+drag |
@@ -205,6 +205,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Tab bar | **Hide**, Auto (only while browsing), Show |
 | Page zoom | 70%, 80%, **85%**, 90%, 100% |
 | Scroll on empty canvas | **Pan**, Zoom |
+| Hold wheel and scroll to zoom | On, **Off** |
 | Snap to line up | **On**, Off |
 | Map when zoomed out | **On**, Off |
 | Link arrows | **On**, Off |

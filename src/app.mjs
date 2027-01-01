@@ -24,6 +24,7 @@ import { createPaint } from "./control/paint.mjs";
 import { createRender } from "./control/render.mjs";
 import { attachSync } from "./control/sync.mjs";
 import { attachPointer } from "./input/pointer.mjs";
+import { attachHold } from "./input/hold.mjs";
 import { attachWheel } from "./input/wheel.mjs";
 import { attachKeys } from "./input/keys.mjs";
 import { attachNotes } from "./input/notes.mjs";
@@ -121,6 +122,7 @@ export function createApp(win, board) {
   attachNotes(app);
   attachSheet(app);
   attachDrop(app);
+  attachHold(app);
   stage.panel.update(app.settings);
   stage.setLook(app.settings);
   app.applyKeys = () => {

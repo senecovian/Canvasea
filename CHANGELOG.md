@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.13.1
+
+### Added
+
+- Hold the mouse wheel down and scroll to zoom the canvas, like `Ctrl`+wheel. Off by default. Settings: **Hold wheel and scroll to zoom**.
+
+### Fixed
+
+- Zooming while you drag the canvas no longer jumps back.
+
 ## 1.4.13
 
 ### Fixed

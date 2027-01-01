@@ -1921,6 +1921,68 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, "file");
   });
 
+  it("zooms with the wheel held down only when the setting is on, and keeps middle-click", async () => {
+    const r = await browser.run(async () => {
+      const html = '<title>Hold</title><body style="height:3000px"><a href="about:blank" style="position:fixed;inset:0">go</a><script>onmousedown=()=>document.title="pressed"</script>';
+      const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => tab.label === "Hold", "page");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      const [x, y] = at(gBrowser.tabbox);
+      const send = (type, buttons, dx = 0) => window.synthesizeMouseEvent(type, x + dx, y, { button: 1, buttons, clickCount: 1 }, { isDOMEventSynthesized: true });
+      const roll = () => window.windowUtils.sendWheelEvent(x, y, 0, 60, 0, 0, 0, 0, 1, 0);
+      const tabsNow = () => gBrowser.tabs.length;
+      const set = on => Services.prefs.setBoolPref("canvasfox.holdZoom", on);
+      const standard = app.settings.holdZoom;
+      set(true);
+      await sleep(200);
+      await app.camera.focus(id);
+      await sleep(300);
+      const k = app.model.camera.k;
+      const before = tabsNow();
+      send("mousedown", 4);
+      await frames();
+      roll();
+      await waitFor(() => app.model.camera.k < k, "held wheel zooms over a page");
+      send("mouseup", 0);
+      await sleep(400);
+      const quiet = tabsNow() === before && tab.label === "Hold" && !app.stage.host.classList.contains("cv-held");
+      const after = app.model.camera.k;
+      roll();
+      await sleep(300);
+      const released = app.model.camera.k === after;
+      await app.camera.focus(id);
+      await sleep(300);
+      send("mousedown", 4);
+      send("mouseup", 0);
+      await waitFor(() => tabsNow() > before, "middle-click still opens the link");
+      gBrowser.removeTab(gBrowser.tabs.at(-1), { animate: false });
+      app.camera.set({ k: 0.3, x: 50000, y: 50000 });
+      await frames();
+      send("mousedown", 4);
+      send("mousemove", 4, 40);
+      await frames();
+      roll();
+      await waitFor(() => app.model.camera.k < 0.3, "held wheel zooms while panning");
+      const [zoomed, left] = [app.model.camera.k, app.model.camera.x];
+      send("mousemove", 4, 60);
+      await frames();
+      const pan = [app.model.camera.k === zoomed, Math.round(app.model.camera.x - left)];
+      send("mouseup", 0, 60);
+      set(false);
+      await sleep(200);
+      send("mousedown", 4);
+      const still = app.model.camera.k;
+      roll();
+      await frames();
+      send("mouseup", 0);
+      const off = app.model.camera.k === still;
+      Services.prefs.clearUserPref("canvasfox.holdZoom");
+      return { standard, quiet, released, pan, off };
+    });
+    assert.deepEqual(r, { standard: false, quiet: true, released: true, pan: [true, 20], off: true });
+  });
+
   it("keeps panning when a page slides under the pointer", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Glide", "#def");

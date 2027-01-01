@@ -36,8 +36,15 @@ export function createGestures(app) {
 
   return {
     pan() {
-      const start = model.camera;
-      return { loop: true, move: (dx, dy) => app.camera.set({ ...start, x: start.x + dx, y: start.y + dy }) };
+      let [px, py] = [0, 0];
+      return {
+        loop: true,
+        move(dx, dy) {
+          const { x, y, k } = model.camera;
+          app.camera.set({ k, x: x + dx - px, y: y + dy - py });
+          [px, py] = [dx, dy];
+        },
+      };
     },
 
     marquee(from) {
