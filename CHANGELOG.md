@@ -5,6 +5,7 @@
 ### Fixed
 
 - **Toolbar buttons** in Settings has more room above it.
+- **Keep closed pages for** is now called **Restore closed pages within**.
 
 ## 1.4.15
 

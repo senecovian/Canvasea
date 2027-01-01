@@ -215,7 +215,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 
 | Closing tabs | |
 |---|---|
-| Keep closed pages for | any number of seconds (**1**), 0 = off |
+| Restore closed pages within | any number of seconds (**1**), 0 = off |
 | Ask before closing all tabs | **On**, Off |
 | Undo message (after closing or deleting) | On, **Off** |
 
