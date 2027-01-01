@@ -13,16 +13,28 @@ export function createPaintbar(doc) {
   };
   const sep = () => h(doc, "span", { class: "cv-sep" });
   const hint = name => Object.keys(TOOL_KEYS).find(key => TOOL_KEYS[key] === name).toUpperCase();
+  const push = () => h(doc, "span", { class: "cv-push" });
+  const row = (kind, ...kids) => h(doc, "div", { class: `cv-paintrow${kind}` }, ...kids);
+  const tools = (...names) => names.map(name => button("tool", name, `${TOOLS.find(([tool]) => tool === name)[1]} (${hint(name)})`, icon(doc, name)));
   const el = h(
     doc,
     "div",
     { class: "cv-paintbar", role: "toolbar", "aria-label": "Note tools", hidden: "" },
-    h(
-      doc,
-      "div",
-      { class: "cv-paintrow" },
-      ...TOOLS.map(([name, label]) => button("tool", name, `${label} (${hint(name)})`, icon(doc, name))),
-      button("act", "neat", "Perfect strokes: clean shapes and smooth lines from rough drawing (S)", icon(doc, "neat")),
+    row(
+      "",
+      ...tools("text"),
+      sep(),
+      ...tools("pen", "marker", "eraser"),
+      sep(),
+      ...tools("line", "arrow", "rect", "ellipse"),
+      push(),
+      button("act", "undo", "Undo (Ctrl+Z)", icon(doc, "undo")),
+      button("act", "redo", "Redo (Ctrl+Y)", icon(doc, "redo")),
+      button("act", "clear", "Clear", icon(doc, "clear"))
+    ),
+    row(
+      "",
+      ...INKS.map(color => swatch("ink", color, color, `Ink ${color}`)),
       sep(),
       ...SIZES.map(size => {
         const dot = h(doc, "i", {});
@@ -30,27 +42,18 @@ export function createPaintbar(doc) {
         return button("size", size, `Width ${size} ([ and ])`, dot);
       }),
       sep(),
-      button("act", "undo", "Undo (Ctrl+Z)", icon(doc, "undo")),
-      button("act", "redo", "Redo (Ctrl+Y)", icon(doc, "redo")),
-      button("act", "clear", "Clear", icon(doc, "clear"))
+      push(),
+      button("act", "neat", "Perfect strokes: clean shapes and smooth lines from rough drawing (S)", icon(doc, "neat"))
     ),
-    h(
-      doc,
-      "div",
-      { class: "cv-paintrow" },
-      ...INKS.map(color => swatch("ink", color, color, `Ink ${color}`)),
-      h(
-        doc,
-        "span",
-        { class: "cv-noteonly" },
-        sep(),
-        ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, name === "clear" ? "No paper" : `${name} paper`)),
-        sep(),
-        button("act", "font", "Text size", icon(doc, "font")),
-        button("act", "pattern", "Plain, lines, grid or dots", icon(doc, "pattern")),
-        button("act", "save", "Save as image to Downloads", icon(doc, "save")),
-        button("act", "delete", "Delete note (Del)", icon(doc, "trash"))
-      )
+    row(
+      " cv-noteonly",
+      ...Object.entries(PAPERS).map(([name, color]) => swatch("paper", name, color, name === "clear" ? "No paper" : `${name} paper`)),
+      sep(),
+      button("act", "pattern", "Plain, lines, grid or dots", icon(doc, "pattern")),
+      button("act", "font", "Text size", icon(doc, "font")),
+      push(),
+      button("act", "save", "Save as image to Downloads", icon(doc, "save")),
+      button("act", "delete", "Delete note (Del)", icon(doc, "trash"))
     )
   );
 
@@ -71,7 +74,7 @@ export function createPaintbar(doc) {
       }
       act("neat").setAttribute("aria-pressed", String(brush.neat));
       act("clear").title = act("clear").ariaLabel = state.mode === "note" ? "Clear all drawing on this note" : "Clear the drawings in view";
-      el.style.setProperty("--cv-now", state.size && state.ink ? state.ink : "currentColor");
+      el.style.setProperty("--cv-now", state.size && state.ink && state.ink !== INKS[0] ? state.ink : "currentColor");
     },
     place(box, view, below) {
       el.hidden = false;

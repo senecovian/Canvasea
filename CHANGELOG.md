@@ -9,6 +9,8 @@
 ### Changed
 
 - **Clear** on the canvas removes only the drawings in view, not the whole board.
+- The drawing tools are grouped: tools with undo and clear on top, colours with widths below, and a note's paper, text size, save and delete on their own row.
+- The width dots are easy to see in the dark theme.
 
 ## 1.4.16
 

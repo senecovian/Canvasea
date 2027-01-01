@@ -73,6 +73,16 @@
   gap: 2px;
 }
 
+.cv-push {
+  flex: 1;
+}
+
+.cv-noteonly {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--cv-line);
+}
+
 .cv-glyph {
   width: 16px;
   height: 16px;
