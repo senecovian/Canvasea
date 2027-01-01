@@ -59,7 +59,8 @@ export function signRelease(root, privateKey) {
     throw new Error(`Commit or stage these first:\n${dirty.join("\n")}`);
   }
   const blob = path => git("cat-file", "blob", `:${path}`);
-  if (!blob("src/core/release.mjs").includes(`KEY = "${spki(createPublicKey(privateKey))}"`)) {
+  const pinned = blob("src/core/release.mjs").toString().match(/KEY = "([^"]*)"/)[1];
+  if (pinned && pinned !== spki(createPublicKey(privateKey))) {
     throw new Error("This key does not match the one in src/core/release.mjs.");
   }
   const version = blob("src/version.txt").toString().trim();

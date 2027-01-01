@@ -28,7 +28,7 @@ Canvas layer on official Firefox: tabs live on a pan/zoom canvas. User directs, 
 - Files <= 220 lines. New file: add to `ARCH.md` (check enforces).
 - Change behavior: update `ARCH.md` in same commit; add a test.
 - Shipping a change: bump `src/version.txt`, or installed copies never update. Add a `## <version>` entry to `CHANGELOG.md` (users read it in the update popup).
-- Signing: once a key exists, a push to `main` or `nightly` that touches `src/`, `loader/` or the setup scripts must be signed and committed by the director first, or updates and setup reject it. Never ask for or handle the passphrase.
+- Signing is off (director, while development is fast): the key slots are empty. One release signed with the old key must reach installed copies to turn it off. Never ask for or handle the passphrase.
 - Channels: `main` is Stable (3-part version), `nightly` is Nightly. A nightly build adds a 4th number to the last stable (`1.3.0.1`). Release: merge into `main` with the next 3-part version, then merge `main` back into `nightly`.
 - Commit every meaningful step, Conventional Commits. Push (`origin` = github.com/senecovian/Canvasfox) only when the director asks. No GitHub workflows, no releases: `installer/` reads `main`, self update reads the channel's branch.
 - Stop only Firefox processes you started (the copy under `.firefox/`). Never touch the director's own browser or profiles.

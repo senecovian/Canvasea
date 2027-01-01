@@ -41,6 +41,10 @@ test("only releases signed with the key are accepted", { timeout: 120000 }, asyn
     assert.ok(signed.files.has("loader/canvasfox.cfg"));
     assert.equal(await signedFiles(key, Buffer.concat([manifest, Buffer.from("x")]), read("release.sig")), null);
 
+    put("src/core/release.mjs", read("src/core/release.mjs").replace(/KEY = "[^"]+"/, 'KEY = ""'));
+    git("add", "-A");
+    assert.equal(signRelease(root, openKey(passphrase, file)), "2.0.0");
+
     if (process.platform !== "win32") {
       return;
     }

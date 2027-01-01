@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.21.1
+
+### Changed
+
+- The signature check on updates and setup is off for now.
+
 ## 1.4.21
 
 ### Fixed
