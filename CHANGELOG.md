@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.30.1
+
+### Added
+
+- Drag a link out of a page onto the canvas to open it there as its own page, with an arrow from the page it came from.
+
 ## 1.4.30
 
 ### Changed

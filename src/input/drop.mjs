@@ -23,7 +23,7 @@ export function attachDrop(app) {
     if (wanted(event)) {
       event.preventDefault();
       event.stopPropagation();
-      app.commands.insert(readDrop(event.dataTransfer), app.stage.local(event));
+      app.commands.insert({ ...readDrop(event.dataTransfer), dropped: true }, app.stage.local(event));
     }
   });
 }

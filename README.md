@@ -121,7 +121,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 
 - **Type or paint on a note.** Pen, highlighter, eraser, lines, arrows and shapes, in ten colours and four widths.
 - **Or straight on the canvas.** Turn on **Draw** and use the empty space. Hold the right button to drag the canvas without leaving the pen.
-- **Paste or drop things in.** Pictures and text become notes, and links open as pages. Text copied or dragged from a page keeps a link back to it.
+- **Paste or drop things in.** Pictures and text become notes, and links open as pages. A link dragged out of a page opens where you drop it, with an arrow from that page. Text copied or dragged from a page keeps a link back to it.
 - **Take it with you.** Save a note as an image, or copy your links and notes as Markdown.
 
 ### Arrange

@@ -77,10 +77,11 @@ export function createTabs(win) {
       win.BrowserCommands.openTab();
       return idOf(win.gBrowser.selectedTab);
     },
-    openUrl(url) {
+    openUrl(url, from) {
+      const opener = get(from);
       const { scriptSecurityManager } = Services;
       const triggeringPrincipal = url.startsWith("file:") ? scriptSecurityManager.createContentPrincipal(Services.io.newURI(url), {}) : scriptSecurityManager.createNullPrincipal({});
-      const tab = win.gBrowser.addTab(url, { triggeringPrincipal });
+      const tab = win.gBrowser.addTab(url, { triggeringPrincipal, ...(opener && { openerBrowser: opener.linkedBrowser, userContextId: opener.userContextId }) });
       win.gBrowser.selectedTab = tab;
       return idOf(tab);
     },
