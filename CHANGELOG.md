@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.29
+
+### Changed
+
+- **Tabs inside pages** is now on by default. You can turn it off under Pages.
+- The page header looks the same with several tabs as with one: **+**, zoom, note and address follow the tabs.
+
 ## 1.4.28
 
 ### Added

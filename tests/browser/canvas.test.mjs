@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0 };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0, "canvasfox.pageTabs": false };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -583,7 +583,7 @@ describe("canvasfox on official Firefox", () => {
       const last = [...count(), app.tabs.selectedId() === kept, strip().classList.contains("cv-stacked")];
       await addPage("Again", "#fff", app.tabs.get(kept));
       app.render();
-      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      Services.prefs.setBoolPref("canvasfox.pageTabs", false);
       await waitFor(() => !app.model.under.size, "spread");
       return { joined, switched, added, closed, last, apart: count() };
     });
@@ -2003,7 +2003,7 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       const names = map => [...map.keys()].map(id => app.tabs.get(id).label);
       const kept = [names(app.model.cards).includes("Child"), names(app.model.under)];
-      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      Services.prefs.setBoolPref("canvasfox.pageTabs", false);
       await waitFor(() => !app.model.under.size, "spread");
       return kept;
     });
