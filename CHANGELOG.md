@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.19
+
+### Changed
+
+- **Hold wheel and scroll to zoom** is now off by default. If you turned it on or off yourself, your choice stays.
+
 ## 1.4.18
 
 ### Added
