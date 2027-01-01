@@ -9,7 +9,7 @@ export const SETTINGS = [
   { key: "grid", section: "Look", label: "Grid", fallback: "dots", options: [["dots", "Dots"], ["lines", "Lines"], ["none", "None"]] },
   { key: "accent", section: "Look", label: "Accent", swatch: true, fallback: "#0a84ff", options: [["#0a84ff", "Blue"], ["#8e4ec6", "Purple"], ["#e93d82", "Pink"], ["#f76b15", "Orange"], ["#30a46c", "Green"], ["#6b7280", "Gray"]] },
   { key: "wheel", section: "Moving around", label: "Scroll on empty canvas", fallback: "pan", options: [["pan", "Pan"], ["zoom", "Zoom"]] },
-  { key: "holdZoom", section: "Moving around", label: "Hold wheel and scroll to zoom", fallback: true, options: ON },
+  { key: "holdZoom", section: "Moving around", label: "Hold wheel and scroll to zoom", fallback: false, options: ON },
   { key: "loop", section: "Moving around", label: "Loop cursor when panning", fallback: true, options: ON },
   { key: "edgePan", section: "Moving around", label: "Pan at edges when dragging", fallback: true, options: ON },
   { key: "snap", section: "Moving around", label: "Snap to line up", fallback: true, options: ON },

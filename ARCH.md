@@ -70,7 +70,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/dom.mjs` | `h`, `place`, `setText` |
 | `input/pointer.mjs` `input/gestures.mjs` | what was hit, click, dblclick, menu; pan, marquee, move, resize. In draw mode right-drag pans and only Shift+right-click (or the menu key) opens the menu |
 | `input/wheel.mjs` | pan, alt = sideways, ctrl/pinch zoom, wheel hand-over to far pages |
-| `input/hold.mjs` | setting `holdZoom` (on): the wheel held down and turned zooms like ctrl+wheel. A middle press on a page is kept from it (no autoscroll) and replayed as a click on release if the wheel was not turned |
+| `input/hold.mjs` | setting `holdZoom` (off): the wheel held down and turned zooms like ctrl+wheel. A middle press on a page is kept from it (no autoscroll) and replayed as a click on release if the wheel was not turned |
 | `input/keys.mjs` `input/popups.mjs` `input/drop.mjs` | shortcuts; settings, help and find panels; files, links and text dropped in |
 | `css/index.css` `css/tokens.css` | imports; colors, shadows, font, light/dark |
 | `css/chrome.css` | hide tab strip when zoomed out, overlay, marquee |

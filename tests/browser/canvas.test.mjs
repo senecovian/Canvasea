@@ -2095,7 +2095,7 @@ describe("canvasfox on official Firefox", () => {
       Services.prefs.clearUserPref("canvasfox.holdZoom");
       return { standard, quiet, released, pan, off };
     });
-    assert.deepEqual(r, { standard: true, quiet: true, released: true, pan: [true, 20], off: true });
+    assert.deepEqual(r, { standard: false, quiet: true, released: true, pan: [true, 20], off: true });
   });
 
   it("keeps panning when a page slides under the pointer", async () => {
