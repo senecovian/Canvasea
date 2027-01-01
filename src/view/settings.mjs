@@ -14,16 +14,16 @@ export function createSettingsPanel(doc) {
     return button;
   };
   const nudge = (key, by, text) => h(doc, "button", { "data-num": key, "data-by": by, title: text, "aria-label": text });
-  const named = ({ key, label, note }, ...kids) =>
-    h(doc, "div", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "div", { class: "cv-count" }, ...(note ? [note] : []), ...kids));
+  const named = ({ key, label, note }, kid) =>
+    h(doc, "div", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label, ...(note ? [h(doc, "small", {}, note)] : [])), kid);
   const link = ([id, text]) => h(doc, "button", { class: "cv-wide", "data-link": id }, text);
   const toggle = ({ key, label }) =>
     h(doc, "label", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "button", { class: "cv-switch", role: "switch", "data-toggle": key, "aria-label": label }));
   const field = setting => {
-    const { key, label, count: { max, unit } } = setting;
+    const { key, label, count: { max } } = setting;
     const input = h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label });
     const stepper = h(doc, "div", { class: "cv-seg cv-stepper" }, nudge(key, -1, "Less"), input, nudge(key, 1, "More"));
-    return named(setting, stepper, unit);
+    return named(setting, stepper);
   };
   const parts = ({ key, label, parts: list }) =>
     h(

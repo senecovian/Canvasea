@@ -39,17 +39,7 @@
   }
 }
 
-.cv-count {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--cv-dim);
-  font-weight: 400;
-}
-
 .cv-stepper {
-  color: var(--cv-text);
-
   button {
     min-width: 32px;
     padding: 0;
@@ -90,7 +80,8 @@
   }
 }
 
-.cv-swatches {
+.cv-panel .cv-swatches {
+  justify-content: space-between;
   background: none;
 
   button {
