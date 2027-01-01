@@ -28,7 +28,7 @@ export function createRender(app) {
 
   const spawn = ({ id, tab, opener }) => {
     const host = app.joining ?? opener;
-    const parent = app.stacks.card(host);
+    const parent = app.stacks.card(opener) ?? app.stacks.card(host);
     const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
     const saved = loadRect(tab);
     const stored = saved?.uid && ![...model.cards.values(), ...model.under.values()].some(c => c.uid === saved.uid) ? saved : null;

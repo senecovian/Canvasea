@@ -18,6 +18,7 @@ describe("canvasfox on official Firefox", () => {
   beforeEach(() =>
     browser.run(async () => {
       Services.prefs.setBoolPref("canvasfox.pageTabs", false);
+      Services.prefs.setStringPref("canvasfox.linkTabs", "tab");
       while (gBrowser.tabs.length > 1) {
         gBrowser.removeTab(gBrowser.tabs.at(-1), { animate: false });
       }
@@ -1321,6 +1322,50 @@ describe("canvasfox on official Firefox", () => {
       return [await drop(true), await drop(false)];
     });
     assert.deepEqual(r, [[true, true, "Read the tide table"], [true, false, null]]);
+  });
+
+  it("opens new-tab links as pages and links dropped on a title as tabs, unless set otherwise", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      Services.prefs.clearUserPref("canvasfox.linkTabs");
+      await waitFor(() => app.settings.pageTabs && app.settings.linkTabs === "page", "defaults");
+      const host = await addPage("Host", "#eff");
+      app.render();
+      const id = app.tabs.idOf(host);
+      await app.camera.focus(id, 0.85);
+      const child = await addPage("Child", "#fee", host);
+      app.render();
+      const own = app.model.cards.get(app.tabs.idOf(child));
+      const out = { opened: [!!own, own?.from === app.stacks.card(id).uid, app.stacks.members(id).length] };
+      const send = (type, target, kind) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.setData(kind, "https://example.invalid/" + Math.random());
+        target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX: 300, clientY: 300 }));
+      };
+      const head = () => app.cards.get(app.stacks.frontOf(id)).head;
+      const lit = () => head().classList.contains("cv-target");
+      send("dragover", head().querySelector(".cv-add"), "text/uri-list");
+      out.lit = [lit()];
+      send("dragover", app.stage.under, "text/uri-list");
+      out.lit.push(lit());
+      const drop = async () => {
+        const count = gBrowser.tabs.length;
+        send("drop", head().querySelector(".cv-add"), "text/uri-list");
+        await waitFor(() => gBrowser.tabs.length > count, "link opened");
+        app.render();
+        return [app.stacks.members(id).length, app.stacks.members(id).includes(app.tabs.selectedId()), lit()];
+      };
+      out.tab = await drop();
+      head().querySelector(".cv-add").click();
+      await frames();
+      out.plus = app.stacks.members(id).length;
+      Services.prefs.setStringPref("canvasfox.dropLinks", "page");
+      await waitFor(() => app.settings.dropLinks === "page", "drop as page");
+      out.page = await drop();
+      Services.prefs.clearUserPref("canvasfox.dropLinks");
+      return out;
+    });
+    assert.deepEqual(r, { opened: [true, true, 1], lit: [true, false], tab: [2, true, false], plus: 3, page: [3, false, false] });
   });
 
   it("drags a tab out of a page and a page into another as a tab, and undoes both", async () => {

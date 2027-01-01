@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.33
+
+### Added
+
+- Drop a link on a page's title bar to add it there as a tab.
+- Two settings under Pages: **Links opened in a new tab** and **Links dropped on a page's title**. Each can make a page of its own or a tab in the page.
+
+### Changed
+
+- Links opened in a new tab, such as with a middle-click, now get their own page with an arrow again.
+
 ## 1.4.32
 
 ### Added

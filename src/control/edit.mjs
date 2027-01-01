@@ -126,7 +126,7 @@ export function createEdit(app) {
     async paste(point) {
       edit.insert(await readClipboard(win), point);
     },
-    async insert({ image, images = image ? [image] : [], text, dropped }, point) {
+    async insert({ image, images = image ? [image] : [], text, dropped, onto }, point) {
       const at = point ?? { x: stage.size().w / 2, y: stage.size().h / 2 };
       for (const [i, blob] of images.entries()) {
         await edit.addPicture(blob, { x: at.x + i * 30, y: at.y + i * 30 });
@@ -135,8 +135,12 @@ export function createEdit(app) {
       if (/^https?:\/\/\S+$/i.test(words)) {
         const { x, y } = toWorld(model.camera, at.x, at.y);
         const size = app.defaultSize();
-        app.spawnAt = { x: x - size.w / 2, y: y - size.h / 2, ...size };
+        if (onto == null) {
+          app.spawnAt = { x: x - size.w / 2, y: y - size.h / 2, ...size };
+        }
+        app.joining = onto;
         tabs.openUrl(words, dropped ? app.sources.dropped(words, Date.now()) : null);
+        app.joining = null;
       } else if (words) {
         const lines = words.split("\n").reduce((sum, line) => sum + Math.ceil((line.length + 1) / 56), 0);
         const source = app.sources.find(words, Date.now());
