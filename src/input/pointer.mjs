@@ -7,7 +7,7 @@ import { createLoop } from "./loop.mjs";
 import { createThrough } from "./through.mjs";
 
 const SLOP = 4;
-const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, .cv-ghost, button, [contenteditable=plaintext-only]";
+const CONTROLS = ".cv-hud, .cv-panel, .cv-hint, .cv-toast, .cv-paintbar, .cv-map, .cv-ghost, button:not(.cv-tab-go), [contenteditable=plaintext-only]";
 
 export function attachPointer(app) {
   const { model, tabs, stage, notes, items } = app;
@@ -71,7 +71,7 @@ export function attachPointer(app) {
       return gestures.resize(id);
     }
     if (id !== null) {
-      return grab(event, id);
+      return gestures.tear(event) ?? grab(event, id);
     }
     const edge = target.closest("[data-to]")?.dataset;
     if (edge && !event.shiftKey) {
@@ -142,7 +142,7 @@ export function attachPointer(app) {
     drag.wrap.stop();
     drag.pan?.end();
     if (drag.moved) {
-      drag.end?.();
+      drag.end?.(event.type === "pointerup");
     } else if (event.type === "pointerup") {
       drag.click?.();
     }

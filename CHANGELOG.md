@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.31.1
+
+### Added
+
+- Drag a tab out of a page onto the canvas to make it its own page, with an arrow from the old one.
+- Drop a page by its title on another page's title to add it there as a tab. **Undo** reverts both.
+
+### Changed
+
+- **Tidy** is now next to **See everything** in the toolbar.
+
+### Fixed
+
+- Arrows no longer disappear when you switch to another tab in the page they start from.
+- Pages no longer flicker when you come back to Canvasfox from another program.
+
 ## 1.4.31
 
 ### Added

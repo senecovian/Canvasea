@@ -90,6 +90,25 @@
   }
 }
 
+.cv-chip {
+  position: absolute;
+  top: -12px;
+  left: -24px;
+  z-index: 2147483646;
+  background: var(--cv-surface);
+  box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
+  color: var(--cv-text);
+  pointer-events: none;
+}
+
+.cv-head.cv-target {
+  z-index: 2147483643 !important;
+  visibility: visible;
+  border-radius: 8px;
+  background: var(--cv-surface);
+  outline: 2px solid var(--cv-accent);
+}
+
 .cv-add {
   appearance: none;
   flex: none;

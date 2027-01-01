@@ -33,6 +33,7 @@ export function hookTabbrowser(win) {
   win.document.addEventListener("visibilitychange", () => {
     for (const browser of kept) {
       if (browser !== gBrowser.selectedBrowser) {
+        browser.preserveLayers(win.document.hidden);
         browser.docShellIsActive = !win.document.hidden;
       }
     }

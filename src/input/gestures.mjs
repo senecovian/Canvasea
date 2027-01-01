@@ -5,6 +5,7 @@ import { NOTE } from "../core/notes.mjs";
 import { snap } from "../core/snap.mjs";
 import { HEAD, project, viewport } from "../core/view.mjs";
 import { keepIn } from "../core/wrap.mjs";
+import { createTabDrag } from "./tabdrag.mjs";
 
 const SNAP_PX = 7;
 
@@ -34,7 +35,10 @@ export function createGestures(app) {
     }
   };
 
+  const tabDrag = createTabDrag(app, regroup);
+
   return {
+    tear: tabDrag.tear,
     pan() {
       let [px, py] = [0, 0];
       return {
@@ -94,12 +98,20 @@ export function createGestures(app) {
             y += held.y / k;
           }
           mover(x, y);
+          if (rejoin) {
+            tabDrag.over(ids, event);
+          }
           if (!panning) {
             app.relayout();
           }
         },
-        end() {
+        end(dropped) {
           stage.setGuides(model.camera, []);
+          if (tabDrag.join(ids, dropped)) {
+            done();
+            app.render();
+            return;
+          }
           if (rejoin) {
             regroup(ids.filter(id => model.cards.has(id)));
           }

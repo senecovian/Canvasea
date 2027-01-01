@@ -1,7 +1,7 @@
 import { clamp } from "./geometry.mjs";
 import { HEAD } from "./view.mjs";
 
-export const PIECES = { create: "Create", pages: "Pages", view: "View", arrange: "Arrange", selection: "Selection", more: "More" };
+export const PIECES = { create: "Create", pages: "Pages", view: "View", selection: "Selection", more: "More" };
 
 export const BUTTONS = [
   { id: "newTab", piece: "create", name: "New", title: "New tab", icon: "tab", main: true },
@@ -11,11 +11,11 @@ export const BUTTONS = [
   { id: "pageList", piece: "pages", name: "", title: "All pages", unit: "pages" },
   { id: "nextPage", piece: "pages", name: "", title: "Next page", icon: "right", unit: "pages", keys: "Ctrl+PageDown" },
   { id: "overview", piece: "pages", name: "Overview", title: "See everything", icon: "frame" },
+  { id: "tidy", piece: "pages", name: "Tidy", title: "Tidy the canvas", hint: "Right-click for more layouts", icon: "tidy" },
   { id: "zoomOut", piece: "view", name: "", title: "Zoom out", icon: "minus", unit: "zoom" },
   { id: "actual", piece: "view", name: "", title: "Page zoom or full size", unit: "zoom" },
   { id: "zoomIn", piece: "view", name: "", title: "Zoom in", icon: "plus", unit: "zoom" },
   { id: "find", piece: "view", name: "Find", title: "Find a page, note or command", icon: "find" },
-  { id: "tidy", piece: "arrange", name: "Tidy", title: "Tidy the canvas", hint: "Right-click for more layouts", icon: "tidy" },
   { id: "help", piece: "more", name: "Shortcuts", title: "Keyboard shortcuts", icon: "help" },
   { id: "settings", piece: "more", name: "Settings", title: "Canvas settings", icon: "settings", fixed: true },
   { id: "closeTabs", piece: "more", name: "Close all", title: "Close all tabs", icon: "trash" },

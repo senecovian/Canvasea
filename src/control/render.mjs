@@ -118,10 +118,18 @@ export function createRender(app) {
         app.groups.get(group.id)?.setRect(project(cam, rect));
       }
     }
+    const fronts = new Map([...model.cards.values()].filter(c => c.stack).map(c => [c.stack, c.uid]));
+    for (const { uid, stack } of model.under.values()) {
+      const front = fronts.get(stack);
+      if (boxes.has(front)) {
+        boxes.set(uid, boxes.get(front));
+        spots.set(uid, spots.get(front));
+      }
+    }
     const closed = app.ghosts.layout(cam, w, h);
     const gone = new Set(closed.map(g => g.uid));
     const ends = new Map([...boxes, ...closed.map(g => [g.uid, g.box])]);
-    const linked = app.settings.arrows ? [...model.cards.values(), ...closed].filter(c => ends.has(c.from) && ends.has(c.uid)) : [];
+    const linked = app.settings.arrows ? [...model.cards.values(), ...closed].filter(c => ends.has(c.from) && ends.has(c.uid) && ends.get(c.from) !== ends.get(c.uid)) : [];
     const faded = c => gone.has(c.uid) || gone.has(c.from);
     linked.sort((a, b) => faded(a) - faded(b));
     app.notes.layout();

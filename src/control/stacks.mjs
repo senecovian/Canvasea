@@ -1,4 +1,5 @@
-import { freeSlot } from "../core/layout.mjs";
+import { freeSlot, settle } from "../core/layout.mjs";
+import { newId } from "../core/strokes.mjs";
 import { saveRect } from "../bridge/persist.mjs";
 
 const rectOf = ({ x, y, w, h, fit }) => ({ x, y, w, h, fit });
@@ -70,8 +71,40 @@ export function createStacks(app) {
     save([id]);
   };
 
+  const put = (id, stack) => {
+    const own = card(id);
+    if (!own || (own.stack ?? own.uid) === stack) {
+      return;
+    }
+    const old = own.stack;
+    const led = cards.delete(id);
+    under.delete(id);
+    const heirId = led && old ? [...under].find(([, c]) => c.stack === old)?.[0] : undefined;
+    if (heirId !== undefined) {
+      Object.assign(under.get(heirId), rectOf(own));
+      front(heirId);
+    }
+    const at = cards.get(frontIn(stack));
+    own.stack = stack;
+    if (at) {
+      Object.assign(own, rectOf(at));
+      under.set(id, own);
+      model.selection.delete(id);
+      const tab = tabs.get(id);
+      if (tab) {
+        panels.park(tab);
+      }
+    } else {
+      own.z = ++model.z;
+      cards.set(id, own);
+    }
+  };
+
   const spread = () => {
     const freed = [...under];
+    if (freed.length) {
+      app.history.clear();
+    }
     for (const [id, own] of freed) {
       under.delete(id);
       Object.assign(own, freeSlot(app.items.obstacles(), own, own), { z: ++model.z });
@@ -90,6 +123,40 @@ export function createStacks(app) {
     front,
     save,
     members,
+    shape: () => [...cards, ...under].map(([id, c]) => [id, c.stack ?? c.uid]),
+    reshape(list) {
+      list.forEach(([id, stack]) => put(id, stack));
+      save(list.map(([id]) => id));
+    },
+    join(ids, host) {
+      const base = cards.get(host);
+      base.stack ??= base.uid;
+      ids.forEach(id => put(id, base.stack));
+      const group = tabs.groups().find(g => g.members.includes(host))?.id ?? null;
+      for (const id of ids) {
+        if (group) {
+          tabs.join(id, group);
+        } else {
+          tabs.leave(id);
+        }
+      }
+      save([host, ...ids]);
+    },
+    tear(id, at) {
+      const host = cards.get(frontOf(id));
+      const size = rectOf(host);
+      const old = host.stack;
+      put(id, newId("s-"));
+      const own = cards.get(id);
+      const rest = [...cards.values()].filter(c => c !== own);
+      const left = old && rest.find(c => c.stack === old);
+      Object.assign(own, size, { x: at.x - size.w / 2, y: at.y });
+      Object.assign(own, settle(own, rest));
+      if (left && left.from !== own.uid && ![...rest, ...under.values()].some(c => c.uid === own.from)) {
+        own.from = left.uid;
+      }
+      save([id]);
+    },
     adopt(stored, host) {
       const at = stored?.stack ? frontIn(stored.stack) : stored || app.spawnAt ? undefined : frontOf(host);
       const base = cards.get(at);
