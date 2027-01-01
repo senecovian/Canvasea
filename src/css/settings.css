@@ -72,7 +72,8 @@
 .cv-parts {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px 6px;
+  margin-top: 12px;
   width: 0;
   min-width: 100%;
 

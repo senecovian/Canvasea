@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.15.1
+
+### Fixed
+
+- **Toolbar buttons** in Settings has more room above it.
+
 ## 1.4.15
 
 ### Added
