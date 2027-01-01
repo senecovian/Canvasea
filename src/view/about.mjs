@@ -19,9 +19,8 @@ export function createAbout(doc) {
     h(doc, "h2", {}, "Canvasfox"),
     version,
     line("Your Firefox tabs on an infinite canvas, with notes and drawings beside them."),
-    line("Made by senecovian, who directs the project. AI agents write all the code."),
     h(doc, "div", { class: "cv-about-links" }, ...LINKS.map(([label, url]) => h(doc, "button", { class: "cv-wide", "data-url": url }, label))),
-    line("\u00a9 2026\u20132027 senecovian. Open source under the Mozilla Public License 2.0.", "cv-about-legal"),
+    line("Copyright \u00a9 2026\u20132027 Senecovian. Open source under the Mozilla Public License 2.0.", "cv-about-legal"),
     line("An independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.", "cv-about-legal")
   );
 

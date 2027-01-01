@@ -22,7 +22,6 @@
 > Canvasfox is still under development.<br>It's usable and feature rich, but expect some issues and frequent updates.
 
 > [!NOTE]
-> Designed and directed by me, with AI assisted development.
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
 > - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
 > - **Checked download.** Setup checks Firefox against Mozilla's checksum, and on Windows also its signature.
@@ -281,7 +280,7 @@ Something else? [Open an issue](https://github.com/senecovian/Canvasfox/issues).
 
 ## Development
 
-About 6,000 lines of plain JavaScript and CSS, loaded through Firefox's own startup configuration. No dependencies and no bundler. The code is written by AI agents under human direction, so the docs are written for them too: start with [AGENTS.md](AGENTS.md), then [ARCH.md](ARCH.md).
+About 6,000 lines of plain JavaScript and CSS, loaded through Firefox's own startup configuration. No dependencies and no bundler. [ARCH.md](ARCH.md) maps the modules.
 
 You need Node.js, Git and an installed Firefox. Tests run on a throwaway copy of that Firefox with a temporary profile.
 
@@ -297,6 +296,6 @@ To install from a checkout instead of GitHub, set `CANVASFOX_SOURCE` to its fold
 
 ## License
 
-[MPL-2.0](LICENSE), the same as Firefox.
+Copyright © 2026–2027 Senecovian. Released under the [Mozilla Public License 2.0](LICENSE), the same as Firefox.
 
 Canvasfox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.

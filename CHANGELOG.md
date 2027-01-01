@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.35
+
+### Changed
+
+- **About Canvasfox** shows a plain copyright line for Senecovian.
+
 ## 1.4.34
 
 ### Added
