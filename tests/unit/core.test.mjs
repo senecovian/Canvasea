@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bounds, fit, intersects, toWorld, zoomAt, MAX_K } from "../../src/core/geometry.mjs";
-import { CARD, dropTarget, freeSlot, groupRect, makeRoom, refit, ROOM, settle, tidy } from "../../src/core/layout.mjs";
+import { CARD, dropTarget, freeSlot, groupRect, makeRoom, refit, ROOM, settle } from "../../src/core/layout.mjs";
+import { tidy, WAYS } from "../../src/core/tidy.mjs";
 import { springAt } from "../../src/core/spring.mjs";
 
 const rect = (id, x, y, extra) => ({ id, x, y, w: CARD.w, h: CARD.h, ...extra });
@@ -36,6 +37,28 @@ test("tidy separates cards and groups", () => {
   assert.equal(overlapping(out), false);
   const box = ids => groupRect(out.filter(o => ids.includes(o.id)));
   assert.equal(intersects(box([1, 2, 3]), box([4, 5])), false);
+});
+
+test("every layout keeps pages apart and groups whole", () => {
+  const items = Array.from({ length: 11 }, (_, i) => ({ ...rect(i, 0, i, { group: i > 7 ? "g" : null }), w: 500 + (i % 3) * 400, h: 400 + (i % 4) * 200, kind: i === 7 ? "note" : "page", uid: `u${i}`, from: i % 3 ? `u${i - 1}` : i === 3 ? "u5" : null, site: `s${i % 2}` }));
+  for (const [way] of WAYS) {
+    const out = tidy(items, 1.6, way);
+    assert.deepEqual(out.map(o => o.id).sort((a, b) => a - b), items.map(i => i.id), way);
+    assert.equal(overlapping(out), false, way);
+    const frame = groupRect(out.filter(o => o.id > 7));
+    assert.ok(out.filter(o => o.id <= 7).every(o => !intersects(frame, o)), way);
+  }
+});
+
+test("lines, links and sites place pages as named", () => {
+  const items = [0, 1, 2, 3].map(i => ({ ...rect(i, i * 10, 0), kind: "page", uid: `u${i}`, from: i === 1 || i === 2 ? "u0" : null, site: i % 2 ? "b" : "a" }));
+  const at = way => new Map(tidy(items, 1.6, way).map(o => [o.id, o]));
+  assert.equal(new Set([...at("row").values()].map(o => o.y)).size, 1);
+  assert.equal(new Set([...at("column").values()].map(o => o.x)).size, 1);
+  const links = at("links");
+  assert.ok(links.get(1).x > links.get(0).x && links.get(1).x === links.get(2).x);
+  const sites = at("sites");
+  assert.ok(sites.get(0).x === sites.get(2).x && sites.get(1).x === sites.get(3).x && sites.get(0).x !== sites.get(1).x);
 });
 
 test("dropTarget picks the group under the card center", () => {

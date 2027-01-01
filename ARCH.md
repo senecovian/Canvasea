@@ -25,7 +25,8 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `control/sync.mjs` | tab events, page focus/click to selection, window-resize refit, setting changes |
 | `control/hints.mjs` | first-run hints, progress in pref `canvasfox_hint` |
 | `core/geometry.mjs` | camera math, rects |
-| `core/layout.mjs` | `CARD` sizes, free slot, tidy, group rect, drop target, refit |
+| `core/tidy.mjs` | `tidy(items, aspect, way)`; `WAYS` is the list of layouts, shown by a right-click on the Tidy button, `Tidy as` in the canvas menu and ⋯ when the button is hidden. A plain click and `T` always make the grid. Groups stay whole in every layout; `links` follows `from`, `sites` the host |
+| `core/layout.mjs` | `CARD` sizes, free slot, group rect, drop target, refit |
 | `core/view.mjs` | projection, live set, focus camera, link path |
 | `core/spring.mjs` | critically damped animation |
 | `core/wrap.mjs` `bridge/cursor.mjs` | a pan reaching the canvas edge moves the real cursor to the opposite side and keeps going; edge push speed |

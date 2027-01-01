@@ -1262,6 +1262,27 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, [true, true, true, "Side"]);
   });
 
+  it("offers other layouts on a right-click of Tidy", async () => {
+    const r = await browser.run(async () => {
+      await addPage("A", "#fee");
+      await addPage("B", "#efe");
+      app.render();
+      const button = app.stage.hud.button("tidy");
+      button.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+      const popup = document.getElementById("canvasfox-menu");
+      await waitFor(() => popup.state === "open", "menu open");
+      const labels = [...popup.children].map(i => i.getAttribute("label"));
+      popup.children[3].doCommand();
+      popup.hidePopup();
+      await frames();
+      const spots = key => new Set([...app.model.cards.values()].map(c => c[key])).size;
+      const column = [spots("x"), spots("y")];
+      app.commands.arrange("row");
+      return { count: labels.length, third: labels[3], column, row: [spots("x"), spots("y")] };
+    });
+    assert.deepEqual(r, { count: 6, third: "Line, top to bottom", column: [1, 3], row: [3, 1] });
+  });
+
   it("undoes moves, tidy and closed tabs", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Back", "#ffe");

@@ -15,7 +15,7 @@ export const BUTTONS = [
   { id: "actual", piece: "view", name: "", title: "Page zoom or full size", unit: "zoom" },
   { id: "zoomIn", piece: "view", name: "", title: "Zoom in", icon: "plus", unit: "zoom" },
   { id: "find", piece: "view", name: "Find", title: "Find a page, note or command", icon: "find" },
-  { id: "tidy", piece: "arrange", name: "Tidy", title: "Tidy the canvas", icon: "tidy" },
+  { id: "tidy", piece: "arrange", name: "Tidy", title: "Tidy the canvas", hint: "Right-click for more layouts", icon: "tidy" },
   { id: "help", piece: "more", name: "Shortcuts", title: "Keyboard shortcuts", icon: "help" },
   { id: "settings", piece: "more", name: "Settings", title: "Canvas settings", icon: "settings", fixed: true },
   { id: "more", piece: "more", name: "More", title: "More", icon: "more", fixed: true },

@@ -2,6 +2,7 @@ import { copyText } from "../bridge/clipboard.mjs";
 import { openImport } from "../bridge/import.mjs";
 import { keysOf, showKey } from "../core/keys.mjs";
 import { select } from "../core/model.mjs";
+import { WAYS } from "../core/tidy.mjs";
 import { hiddenButtons } from "../core/toolbar.mjs";
 import { openMenu } from "../view/menu.mjs";
 
@@ -60,6 +61,8 @@ export function createMenu(app) {
     return ["Clear notes and drawings", [[`Only in view (${seen})`, () => commands.clearNotes(true), !seen], [`Everywhere (${every})`, () => commands.clearNotes(false)]], !every];
   };
 
+  const ways = () => WAYS.map(([way, label]) => [label, () => commands.arrange(way)]);
+
   const canvas = point => [
     ["New tab here", () => commands.newTab(point)],
     ["New note here", () => commands.newNote(point)],
@@ -71,6 +74,7 @@ export function createMenu(app) {
     ["Reopen closed tab", () => commands.reopenTab(), !tabs.closedIds().length],
     ["Select everything", () => commands.selectAll()],
     ["Tidy", () => commands.tidy()],
+    ["Tidy as", ways()],
     ["See everything", () => commands.overview()],
     clearing(),
     null,
@@ -105,9 +109,18 @@ export function createMenu(app) {
     return popup;
   };
 
+  stage.hud.button("tidy").addEventListener("contextmenu", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    drop("tidy", ways());
+  });
+
   const button = ({ id, title, keys }) => {
     if (id === "pageList") {
       return [title, pageList()];
+    }
+    if (id === "tidy") {
+      return [title, ways()];
     }
     const key = keysOf(app.keymap, id)[0] ?? keys;
     if (id === "closeTabs" && commands.mustAsk()) {

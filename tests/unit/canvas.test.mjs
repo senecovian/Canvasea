@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { toMarkdown } from "../../src/core/export.mjs";
 import { intersects } from "../../src/core/geometry.mjs";
 import { anywhere, bindable, combo, keymap, keysOf, parseKeys } from "../../src/core/keys.mjs";
-import { follow, tidy } from "../../src/core/layout.mjs";
+import { follow } from "../../src/core/layout.mjs";
+import { tidy } from "../../src/core/tidy.mjs";
 import { search } from "../../src/core/search.mjs";
 import { snap } from "../../src/core/snap.mjs";
 

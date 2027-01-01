@@ -78,9 +78,9 @@ export function createHud(doc) {
     },
     setSelection: ({ pages, grouped, total }) => hide({ group: !pages, ungroup: !grouped, deleteSelected: !total }),
     setKeys(name) {
-      for (const { id, title, keys } of BUTTONS) {
+      for (const { id, title, keys, hint } of BUTTONS) {
         const key = name(id) ?? keys;
-        buttons[id].title = key ? `${title} (${key})` : title;
+        buttons[id].title = (key ? `${title} (${key})` : title) + (hint ? `\n${hint}` : "");
       }
     },
   };
