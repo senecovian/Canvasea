@@ -10,3 +10,4 @@ pref("browser.aboutwelcome.enabled", false);
 pref("trailhead.firstrun.didSeeAboutWelcome", true);
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_welcome_url.additional", "");
+pref("ui.caretWidth", 2);

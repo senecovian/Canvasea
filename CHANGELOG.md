@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.23.1
+
+### Fixed
+
+- The blinking text cursor no longer disappears at the default zoom. It is slightly thicker now.
+
 ## 1.4.23
 
 ### Changed

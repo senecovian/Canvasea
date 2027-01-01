@@ -45,3 +45,7 @@ test("updates ask unless set otherwise", () => {
   assert.equal(valid("updateMode", undefined), "ask");
   assert.equal(valid("updateMode", "off"), "off");
 });
+
+test("the text cursor is wide enough to survive a scaled page", () => {
+  assert.match(readFileSync(new URL("../../src/canvasfox.js", import.meta.url), "utf8"), /pref\("ui\.caretWidth", 2\)/);
+});
