@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.14.1
+
+### Added
+
+- The picture of your Firefox theme can be the canvas background, animated ones too. Settings: **Background**, Theme.
+
 ## 1.4.14
 
 ### Added

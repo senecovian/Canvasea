@@ -1921,6 +1921,44 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, "file");
   });
 
+  it("shows the picture of a Firefox theme behind the canvas", async () => {
+    const r = await browser.run(async () => {
+      const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+      const host = gBrowser.tabbox;
+      const picture = () => getComputedStyle(host).backgroundImage.includes("url(");
+      const pick = async value => {
+        Services.prefs.setStringPref("canvasfox.backdrop", value);
+        await sleep(200);
+      };
+      const dir = PathUtils.join(PathUtils.profileDir, "picture-theme");
+      await IOUtils.makeDirectory(dir);
+      await IOUtils.writeUTF8(PathUtils.join(dir, "sky.svg"), '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="40"><rect width="300" height="40" fill="#f0f"/></svg>');
+      await IOUtils.writeJSON(PathUtils.join(dir, "manifest.json"), { manifest_version: 2, name: "Picture", version: "1", browser_specific_settings: { gecko: { id: "picture@canvasfox.test" } }, theme: { images: { additional_backgrounds: ["sky.svg"] }, colors: { frame: "#202020", tab_background_text: "#fff" } } });
+      const file = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+      file.initWithPath(dir);
+      await pick("theme");
+      const without = picture();
+      const addon = await AddonManager.installTemporaryAddon(file);
+      await waitFor(picture, "theme picture on the canvas");
+      const clear = !getComputedStyle(app.stage.under).backgroundImage.includes("url(");
+      await sleep(400);
+      const mode = () => window.windowUtils.imageAnimationMode;
+      const calm = [mode()];
+      app.commands.pan(10, 0);
+      calm.push(mode());
+      await sleep(400);
+      calm.push(mode());
+      await pick("system");
+      const off = picture();
+      await pick("theme");
+      await addon.uninstall();
+      await waitFor(() => !picture(), "picture goes with the theme");
+      Services.prefs.clearUserPref("canvasfox.backdrop");
+      return { without, clear, calm, off };
+    });
+    assert.deepEqual(r, { without: false, clear: true, calm: [0, 1, 0], off: false });
+  });
+
   it("zooms with the wheel held down unless the setting is off, and keeps middle-click", async () => {
     const r = await browser.run(async () => {
       const html = '<title>Hold</title><body style="height:3000px"><a href="about:blank" style="position:fixed;inset:0">go</a><script>onmousedown=()=>document.title="pressed"</script>';

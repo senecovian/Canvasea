@@ -4,6 +4,7 @@ import { browsing, restZoom } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
 import { restored, saveRect } from "./bridge/persist.mjs";
+import { createCalm } from "./bridge/styles.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
 import { hookZoom } from "./bridge/zoom.mjs";
 import { watchSources } from "./bridge/source.mjs";
@@ -75,7 +76,11 @@ export function createApp(win, board) {
     }
   };
 
+  const calm = createCalm(win);
   app.setCamera = camera => {
+    if (app.settings.backdrop === "theme") {
+      calm();
+    }
     model.camera = camera;
     app.rest = restZoom(camera.k, app.settings.zoom / 100, app.rest);
     const id = tabs.selectedId();
