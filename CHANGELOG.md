@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.26.2
+
+### Fixed
+
+- Letters such as g and y are no longer cut off at the bottom in page titles and addresses.
+
 ## 1.4.26.1
 
 ### Added

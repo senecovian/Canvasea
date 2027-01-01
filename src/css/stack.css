@@ -46,6 +46,7 @@
   span {
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.6;
   }
 
   &:hover,
