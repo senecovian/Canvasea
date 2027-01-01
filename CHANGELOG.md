@@ -11,6 +11,10 @@
 
 - **Settings** are in new groups, with switches for on and off and clearer names. **Reset settings** asks for a second click.
 
+### Fixed
+
+- Pinning Canvasfox to the Windows taskbar keeps its own icon and profile. If you pinned it before, unpin it and pin it again.
+
 ## 1.4.14
 
 ### Added

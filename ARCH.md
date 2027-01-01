@@ -46,6 +46,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `bridge/tabbar.mjs` | hide the tab strip via locked default values of the vertical-tabs prefs, set by the loader before the first window; undo. Nothing is saved in the profile, so removing Canvasfox brings the tabs back and the user's own values return |
 | `bridge/update.mjs` `core/version.mjs` `version.txt` | self update from the channel's branch |
 | `bridge/brand.sys.mjs` `core/brand.mjs` | Canvasfox name inside the browser: registers the override manifest and rewritten brand `.ftl` files |
+| `bridge/shortcut.mjs` | Windows, own copy only: gives the Start menu and desktop shortcuts the running app's taskbar id (`defaultGroupId`, made from the install path), so a pin gets the Canvasfox icon and profile. The installer cannot know the id, so this runs at startup, again only after the shortcut changed (pref `canvasfox_shortcut`) |
 | `brand/brand.manifest` `brand/brand.properties` `brand/wordmark.svg` | `chrome://branding` logo, wordmark and string overrides |
 | `core/notes.mjs` `core/strokes.mjs` | note model and its ink undo; stroke points, bounds, hit test |
 | `core/boards.mjs` `bridge/boards.mjs` | one board (notes + canvas strokes) per window: file, backups, pictures |
