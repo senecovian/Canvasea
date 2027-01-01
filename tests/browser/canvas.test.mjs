@@ -1386,8 +1386,18 @@ describe("canvasfox on official Firefox", () => {
       panel.el.querySelector(`[data-set="backdrop"][data-value='"slate"']`).click();
       panel.el.querySelector(`[data-set="accent"][data-value='"#e93d82"']`).click();
       const look = [host.getAttribute("cv-backdrop"), getComputedStyle(under).getPropertyValue("--cv-accent")];
-      panel.el.querySelector('[data-link="reset"]').click();
-      const reset = [host.getAttribute("cv-backdrop"), app.settings.updates];
+      const row = panel.el.querySelector('[data-row="picture"]');
+      const fitting = [row.checkVisibility()];
+      panel.el.querySelector(`[data-set="backdrop"][data-value='"theme"']`).click();
+      fitting.push(row.checkVisibility());
+      const snap = panel.el.querySelector('[data-row="snap"]');
+      snap.querySelector("span").click();
+      const flipped = [app.settings.snap, snap.querySelector("button").getAttribute("aria-checked")];
+      const again = panel.el.querySelector('[data-link="reset"]');
+      again.click();
+      const asked = [host.getAttribute("cv-backdrop"), again.textContent];
+      again.click();
+      const reset = [host.getAttribute("cv-backdrop"), app.settings.updates, app.settings.snap, again.textContent];
       app.commands.settings();
       Services.prefs.clearUserPref("canvasfox_keys");
       const id = app.tabs.selectedId();
@@ -1397,9 +1407,9 @@ describe("canvasfox on official Firefox", () => {
       const { w, h, fit } = app.model.cards.get(id);
       app.commands.pageSize(id);
       const canvas = app.menu.itemsFor(under, point).filter(Boolean).map(([label]) => label);
-      return { shown, opened, look, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
+      return { shown, opened, look, fitting, flipped, asked, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
     });
-    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], reset: ["system", false], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], fitting: [false, true], flipped: [false, "false"], asked: ["theme", "Click again to reset"], reset: ["system", false, true, "Reset settings"], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
   });
 
   it("moves the view evenly while dragging on the map, over pages too", async () => {
@@ -1557,8 +1567,8 @@ describe("canvasfox on official Firefox", () => {
       }
       const link = name => app.stage.panel.el.querySelector(`[data-link="${name}"]`).getBoundingClientRect();
       const row = app.stage.panel.el.querySelector(".cv-links-row").getBoundingClientRect().right;
-      if (Math.abs(link("reset").right - row) > 1.5 || Math.abs(link("reset").left - link("help").right - 6) > 1.5) {
-        throw new Error(`buttons not on the right: ${link("help").right} ${link("reset").right} ${row}`);
+      if (Math.abs(link("reset").right - row) > 1.5) {
+        throw new Error(`reset not on the right: ${link("reset").right} ${row}`);
       }
       app.commands.settings();
       const field = app.stage.panel.el.querySelector('[data-num="ghost"]');

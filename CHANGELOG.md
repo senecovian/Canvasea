@@ -7,6 +7,10 @@
 - The picture of your Firefox theme can be the canvas background, animated ones too. Settings: **Background**, Theme.
 - **Theme picture** in Settings: Fill shows one large picture, Repeat keeps it sharp at its own size.
 
+### Changed
+
+- **Settings** are in new groups, with switches for on and off and clearer names. **Reset settings** asks for a second click.
+
 ## 1.4.14
 
 ### Added

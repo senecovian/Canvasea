@@ -196,33 +196,52 @@ These work on a note, or on the canvas while **Draw** is on:
 
 Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tucks into the edge; point at the grip to bring it back.
 
-| setting | choices (**default**) |
+| Look | choices (**default**) |
 |---|---|
 | Theme | **System**, Light, Dark |
 | Background | **System** (plain light or dark), Mint, Sand, Sky, Slate, Theme (the picture of your Firefox theme, animated ones too) |
-| Theme picture | **Fill** (one large picture, soft), Repeat (sharp, at its own size) |
+| Theme picture (with the Theme background) | **Fill** (one large picture, soft), Repeat (sharp, at its own size) |
 | Grid | **Dots**, Lines, None |
 | Accent | **Blue**, Purple, Pink, Orange, Green, Gray |
-| Tab bar | **Hide**, Auto (only while browsing), Show |
-| Page zoom | 70%, 80%, **85%**, 90%, 100% |
+
+| Moving around | |
+|---|---|
 | Scroll on empty canvas | **Pan**, Zoom |
 | Hold wheel and scroll to zoom | **On**, Off |
+| Loop cursor when panning | **On**, Off |
+| Pan at edges when dragging | **On**, Off |
 | Snap to line up | **On**, Off |
 | Map when zoomed out | **On**, Off |
+
+| Closing tabs | |
+|---|---|
+| Keep closed pages for | any number of seconds (**1**), 0 = off |
+| Undo message (after closing or deleting) | On, **Off** |
+
+| Updates | |
+|---|---|
+| Auto update | **On**, Off |
+| Update channel | **Stable**, Nightly |
+
+| Pages | |
+|---|---|
+| Canvas zoom when browsing | 70%, 80%, **85%**, 90%, 100% |
+| Page buttons (back, forward, reload) | **Always**, On hover, Hidden |
+| Click pages when zoomed out | **On**, Off |
 | Link arrows | **On**, Off |
+| Pages kept running | 4, **10**, 20 |
+
+| Bars | |
+|---|---|
+| Tab bar | **Hide**, Auto (only while browsing), Show |
 | Toolbar | **Auto-hide**, Always, Hidden |
 | Toolbar position | **Bottom**, Top |
 | Toolbar layout | **Pieces**, One bar |
 | Toolbar labels | **Main buttons**, All, Icons only |
 | Toolbar size | Small, **Medium**, Large |
 | Toolbar buttons | show or hide each one; hidden ones move into the `⋯` menu (**Close all** and **Shortcuts** start there) |
-| Restore after closing | any number of seconds (**5**), 0 = off |
-| Live pages | 4, **10**, 20 |
-| Undo message (after closing or deleting) | On, **Off** |
-| Auto update | **On**, Off |
-| Update channel | **Stable**, Nightly |
 
-**Live pages** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.
+**Pages kept running** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.
 
 ## Updates
 

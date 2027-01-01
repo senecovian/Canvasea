@@ -3,10 +3,27 @@ import { loadKeys, resetSettings, saveKeys, saveSetting } from "../bridge/settin
 import { bindable, combo } from "../core/keys.mjs";
 import { valid } from "../core/settings.mjs";
 
+const ASK_MS = 4000;
+
 export function attachPopups(app) {
   const { win, stage } = app;
   const { finder, help, over, panel } = stage;
   let waiting = null;
+  let asking = 0;
+
+  const ask = on => {
+    win.clearTimeout(asking);
+    asking = on ? win.setTimeout(ask, ASK_MS, false) : 0;
+    panel.askReset(on);
+  };
+
+  const reset = () => {
+    const sure = !!asking;
+    ask(!sure);
+    if (sure) {
+      resetSettings();
+    }
+  };
 
   const wait = id => {
     waiting = id;
@@ -23,13 +40,15 @@ export function attachPopups(app) {
     app.layout();
   };
 
-  const links = { update: () => (close(), app.commands.checkUpdates()), help: () => stage.show("help"), import: () => openImport(win), reset: resetSettings };
+  const links = { update: () => (close(), app.commands.checkUpdates()), help: () => stage.show("help"), import: () => openImport(win), reset };
 
   panel.el.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (button?.dataset.num) {
       const key = button.dataset.num;
       saveSetting(key, valid(key, Math.max(0, app.settings[key] + Number(button.dataset.by))));
+    } else if (button?.dataset.toggle) {
+      saveSetting(button.dataset.toggle, !app.settings[button.dataset.toggle]);
     } else if (button?.dataset.set) {
       saveSetting(button.dataset.set, JSON.parse(button.dataset.value));
     } else if (button?.dataset.part) {
