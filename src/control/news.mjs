@@ -87,9 +87,10 @@ export function createNews(app) {
       }
       started = true;
       await news.whatsNew().catch(error => console.error(error));
-      if (app.settings.updates) {
+      const mode = app.settings.updateMode;
+      if (mode === "auto") {
         await auto();
-      } else if (stage.popup !== "news") {
+      } else if (mode === "ask" && stage.popup !== "news") {
         await news.check();
       }
     },

@@ -9,5 +9,5 @@ if (process.platform === "win32") {
   mkdirSync(icons, { recursive: true });
   cpSync(fileURLToPath(new URL("../installer/canvasfox.ico", import.meta.url)), join(icons, "main-window.ico"));
 }
-await launch(exe, { headless: false, prefs: { "canvasfox.updates": false } });
+await launch(exe, { headless: false });
 console.log("Throwaway Canvasfox is running. Press Ctrl+C here after closing it.");

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.22.1
+
+### Changed
+
+- Canvasfox now asks before updating by default. **Auto update** in Settings has three choices: **Ask**, **On** and **Off**. Choose **On** again if you want updates to install on their own.
+
 ## 1.4.22
 
 ### Changed

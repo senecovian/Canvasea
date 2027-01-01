@@ -17,7 +17,7 @@ export const SETTINGS = [
   { key: "ghost", section: "Closing tabs", label: "Restore closed pages within", fallback: 1, note: "0 = off", count: { max: 86400, unit: "seconds" } },
   { key: "askClose", section: "Closing tabs", label: "Ask before closing all tabs", fallback: true, options: ON },
   { key: "undoBar", section: "Closing tabs", label: "Undo message", fallback: false, options: ON },
-  { key: "updates", section: "Updates", label: "Auto update", note: "Off asks first", fallback: true, options: ON },
+  { key: "updateMode", section: "Updates", label: "Auto update", fallback: "ask", options: [["ask", "Ask"], ["auto", "On"], ["off", "Off"]] },
   { key: "channel", section: "Updates", label: "Update channel", fallback: "stable", options: [["stable", "Stable"], ["nightly", "Nightly"]] },
   { key: "zoom", section: "Pages", label: "Canvas zoom when browsing", fallback: 85, options: [[70, "70%"], [80, "80%"], [85, "85%"], [90, "90%"], [100, "100%"]] },
   { key: "pageButtons", section: "Pages", label: "Page buttons", fallback: "always", options: [["always", "Always"], ["hover", "On hover"], ["hide", "Hidden"]] },

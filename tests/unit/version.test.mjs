@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { channelSource, newer, wanted } from "../../src/core/version.mjs";
 import { releases } from "../../src/core/changelog.mjs";
+import { valid } from "../../src/core/settings.mjs";
 
 test("only a higher version counts as an update", () => {
   assert.ok(newer("0.3.1", "0.3.0\n"));
@@ -38,4 +39,9 @@ test("the popup shows only the releases between two versions", () => {
 test("the changelog has an entry for the shipped version", () => {
   const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   assert.ok(read("CHANGELOG.md").includes(`## ${read("src/version.txt").trim()}\n`));
+});
+
+test("updates ask unless set otherwise", () => {
+  assert.equal(valid("updateMode", undefined), "ask");
+  assert.equal(valid("updateMode", "off"), "off");
 });

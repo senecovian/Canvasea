@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.updates": false, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0 };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0 };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -1463,7 +1463,7 @@ describe("canvasfox on official Firefox", () => {
       again.click();
       const asked = [host.getAttribute("cv-backdrop"), again.textContent];
       again.click();
-      const reset = [host.getAttribute("cv-backdrop"), app.settings.updates, app.settings.snap, again.textContent];
+      const reset = [host.getAttribute("cv-backdrop"), app.settings.updateMode, app.settings.snap, again.textContent];
       app.commands.settings();
       Services.prefs.clearUserPref("canvasfox_keys");
       const id = app.tabs.selectedId();
@@ -1475,7 +1475,7 @@ describe("canvasfox on official Firefox", () => {
       const canvas = app.menu.itemsFor(under, point).filter(Boolean).map(([label]) => label);
       return { shown, opened, look, fitting, flipped, asked, reset, phone: [w, h, fit], again: app.model.cards.get(id).fit, canvas: canvas.slice(0, 3) };
     });
-    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], fitting: [false, true], flipped: [false, "false"], asked: ["theme", "Click again to reset"], reset: ["system", false, true, "Reset settings"], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
+    assert.deepEqual(r, { shown: "J", opened: true, look: ["slate", "#e93d82"], fitting: [false, true], flipped: [false, "false"], asked: ["theme", "Click again to reset"], reset: ["system", "ask", true, "Reset settings"], phone: [390, 844, false], again: true, canvas: ["New tab here", "New note here", "Paste here"] });
   });
 
   it("moves the view evenly while dragging on the map, over pages too", async () => {

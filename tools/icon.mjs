@@ -40,7 +40,7 @@ export function ico(images) {
 }
 
 async function draw(svg, sizes) {
-  const browser = await launch(prepare(), { prefs: { "canvasfox.updates": false } });
+  const browser = await launch(prepare());
   try {
     return await browser.run(
       async (svg, sizes) => {

@@ -12,7 +12,6 @@ const SITES = [
 const HIDE = "#siteNotice, #centralNotice, .frb, #frb-inline, .mw-dismissable-notice, #onetrust-consent-sdk, .moz-consent-banner, .m24-c-banner { display: none !important; }";
 const prefs = {
   canvasfox_hint: 9,
-  "canvasfox.updates": false,
   "canvasfox.theme": "dark",
   "canvasfox.zoom": 100,
   "cookiebanners.service.mode": 1,
