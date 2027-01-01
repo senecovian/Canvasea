@@ -1,0 +1,39 @@
+.cv-panel.cv-about {
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  box-sizing: border-box;
+  width: min(420px, 100% - 32px);
+  max-height: 80%;
+  justify-items: center;
+  gap: 10px;
+  white-space: normal;
+  text-align: center;
+
+  img {
+    width: 72px;
+    height: 72px;
+  }
+
+  h2 {
+    color: var(--cv-text);
+    font-size: 18px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .cv-about-version,
+  .cv-about-legal {
+    color: var(--cv-dim);
+    font-size: 12px;
+  }
+}
+
+.cv-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}

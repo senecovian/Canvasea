@@ -116,7 +116,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Any screen size.** Set a page to phone, tablet, laptop or desktop size from its right-click menu.
 - **Find.** One box searches open pages, notes, groups and commands.
 - **Back, forward and reload** on every page's title, without going to the page first.
-- **It remembers.** Your layout comes back with your tabs after a restart.
+- **It remembers.** Your layout comes back with your tabs after a restart. Firefox loads a page when you visit it; **⋯ > Load all pages** loads the rest at once.
 
 ### Take notes
 
@@ -235,6 +235,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Links opened in a new tab (middle-click, `Ctrl`+click or the link's menu) | **Own page**, Tab in the page |
 | Links dropped on a page's title | **Tab in the page**, Own page |
 | Link arrows | **On**, Off |
+| Load all pages at startup | On, **Off** |
 | Pages kept running | 4, **10**, 20 |
 
 | Bars | |

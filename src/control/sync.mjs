@@ -120,6 +120,9 @@ export function attachSync(app) {
     app.schedule();
   };
   win.addEventListener("SSWindowRestored", () => {
+    if (app.settings.loadAll) {
+      tabs.loadAll();
+    }
     const board = reopenBoard(win, app.notes.board);
     if (board) {
       app.notes.setBoard(board);
