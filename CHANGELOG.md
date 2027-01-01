@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.30
+
+### Changed
+
+- **More** is now the last toolbar button, with the bin to its left. In its menu, **Customize toolbar** is at the top and **Clear notes and drawings** at the bottom, closest to the pointer.
+- The **Keyboard shortcuts** button shows in the toolbar by default.
+- **Ctrl+W** closes the tabs inside a page one by one and stays in that page. With one tab left, it closes the page.
+
+### Fixed
+
+- The **+** now sits right after the last tab inside a page, however long the titles are.
+- With many tabs in one page, the current tab is always in view.
+
 ## 1.4.29
 
 ### Changed

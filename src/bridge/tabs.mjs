@@ -168,6 +168,13 @@ export function createTabs(win) {
         group.color = GROUP_COLORS[(GROUP_COLORS.indexOf(group.color) + 1) % GROUP_COLORS.length];
       }
     },
+    onLeave(heir) {
+      const { gBrowser } = win;
+      const original = gBrowser._findTabToBlurTo?.bind(gBrowser);
+      if (original) {
+        gBrowser._findTabToBlurTo = (tab, ...rest) => get(heir(idOf(tab))) ?? original(tab, ...rest);
+      }
+    },
     subscribe({ change, select, restoring }) {
       const box = win.gBrowser.tabContainer;
       for (const type of CHANGE_EVENTS) {

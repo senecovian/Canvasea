@@ -113,6 +113,7 @@ export function createCard(doc, id) {
         return;
       }
       drawn = next;
+      doc.defaultView.requestAnimationFrame(this.showTab);
       strip.replaceChildren(
         ...(next ? list : []).map(i =>
           h(
@@ -124,6 +125,12 @@ export function createCard(doc, id) {
           )
         )
       );
+    },
+    showTab() {
+      const now = strip.querySelector("[aria-current]");
+      if (now) {
+        strip.scrollLeft = now.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2;
+      }
     },
     setZoom: value => setText(level, `${Math.round(value * 100)}%`),
     setInfo({ icon: src = null, title: text, url, busy, current, selected, canBack, canForward, why: reason = "" }) {

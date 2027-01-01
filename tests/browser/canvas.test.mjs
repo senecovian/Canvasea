@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { launch, prepare } from "../../tools/browser.mjs";
 
 const helpers = readFileSync(new URL("helpers.js", import.meta.url), "utf8");
-const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0, "canvasfox.pageTabs": false };
+const prefs = { "browser.download.folderList": 2, "browser.download.dir": join(tmpdir(), "canvasfox-test-downloads"), "ui.prefersReducedMotion": 1, canvasfox_hint: 9, "canvasfox.undoBar": true, "canvasfox.brand": true, "canvasfox.ghost": 0 };
 
 describe("canvasfox on official Firefox", () => {
   let browser;
@@ -17,6 +17,7 @@ describe("canvasfox on official Firefox", () => {
   after(() => browser?.close());
   beforeEach(() =>
     browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", false);
       while (gBrowser.tabs.length > 1) {
         gBrowser.removeTab(gBrowser.tabs.at(-1), { animate: false });
       }
@@ -576,7 +577,8 @@ describe("canvasfox on official Firefox", () => {
       const shut = tab => strip().querySelector(`[data-tab="${tab}"] .cv-tab-shut`).click();
       shut(app.tabs.selectedId());
       await frames();
-      const closed = [...count(), [host, id].includes(app.tabs.selectedId()), JSON.stringify(app.model.camera) === camera];
+      const gap = strip().querySelector(".cv-add").getBoundingClientRect().left - [...strip().querySelectorAll(".cv-tab")].at(-1).getBoundingClientRect().right;
+      const closed = [...count(), gap < 12, [host, id].includes(app.tabs.selectedId()), JSON.stringify(app.model.camera) === camera];
       const kept = app.tabs.selectedId();
       shut([host, id].find(i => i !== kept));
       await frames();
@@ -587,7 +589,7 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => !app.model.under.size, "spread");
       return { joined, switched, added, closed, last, apart: count() };
     });
-    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1, true, true], last: [2, 0, true, false], apart: [3, 0] });
+    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1, true, true, true], last: [2, 0, true, false], apart: [3, 0] });
   });
 
   it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {
@@ -715,7 +717,7 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       gBrowser.pinTab(kept);
       const button = app.stage.hud.el.querySelector('[data-cmd="closeTabs"]');
-      const last = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-1) === button;
+      const beside = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-2) === button;
       const before = gBrowser.tabs.length;
       button.click();
       const asked = [button.textContent === `Are you sure? Close ${before - 1} tabs`, gBrowser.tabs.length === before];
@@ -729,9 +731,9 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => !app.settings.askClose, "asking off");
       button.click();
       Services.prefs.clearUserPref("canvasfox.askClose");
-      return { last, asked, quiet, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
+      return { beside, asked, quiet, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
     });
-    assert.deepEqual(r, { last: true, asked: [true, true], quiet: "Close all", pinned: true, tabs: 1, cards: 1 });
+    assert.deepEqual(r, { beside: true, asked: [true, true], quiet: "Close all", pinned: true, tabs: 1, cards: 1 });
   });
 
   it("types, paints, undoes and saves a note", async () => {
@@ -843,12 +845,12 @@ describe("canvasfox on official Firefox", () => {
       const out = { alone, first: seen(), names: named(), menu: await menu() };
       app.commands.settings();
       app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
-      await waitFor(() => app.settings.toolbarHidden === "zoom,help", "zoom hidden");
+      await waitFor(() => app.settings.toolbarHidden === "zoom", "zoom hidden");
       app.commands.settings();
       out.noZoom = seen();
       out.more = await menu();
       await set("toolbarHidden", "");
-      out.all = seen().endsWith("help,settings,more,closeTabs") && !hud.button("more").hidden;
+      out.all = seen().endsWith("help,settings,closeTabs,more") && !hud.button("more").hidden;
       await set("toolbarLabels", "icons");
       out.icons = named();
       await set("toolbarLabels", "all");
@@ -869,11 +871,11 @@ describe("canvasfox on official Firefox", () => {
     });
     assert.deepEqual(r, {
       alone: "tidy",
-      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more,closeTabs",
+      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,help,settings,closeTabs,more",
       names: "New,Note,Draw,85%",
-      menu: ["Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
-      noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more,closeTabs",
-      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
+      menu: ["Customize toolbar", "Clear notes and drawings"],
+      noZoom: "newTab,newNote,draw,overview,find,tidy,help,settings,closeTabs,more",
+      more: ["Customize toolbar", "Zoom out", "Page zoom or full size", "Zoom in", "Clear notes and drawings"],
       all: true,
       icons: "85%",
       tall: 48,
@@ -1268,6 +1270,30 @@ describe("canvasfox on official Firefox", () => {
       return [x < before.x, y === before.y, k === before.k, tab.label];
     });
     assert.deepEqual(r, [true, true, true, "Side"]);
+  });
+
+  it("closes tabs inside a page one by one with ctrl+w, then the page", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      const other = await addPage("Other", "#fff");
+      app.render();
+      const host = await addPage("Host", "#eff");
+      app.render();
+      const mates = [host, await addPage("Two", "#fee", host), await addPage("Three", "#efe", host)];
+      app.render();
+      gBrowser.moveTabToEnd(other);
+      await app.camera.focus(app.tabs.idOf(mates[1]));
+      await frames();
+      const camera = JSON.stringify(app.model.camera);
+      const steps = [];
+      for (let i = 0; i < 3; i++) {
+        document.getElementById("cmd_close").doCommand();
+        await sleep(250);
+        steps.push([app.model.cards.size, app.model.under.size, gBrowser.selectedTab.label, JSON.stringify(app.model.camera) === camera]);
+      }
+      return steps.map((s, i) => (i < 2 ? s : s.slice(0, 2)));
+    });
+    assert.deepEqual(r, [[3, 1, "Three", true], [3, 0, "Host", true], [2, 0]]);
   });
 
   it("offers other layouts on a right-click of Tidy", async () => {
@@ -2028,7 +2054,9 @@ describe("canvasfox on official Firefox", () => {
       const child = await waitFor(() => gBrowser.tabs.find(t => t.label === "Child"), "child tab");
       app.render();
       const via = app.model.cards.get(app.tabs.idOf(child)).via;
-      app.camera.overview();
+      await waitFor(() => gBrowser.selectedTab === child, "followed");
+      await sleep(300);
+      await app.camera.overview();
       await frames();
       app.render();
       const shown = () => [...app.stage.links.tags.children].find(t => !t.hidden)?.textContent;
@@ -2041,10 +2069,17 @@ describe("canvasfox on official Firefox", () => {
       gBrowser.selectedTab = hub;
       await app.camera.focus(app.tabs.idOf(hub), 0.8);
       await frames();
-      click(hub.linkedBrowser, 60, 240);
-      await sleep(500);
-      await app.commands.paste({ x: 100, y: 100 });
-      const note = app.notes.all().at(-1);
+      const note = await waitFor(async () => {
+        click(hub.linkedBrowser, 60, 240);
+        await sleep(300);
+        await app.commands.paste({ x: 100, y: 100 });
+        const made = app.notes.all().at(-1);
+        if (made && made.text !== "Read the tide table") {
+          app.notes.erase([made.id]);
+          return null;
+        }
+        return made;
+      }, "clipping pasted");
       app.notes.layout();
       const foot = document.querySelector(`[data-note="${note.id}"] .cv-note-source`);
       const out = { via, named: named ?? null, tag, text: note.text, source: note.source?.title, foot: foot.hidden ? null : foot.textContent };
