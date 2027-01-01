@@ -631,16 +631,15 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       gBrowser.pinTab(kept);
       const button = app.stage.hud.el.querySelector('[data-cmd="closeTabs"]');
-      const last = [...app.stage.hud.el.querySelectorAll(".cv-piece:not([hidden])")].at(-1);
-      const alone = last.contains(button) && last.childElementCount === 1;
+      const last = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-1) === button;
       button.click();
       const pinned = gBrowser.tabs.length === 1 && gBrowser.tabs[0] === kept;
       gBrowser.unpinTab(kept);
       app.render();
       button.click();
-      return { alone, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
+      return { last, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
     });
-    assert.deepEqual(r, { alone: true, pinned: true, tabs: 1, cards: 1 });
+    assert.deepEqual(r, { last: true, pinned: true, tabs: 1, cards: 1 });
   });
 
   it("types, paints, undoes and saves a note", async () => {
