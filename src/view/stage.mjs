@@ -7,6 +7,7 @@ import { createHud } from "./hud.mjs";
 import { createLinks } from "./links.mjs";
 import { dress, system } from "./look.mjs";
 import { createMinimap } from "./minimap.mjs";
+import { createNewsPanel } from "./news.mjs";
 import { createSettingsPanel } from "./settings.mjs";
 import { createSheet } from "./sheet.mjs";
 import { createToast } from "./toast.mjs";
@@ -30,8 +31,9 @@ export function createStage(doc, host) {
   const finder = createFinder(doc);
   const map = createMinimap(doc);
   const toast = createToast(doc);
-  const popups = { settings: panel, help, find: finder };
-  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, links.tip, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, hud.el);
+  const news = createNewsPanel(doc);
+  const popups = { settings: panel, help, find: finder, news };
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, links.tip, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, news.el, hud.el);
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
   host.append(over);
@@ -57,6 +59,7 @@ export function createStage(doc, host) {
     finder,
     map,
     toast,
+    news,
     get popup() {
       return popup;
     },

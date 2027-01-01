@@ -67,7 +67,9 @@ describe("self update", () => {
       await IOUtils.write(zip, bytes);
       const version = PathUtils.join(dir, "version.txt");
       await IOUtils.writeUTF8(version, "9.0.0\n");
-      const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip), key };
+      const notes = PathUtils.join(dir, "CHANGELOG.md");
+      await IOUtils.writeUTF8(notes, "# Changelog\n\n## 9.0.0\n\n- **New** thing\n\n## 1.0.0\n\n- Old thing\n");
+      const source = { version: PathUtils.toFileURI(version), archive: PathUtils.toFileURI(zip), notes: PathUtils.toFileURI(notes), key };
       const same = await installUpdate("9.0.0", app, source);
       const { Canvasfox } = ChromeUtils.importESModule("chrome://canvasfox/content/Canvasfox.sys.mjs");
       while (!Canvasfox.get(window)) {
@@ -82,18 +84,31 @@ describe("self update", () => {
       const old = PathUtils.join(dir, "old.txt");
       await IOUtils.writeUTF8(old, "0.0.1.1\n");
       const current = await said({ ...source, version: PathUtils.toFileURI(old) });
-      const found = await said(source);
+      await commands.checkUpdates(source);
+      const panel = stage.news.el;
+      const offered = [stage.popup, panel.querySelector("h2").textContent, ...[...panel.querySelectorAll("li")].map(e => e.textContent)];
+      panel.querySelector('[data-answer="yes"]').click();
+      while (!stage.toast.el.textContent.includes("ready")) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      const found = [...stage.toast.el.children].filter(e => !e.hidden).map(e => e.textContent);
+      Services.prefs.setStringPref("canvasfox_version", "0.9.0");
+      await Canvasfox.get(window).news.whatsNew({ notes: source.notes });
+      const news = [stage.popup, panel.querySelector("h2").textContent.startsWith("What's new"), panel.querySelectorAll("li").length];
+      panel.querySelector('[data-answer="yes"]').click();
       const kept = await installUpdate("9.0.0.1", app, source);
       const back = await installUpdate("9.0.0.1", app, source, { back: true });
       const other = PathUtils.join(dir, "other.txt");
       await IOUtils.writeUTF8(other, "9.0.1\n");
       const forged = await installUpdate("9.0.0", app, { ...source, version: PathUtils.toFileURI(other) });
       const result = await installUpdate("0.3.0", app, source);
-      return { key, forged, same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
+      return { key, offered, news, forged, same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
     });
     assert.deepEqual(r, {
       same: null,
       kept: null,
+      offered: ["news", "Canvasfox 9.0.0 is available", "New thing"],
+      news: ["news", true, 1],
       forged: { version: "9.0.1", rejected: true },
       back: { version: "9.0.0" },
       result: { version: "9.0.0" },

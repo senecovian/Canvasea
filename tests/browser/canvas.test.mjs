@@ -2123,4 +2123,24 @@ describe("canvasfox on official Firefox", () => {
     });
     assert.deepEqual(r, [true, true, true]);
   });
+
+  it("keeps the view still when a header button of another page is clicked", async () => {
+    const r = await browser.run(async () => {
+      const app = Canvasfox.get(window);
+      const tab = gBrowser.addTab("data:text/html,other", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      app.render();
+      const [current, other] = [app.tabs.selectedId(), app.tabs.idOf(tab)];
+      await app.camera.focus(current);
+      app.camera.set({ ...app.model.camera, x: app.model.camera.x - 20000 });
+      await new Promise(r => setTimeout(r, 300));
+      const before = app.model.camera.x;
+      app.stage.under.focus();
+      app.cards.get(other).head.querySelector('[data-nav="reload"]').dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+      await new Promise(r => setTimeout(r, 600));
+      const result = [app.model.camera.x === before, app.tabs.selectedId() === current];
+      gBrowser.removeTab(tab, { animate: false });
+      return result;
+    });
+    assert.deepEqual(r, [true, true]);
+  });
 });

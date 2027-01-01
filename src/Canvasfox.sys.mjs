@@ -5,7 +5,6 @@ import { restored } from "chrome://canvasfox/content/bridge/persist.mjs";
 import { loadSettings } from "chrome://canvasfox/content/bridge/settings.mjs";
 import { tieShortcuts } from "chrome://canvasfox/content/bridge/shortcut.mjs";
 import { loadStyles } from "chrome://canvasfox/content/bridge/styles.mjs";
-import { update } from "chrome://canvasfox/content/bridge/update.mjs";
 import { ownCopy } from "chrome://canvasfox/content/core/brand.mjs";
 import { dress } from "chrome://canvasfox/content/view/look.mjs";
 
@@ -58,8 +57,6 @@ export const Canvasfox = {
       tied = true;
       tieShortcuts().catch(error => console.error(error));
     }
-    if (loadSettings().updates) {
-      update(win).catch(error => console.error(error));
-    }
+    apps.get(win).news.start().catch(error => console.error(error));
   },
 };

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.19.1
+
+### Added
+
+- A popup shows what is new. With **Auto update** off it asks before updating; with it on, it appears after the update.
+
+### Changed
+
+- **Auto update** off now still looks for a new version at startup, and asks you.
+
+### Fixed
+
+- Back, forward and reload on a page that is not current no longer jump the view to the current page.
+
 ## 1.4.19
 
 ### Changed

@@ -248,9 +248,9 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 ## Updates
 
 - **Firefox** gets its updates from Mozilla, as usual.
-- **Canvasfox** looks for a new version in this repository when it starts, downloads it and asks you to restart. **Check for updates** in Settings does the same on demand.
+- **Canvasfox** looks for a new version in this repository when it starts, downloads it and asks you to restart. After the restart it shows what is new. With **Auto update** off it shows the changes and asks first, as **Check for updates** in Settings always does.
 - **Update channel** picks **Stable** or **Nightly**. Nightly gets changes earlier and may break. Switching back to Stable downloads the stable version again.
-- **New versions are signed** with a key that is not kept on GitHub. Canvasfox and setup refuse a download that does not match, so a stolen GitHub account cannot push code to your installed copy. A first download still relies on this account. Turn off **Auto update** if you would rather decide yourself.
+- **New versions are signed** with a key that is not kept on GitHub. Canvasfox and setup refuse a download that does not match, so a stolen GitHub account cannot push code to your installed copy. A first download still relies on this account. Turn off **Auto update** if you would rather decide each time.
 
 ## Troubleshooting
 

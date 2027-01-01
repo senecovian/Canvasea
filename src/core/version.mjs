@@ -5,6 +5,7 @@ const BRANCH = { stable: "main", nightly: "nightly" };
 
 export const channelSource = channel => ({
   version: `https://raw.githubusercontent.com/${REPO}/${BRANCH[channel]}/src/version.txt`,
+  notes: `https://raw.githubusercontent.com/${REPO}/${BRANCH[channel]}/CHANGELOG.md`,
   archive: `https://codeload.github.com/${REPO}/zip/refs/heads/${BRANCH[channel]}`,
 });
 

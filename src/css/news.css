@@ -1,0 +1,55 @@
+.cv-panel.cv-news {
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  box-sizing: border-box;
+  width: min(520px, 100% - 32px);
+  max-height: min(70%, 560px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  overflow: clip;
+  white-space: normal;
+
+  h2 {
+    color: var(--cv-text);
+    font-size: 16px;
+  }
+}
+
+.cv-news-body {
+  overflow: auto;
+
+  h3,
+  h4,
+  p {
+    margin: 12px 0 4px;
+  }
+
+  h3:first-child {
+    margin-top: 0;
+  }
+
+  h4 {
+    color: var(--cv-dim);
+    font-size: 12px;
+  }
+
+  li {
+    margin: 0 0 6px 18px;
+  }
+}
+
+.cv-news-answers {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+
+  [hidden] {
+    display: none;
+  }
+
+  .cv-primary {
+    background: var(--cv-accent);
+    color: #fff;
+  }
+}

@@ -19,6 +19,7 @@ import { createHistory } from "./control/history.mjs";
 import { createInk } from "./control/ink.mjs";
 import { createItems } from "./control/items.mjs";
 import { createMenu } from "./control/menu.mjs";
+import { createNews } from "./control/news.mjs";
 import { createNotes } from "./control/notes.mjs";
 import { createPaint } from "./control/paint.mjs";
 import { createRender } from "./control/render.mjs";
@@ -111,6 +112,7 @@ export function createApp(win, board) {
   app.history = createHistory(app);
   app.paint = createPaint(app);
   app.commands = createCommands(app);
+  app.news = createNews(app);
   app.find = createFind(app);
   app.zoomPage = hookZoom(win, (tab, step) => app.commands.pageZoom(tabs.idOf(tab), step));
   attachSync(app);
