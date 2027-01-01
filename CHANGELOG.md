@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.29.1
+
+### Fixed
+
+- The **+** now sits right after the last tab inside a page, however long the titles are.
+- With many tabs in one page, the current tab is always in view.
+
 ## 1.4.29
 
 ### Changed
