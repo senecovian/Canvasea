@@ -552,6 +552,66 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, ["none", "flex"]);
   });
 
+  it("keeps tabs inside one page when that is on", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const host = app.tabs.idOf(first);
+      await app.camera.focus(host);
+      const child = await addPage("Child", "#fee", first);
+      app.render();
+      const id = app.tabs.idOf(child);
+      const count = () => [app.cards.size, app.model.under.size];
+      const joined = count();
+      const camera = JSON.stringify(app.model.camera);
+      app.cards.get(host).head.querySelector(`[data-tab="${id}"]`).click();
+      await frames();
+      const switched = [gBrowser.selectedTab === child, app.model.cards.has(id), app.model.under.has(host), JSON.stringify(app.model.camera) === camera];
+      app.cards.get(id).head.querySelector(".cv-add").click();
+      await frames();
+      const added = count();
+      app.commands.deleteItems([app.tabs.selectedId()]);
+      await frames();
+      const closed = count();
+      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      await waitFor(() => !app.model.under.size, "spread");
+      return { joined, switched, added, closed, apart: count() };
+    });
+    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1], apart: [3, 0] });
+  });
+
+  it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {
+    const r = await browser.run(async () => {
+      const tab = await addPage("Far", "#eff");
+      app.render();
+      const id = app.tabs.idOf(tab);
+      await app.camera.focus(id);
+      await sleep(300);
+      const other = app.tabs.idOf(gBrowser.tabs[0]);
+      const { x, y, k } = app.model.camera;
+      const own = app.layout;
+      let count = 0;
+      app.layout = () => (count++, own());
+      for (let i = 0; i < 5; i++) {
+        app.camera.move({ k, x: x + i, y });
+      }
+      await frames();
+      const batched = count;
+      app.layout = own;
+      for (let i = 1; i <= 8; i++) {
+        app.camera.move({ k: k - i * 0.05, x: x + i * 20, y });
+        await frames();
+      }
+      const during = [app.moving, app.live.has(other), Math.round(tab.linkedBrowser.fullZoom * 100)];
+      await app.camera.overview();
+      await waitFor(() => !app.moving && app.live.has(other), "settled");
+      return { batched, during };
+    });
+    assert.deepEqual(r, { batched: 1, during: [true, false, 100] });
+  });
+
   it("draws a resting page at real size, without scaling it", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Flat", "#eff");
@@ -565,7 +625,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       return [resting, seen()];
     });
-    assert.deepEqual(r, [[false, 100, 118], [true, 118, 118]]);
+    assert.deepEqual(r, [[false, 100, 118], [true, 100, 118]]);
   });
 
   it("zooms each page to make up for the canvas, with its own controls", async () => {
@@ -594,7 +654,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(app.panels.zoomOf(gBrowser.tabs[0]) * 100) };
     });
-    assert.deepEqual(r, { beside: "cv-title", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
+    assert.deepEqual(r, { beside: "cv-add", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
   });
 
   it("zooms only the page with Firefox's shortcuts and ctrl+shift+wheel", async () => {
@@ -1200,6 +1260,27 @@ describe("canvasfox on official Firefox", () => {
       return [x < before.x, y === before.y, k === before.k, tab.label];
     });
     assert.deepEqual(r, [true, true, true, "Side"]);
+  });
+
+  it("offers other layouts on a right-click of Tidy", async () => {
+    const r = await browser.run(async () => {
+      await addPage("A", "#fee");
+      await addPage("B", "#efe");
+      app.render();
+      const button = app.stage.hud.button("tidy");
+      button.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+      const popup = document.getElementById("canvasfox-menu");
+      await waitFor(() => popup.state === "open", "menu open");
+      const labels = [...popup.children].map(i => i.getAttribute("label"));
+      popup.children[3].doCommand();
+      popup.hidePopup();
+      await frames();
+      const spots = key => new Set([...app.model.cards.values()].map(c => c[key])).size;
+      const column = [spots("x"), spots("y")];
+      app.commands.arrange("row");
+      return { count: labels.length, third: labels[3], column, row: [spots("x"), spots("y")] };
+    });
+    assert.deepEqual(r, { count: 6, third: "Line, top to bottom", column: [1, 3], row: [3, 1] });
   });
 
   it("undoes moves, tidy and closed tabs", async () => {
@@ -1894,6 +1975,31 @@ describe("canvasfox on official Firefox", () => {
       return { rect: [card.x, card.y, card.w, card.h].map(Math.round), zoom: card.zoom, group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length, overview };
     });
     assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true, overview: true });
+  });
+
+  it("keeps tabs inside one page after a restart", { timeout: 180000 }, async () => {
+    await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const child = await addPage("Child", "#fee", first);
+      app.render();
+      app.select(app.tabs.idOf(child));
+      await frames();
+    });
+    await browser.restart();
+    const r = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      await waitFor(() => gBrowser.tabs.some(t => t.label === "Child"), "tabs restored");
+      app.render();
+      const names = map => [...map.keys()].map(id => app.tabs.get(id).label);
+      const kept = [names(app.model.cards).includes("Child"), names(app.model.under)];
+      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      await waitFor(() => !app.model.under.size, "spread");
+      return kept;
+    });
+    assert.deepEqual(r, [true, ["Host"]]);
   });
 
   it("labels an arrow with the clicked link and keeps where a clipping came from", async () => {

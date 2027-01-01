@@ -52,14 +52,6 @@
   }
 }
 
-[cv-grid="lines"] #canvasfox {
-  background-image: conic-gradient(from 90deg at 1px 1px, transparent 90deg, var(--cv-grid) 0), var(--cv-bg);
-}
-
-[cv-grid="none"] #canvasfox {
-  background-image: linear-gradient(transparent, transparent), var(--cv-bg);
-}
-
 .cv-guides {
   position: absolute;
   inset: 0;

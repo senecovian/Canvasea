@@ -17,6 +17,7 @@ export function createCamera(app) {
   let came = null;
   let resting = 0;
   let aim = null;
+  let pending = 0;
 
   const stop = () => {
     running?.cancel();
@@ -30,6 +31,9 @@ export function createCamera(app) {
     running = animate(win, model.camera, to, app.setCamera, { instant: reduced.matches, omega: 16 });
     return running.finished.then(landed => {
       aim = aim === to ? null : aim;
+      if (landed) {
+        app.land();
+      }
       return landed;
     });
   };
@@ -82,9 +86,18 @@ export function createCamera(app) {
       stop();
       app.setCamera(value);
     },
+    move(value) {
+      stop();
+      model.camera = value;
+      pending ||= win.requestAnimationFrame(() => {
+        pending = 0;
+        app.setCamera(model.camera);
+      });
+    },
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
     at: (id, k = rest()) => clear(focusCamera(...measure(id), k), model.cards.get(id)),
     focus(id, k = atRest(model.camera.k, rest()) ?? rest()) {
+      app.stacks.front(id);
       if (!model.cards.has(id)) {
         return Promise.resolve();
       }
@@ -141,7 +154,7 @@ export function createCamera(app) {
       const at = point ?? { x: w / 2, y: h / 2 };
       const next = zoomAt(model.camera, at.x, at.y, point ? factor : stepFactor(model.camera.k, factor, rest()));
       if (point) {
-        return camera.set(next);
+        return camera.move(next);
       }
       const id = tabs.selectedId();
       const stepped = atRest(model.camera.k, rest()) && atRest(next.k, rest()) && camera.comfortable(id);

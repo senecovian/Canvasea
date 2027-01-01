@@ -1,5 +1,6 @@
 export const createModel = () => ({
   cards: new Map(),
+  under: new Map(),
   selection: new Set(),
   camera: { x: 0, y: 0, k: 1 },
   z: 0,

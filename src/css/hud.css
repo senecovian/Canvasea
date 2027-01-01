@@ -92,7 +92,6 @@
   padding: 5px;
   border-radius: 16px;
   background: var(--cv-glass);
-  backdrop-filter: blur(24px) saturate(1.8);
   box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
   transition: opacity 200ms ease;
 
@@ -120,13 +119,11 @@
   gap: 0;
   border-radius: 16px;
   background: var(--cv-glass);
-  backdrop-filter: blur(24px) saturate(1.8);
   box-shadow: 0 0 0 1px var(--cv-line), var(--cv-shadow);
 
   .cv-piece {
     border-radius: 0;
     background: none;
-    backdrop-filter: none;
     box-shadow: none;
   }
 

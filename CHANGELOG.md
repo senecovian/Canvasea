@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.27
+
+### Added
+
+- **More ways to tidy**: right-click **Tidy** for a grid, close tiles, a line, pages after the one they came from, or a column for each site. Also under **Tidy as** in the canvas menu.
+- **Tabs inside pages**: a new setting under Pages, off by default. Links that open a new tab stay in the same page, and **+** adds a tab to it. Turning it off gives every tab its own page again.
+
+### Fixed
+
+- Letters such as g and y are no longer cut off at the bottom in page titles and addresses.
+- Moving around the canvas is much smoother with many pages open or a video playing. Pages no longer switch on and off while you move; they wake up when you stop.
+- Zooming in and out no longer makes pages lay themselves out again.
+
 ## 1.4.26
 
 ### Fixed

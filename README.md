@@ -127,7 +127,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 ### Arrange
 
 - **Pages, notes and drawings work together.** Select, move, duplicate and delete them at once, with guides to line them up.
-- **Tidy** puts everything in order in one click.
+- **Tidy** puts everything in order in one click. Right-click it for other layouts: tiles, a line, by links or by site.
 - **Clear notes and drawings.** In the `⋯` menu or by right-clicking the canvas: only what you can see, or everything. Pages stay.
 - **Undo** covers moves, notes, drawings and clearing. `Ctrl+Shift+T` brings back a closed tab.
 

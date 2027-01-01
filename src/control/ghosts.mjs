@@ -69,7 +69,7 @@ export function createGhosts(app) {
     add(id, tab) {
       const card = model.cards.get(id);
       const seconds = app.settings.ghost;
-      if (!seconds || !card || isBlankPage(tab.linkedBrowser.currentURI?.spec ?? "about:blank")) {
+      if (!seconds || !card || app.stacks.members(id).some(other => other !== id && tabs.get(other)) || isBlankPage(tab.linkedBrowser.currentURI?.spec ?? "about:blank")) {
         return;
       }
       const { uid, from, why, x, y, w, h } = card;

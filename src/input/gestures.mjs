@@ -41,7 +41,7 @@ export function createGestures(app) {
         loop: true,
         move(dx, dy) {
           const { x, y, k } = model.camera;
-          app.camera.set({ k, x: x + dx - px, y: y + dy - py });
+          app.camera.move({ k, x: x + dx - px, y: y + dy - py });
           [px, py] = [dx, dy];
         },
       };
@@ -95,7 +95,7 @@ export function createGestures(app) {
           }
           mover(x, y);
           if (!panning) {
-            app.layout();
+            app.relayout();
           }
         },
         end() {
@@ -128,7 +128,7 @@ export function createGestures(app) {
           item.w = Math.round(Math.max(min.minW, w + dx / model.camera.k));
           item.h = picture ? Math.round(((h - NOTE.head) * item.w) / w) + NOTE.head : Math.round(Math.max(min.minH, h + dy / model.camera.k));
           if (!panning) {
-            app.layout();
+            app.relayout();
           }
         },
         end() {

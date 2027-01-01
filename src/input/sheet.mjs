@@ -74,7 +74,7 @@ export function attachSheet(app) {
     const { x, y } = map.toWorld(event);
     const { w, h } = stage.size();
     const { k } = model.camera;
-    app.camera.set({ k, x: w / 2 - (x + grip.x) * k, y: h / 2 - (y + grip.y) * k });
+    app.camera.move({ k, x: w / 2 - (x + grip.x) * k, y: h / 2 - (y + grip.y) * k });
   };
   map.el.addEventListener("pointerdown", event => {
     event.preventDefault();

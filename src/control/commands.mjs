@@ -1,11 +1,13 @@
 import { intersects, toWorld } from "../core/geometry.mjs";
-import { freeSlot, groupRect, tidy } from "../core/layout.mjs";
+import { freeSlot, groupRect } from "../core/layout.mjs";
 import { select } from "../core/model.mjs";
+import { tidy } from "../core/tidy.mjs";
 import { FOCUS_K, LABEL_PX, pageZoom, stepZoom, viewport } from "../core/view.mjs";
 import { createEdit } from "./edit.mjs";
 
 const ASK_MS = 4000;
 const WHY_MAX = 140;
+const hostOf = url => URL.parse(url)?.host.replace(/^www\./, "") ?? "";
 
 export function createCommands(app) {
   const { win, model, tabs, panels, stage, items, history } = app;
@@ -123,9 +125,12 @@ export function createCommands(app) {
       }
       app.render();
     },
-    tidy() {
+    tidy: () => commands.arrange("grid"),
+    arrange(way) {
       const { w, h } = stage.size();
-      place(tidy(arrangeable(items.all()), w / h));
+      const sites = new Map(app.list.map(i => [i.id, hostOf(i.url)]));
+      const list = arrangeable(items.all()).map(i => ({ ...i, site: sites.get(i.id), uid: model.cards.get(i.id)?.uid, from: model.cards.get(i.id)?.from }));
+      place(tidy(list, w / h, way));
       app.camera.overview();
     },
     toggle: () => app.camera.toggle(),
@@ -159,7 +164,7 @@ export function createCommands(app) {
       }
     },
     pan(dx, dy) {
-      app.camera.set({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
+      app.camera.move({ ...model.camera, x: model.camera.x - dx, y: model.camera.y - dy });
     },
     checkUpdates: source => app.news.check(source, true),
   };

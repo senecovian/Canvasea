@@ -16,6 +16,9 @@ export function createCard(doc, id) {
   const icon = h(doc, "img", { class: "cv-icon", alt: "" });
   const title = h(doc, "span", { class: "cv-title" });
   const site = h(doc, "span", { class: "cv-site" });
+  const strip = h(doc, "span", { class: "cv-tabs" });
+  const add = h(doc, "button", { class: "cv-add", "data-tab": "new", title: "New tab in this page", "aria-label": "New tab in this page", hidden: "" });
+  let drawn = "";
   const close = h(doc, "button", { class: "cv-close", title: "Close tab", "aria-label": "Close tab" });
   const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, ...text);
   const level = step(0, ["100%"], "Reset page zoom");
@@ -31,7 +34,7 @@ export function createCard(doc, id) {
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", nav, icon, title, zoom, why, editor, site, out, close);
+  const head = part("cv-head", nav, icon, title, strip, add, zoom, why, editor, site, out, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
@@ -101,6 +104,20 @@ export function createCard(doc, id) {
     setCovered(above, body) {
       head.classList.toggle("cv-covered", above);
       label.classList.toggle("cv-covered", body);
+    },
+    setStack(list, on) {
+      add.hidden = !on;
+      head.classList.toggle("cv-stacked", list.length > 1);
+      const next = list.length > 1 ? JSON.stringify(list.map(i => [i.id, i.title, i.icon, i.current])) : "";
+      if (next === drawn) {
+        return;
+      }
+      drawn = next;
+      strip.replaceChildren(
+        ...(next ? list : []).map(i =>
+          h(doc, "button", { class: "cv-tab", "data-tab": i.id, title: i.title, ...(i.current && { "aria-current": "true" }) }, h(doc, "img", { src: i.icon || FALLBACK_ICON, alt: "" }), h(doc, "span", {}, i.title))
+        )
+      );
     },
     setZoom: value => setText(level, `${Math.round(value * 100)}%`),
     setInfo({ icon: src = null, title: text, url, busy, current, selected, canBack, canForward, why: reason = "" }) {
