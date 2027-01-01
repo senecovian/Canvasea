@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.24.1
+
+### Fixed
+
+- Tabs no longer show through or cover the map in the corner.
+
 ## 1.4.24
 
 ### Fixed

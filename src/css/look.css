@@ -75,6 +75,7 @@
 
 .cv-map {
   position: absolute;
+  z-index: 2147483645;
   right: 18px;
   bottom: 18px;
   width: 200px;

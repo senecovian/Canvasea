@@ -49,3 +49,7 @@ test("updates ask unless set otherwise", () => {
 test("the text cursor is wide enough to survive a scaled page", () => {
   assert.match(readFileSync(new URL("../../src/canvasfox.js", import.meta.url), "utf8"), /pref\("ui\.caretWidth", 2\)/);
 });
+
+test("the map stacks above the cards", () => {
+  assert.match(readFileSync(new URL("../../src/css/look.css", import.meta.url), "utf8"), /\.cv-map \{[^}]*z-index: 2147483645;/);
+});
