@@ -61,7 +61,7 @@ export function attachWheel(app) {
         zoomPage(event, target);
         return;
       }
-      const zooming = event.ctrlKey || event.metaKey;
+      const zooming = app.holding() || event.ctrlKey || event.metaKey;
       const sideways = event.altKey && !zooming;
       const panning = !zooming && gesture && win.performance.now() - gesture.at < GESTURE_MS && Math.hypot(spot.clientX - gesture.x, spot.clientY - gesture.y) <= MOVED_PX;
       if (!zooming && !sideways && !panning && (target.closest(".cv-panel") || (target.localName === "textarea" && target.scrollHeight > target.clientHeight))) {
