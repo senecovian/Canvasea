@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.18
+
+### Added
+
+- **Signed releases**: every release is signed with a key that is not kept on GitHub. Updates and setup refuse a download that does not match it.
+
 ## 1.4.17
 
 ### Added
