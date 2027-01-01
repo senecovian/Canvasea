@@ -54,6 +54,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `control/notes.mjs` `control/ink.mjs` `input/notes.mjs` | notes on screen, create, activate; the stroke being drawn; typing and drawing input |
 | `core/snap.mjs` `core/export.mjs` | lining up while dragging; Markdown |
 | `core/keys.mjs` | every shortcut, custom keys, `everywhere` |
+| `core/neat.mjs` `core/smooth.mjs` | Perfect strokes: shape recognition for a finished pen or marker stroke; smoothing that keeps corners, for the rest |
 | `core/brush.mjs` `control/paint.mjs` `css/paintbar.css` | tool, ink and size per brush family, draw mode, tool bar state and shortcuts |
 | `view/note.mjs` `view/paint.mjs` `view/paintbar.mjs` `view/icons.mjs` `css/note.css` | note, stroke painting and PNG export, tool bar, icons |
 | `view/sheet.mjs` `input/sheet.mjs` `css/sheet.css` | draw mode on empty canvas: world-space strokes behind pages, kept as `sheet` in the notes file |
@@ -137,7 +138,7 @@ Linux and macOS: never run.
 - Strokes are cached per `points` array: replace a stroke to change it, never edit points in place after it is committed.
 - Shortcuts follow the typed letter; on a non-Latin alphabet they follow the key position (`core/keys.latin`).
 - Only shortcuts marked `everywhere` work while a web page has focus. Custom keys: pref `canvasfox_keys`.
-- Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; pen, marker, eraser and text keep their own ink; new notes reuse the last paper; on the canvas the eraser removes whole strokes and text makes a `clear` note. Default ink turns light on dark paper and dark canvas. Brush persists in pref `canvasfox_brush`. The tool bar never takes focus.
+- Brush rules: width picks a brush (leaves text); ink while typing colours the note's text; pen, marker, eraser and text keep their own ink; new notes reuse the last paper; on the canvas the eraser removes whole strokes and text makes a `clear` note. Default ink turns light on dark paper and dark canvas. Clear empties a note, but on the canvas it removes only the strokes in view (`splitByView`). `brush.neat` (Perfect strokes, off by default) cleans each stroke when it ends, before it is stored, so one undo removes it. Brush persists in pref `canvasfox_brush`. The tool bar never takes focus.
 - `render()` is idempotent reconcile: any change calls `schedule()`.
 
 - Theme (director): `stage.setLook` sets `cv-dark` on the tabbox from the `theme` setting (`auto` = system). Style dark mode with `#tabbrowser-tabbox[cv-dark]`, never `@media (prefers-color-scheme)`; canvas code asks `stage.dark()`.

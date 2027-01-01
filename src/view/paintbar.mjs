@@ -22,6 +22,7 @@ export function createPaintbar(doc) {
       "div",
       { class: "cv-paintrow" },
       ...TOOLS.map(([name, label]) => button("tool", name, `${label} (${hint(name)})`, icon(doc, name))),
+      button("act", "neat", "Perfect strokes: clean shapes and smooth lines from rough drawing (S)", icon(doc, "neat")),
       sep(),
       ...SIZES.map(size => {
         const dot = h(doc, "i", {});
@@ -31,7 +32,7 @@ export function createPaintbar(doc) {
       sep(),
       button("act", "undo", "Undo (Ctrl+Z)", icon(doc, "undo")),
       button("act", "redo", "Redo (Ctrl+Y)", icon(doc, "redo")),
-      button("act", "clear", "Clear all drawing here", icon(doc, "clear"))
+      button("act", "clear", "Clear", icon(doc, "clear"))
     ),
     h(
       doc,
@@ -68,6 +69,8 @@ export function createPaintbar(doc) {
       for (const name of ["undo", "redo", "clear"]) {
         act(name).disabled = !state[name];
       }
+      act("neat").setAttribute("aria-pressed", String(brush.neat));
+      act("clear").title = act("clear").ariaLabel = state.mode === "note" ? "Clear all drawing on this note" : "Clear the drawings in view";
       el.style.setProperty("--cv-now", state.size && state.ink ? state.ink : "currentColor");
     },
     place(box, view, below) {

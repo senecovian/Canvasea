@@ -13,6 +13,7 @@ export const defaultBrush = () => ({
   text: { ink: INKS[0], size: 4 },
   paper: "yellow",
   pattern: "plain",
+  neat: false,
 });
 
 export const inkOf = brush => brush[family(brush.name)].ink;
@@ -38,6 +39,7 @@ export function restoreBrush(text) {
       };
     }
     brush.paper = saved.paper in PAPERS && saved.paper !== "clear" ? saved.paper : brush.paper;
+    brush.neat = saved.neat === true;
     brush.pattern = PATTERNS.includes(saved.pattern) ? saved.pattern : brush.pattern;
   } catch {}
   return brush;

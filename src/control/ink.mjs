@@ -1,5 +1,6 @@
 import { saveBoards } from "../bridge/boards.mjs";
 import { inkOf, sizeOf } from "../core/brush.mjs";
+import { neat } from "../core/neat.mjs";
 import { commit, SHEET } from "../core/notes.mjs";
 import { extend, startStroke, touches } from "../core/strokes.mjs";
 
@@ -30,7 +31,7 @@ export function createInk(app) {
     begin(id, x, y, pressure, scale = 1) {
       const { brush } = app.paint;
       const size = Math.round(sizeOf(brush) * scale * 10) / 10;
-      live = { id, done: id === SHEET ? app.history.track() : null };
+      live = { id, scale, done: id === SHEET ? app.history.track() : null };
       if (id === SHEET && brush.name === "eraser") {
         live.reach = size * 2.5;
         wipe(x, y);
@@ -54,7 +55,8 @@ export function createInk(app) {
       if (!live) {
         return;
       }
-      const { id, stroke, done } = live;
+      const { id, scale, done } = live;
+      const stroke = live.stroke && app.paint.brush.neat ? neat(live.stroke, scale) : live.stroke;
       live = null;
       const note = notes.get(id);
       if (stroke && id === SHEET) {

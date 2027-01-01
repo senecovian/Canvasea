@@ -1065,6 +1065,8 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => app, "app ready");
       const count = app.notes.strokes().length;
       app.paint.setDrawing(true);
+      const [[x, y]] = app.notes.strokes()[0].points;
+      app.camera.set({ k: 1, x: 200 - x, y: 200 - y });
       await app.paint.act("act", "clear");
       app.paint.setDrawing(false);
       return [count, app.notes.strokes().length];

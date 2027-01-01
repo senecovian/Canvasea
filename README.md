@@ -189,6 +189,7 @@ These work on a note, or on the canvas while **Draw** is on:
 |---|---|
 | `P` `H` `E` `T` | pen, highlighter, eraser, text |
 | `L` `A` `R` `O` | line, arrow, rectangle, ellipse |
+| `S` | perfect strokes on or off: rough shapes turn clean, other lines turn smooth |
 | `[` / `]` | thinner / thicker |
 | hold `Shift` | straight lines, squares and circles |
 

@@ -26,7 +26,7 @@ export function createHelp(doc) {
     "div",
     { class: "cv-panel cv-help", role: "dialog", "aria-label": "Keyboard shortcuts", hidden: "" },
     h(doc, "section", {}, h(doc, "h2", {}, "Shortcuts"), h(doc, "p", {}, "Work when the canvas is in focus. Click a key to change it."), keys, h(doc, "button", { class: "cv-wide", "data-reset": "keys" }, "Restore default keys")),
-    h(doc, "section", {}, h(doc, "h2", {}, "Mouse"), ...MOUSE.map(([label, how]) => row(label, how)), h(doc, "h2", {}, "Notes and drawing"), ...tools, row("Thinner, thicker", h(doc, "kbd", {}, "["), h(doc, "kbd", {}, "]")), row("Straight lines and squares", "Hold Shift"))
+    h(doc, "section", {}, h(doc, "h2", {}, "Mouse"), ...MOUSE.map(([label, how]) => row(label, how)), h(doc, "h2", {}, "Notes and drawing"), ...tools, row("Thinner, thicker", h(doc, "kbd", {}, "["), h(doc, "kbd", {}, "]")), row("Perfect strokes, on or off", h(doc, "kbd", {}, "S")), row("Straight lines and squares", "Hold Shift"))
   );
 
   return {

@@ -113,4 +113,13 @@ export function crosses(stroke, rect) {
   return intersects(inkBox(stroke), rect) && (line.length === 1 ? contains(rect, ...line[0]) : line.slice(1).some((p, i) => cuts(rect, line[i], p)));
 }
 
+export function splitByView(strokes, view) {
+  const seen = stroke => {
+    const pad = inkWidth(stroke) / 2;
+    return stroke.tool !== "eraser" && crosses(stroke, { x: view.x - pad, y: view.y - pad, w: view.w + pad * 2, h: view.h + pad * 2 });
+  };
+  const left = strokes.filter(stroke => !seen(stroke));
+  return { any: left.length < strokes.length, left: left.some(s => s.tool !== "eraser") ? left : [] };
+}
+
 export const strokesBox = strokes => bounds(strokes.map(strokeRect));

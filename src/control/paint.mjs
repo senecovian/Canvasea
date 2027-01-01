@@ -5,7 +5,8 @@ import { drawable, inked, inkOf, nextSize, restoreBrush, sized, sizeOf, TOOL_KEY
 import { latin } from "../core/keys.mjs";
 import { commit, FONTS, INKS, nextOf, PATTERNS, SHEET, step } from "../core/notes.mjs";
 import { intersects } from "../core/geometry.mjs";
-import { INTERACT_K, project } from "../core/view.mjs";
+import { splitByView } from "../core/strokes.mjs";
+import { INTERACT_K, project, viewport } from "../core/view.mjs";
 import { exportCanvas } from "../view/paint.mjs";
 import { barEnd } from "../core/toolbar.mjs";
 import { createPaintbar } from "../view/paintbar.mjs";
@@ -20,6 +21,11 @@ export function createPaint(app) {
 
   const writing = id => brush.name === "text" && id !== SHEET;
   const target = () => (!bar.el.hidden && bar.el.dataset.mode === "sheet" ? SHEET : notes.active);
+
+  const inView = () => {
+    const { w, h } = stage.size();
+    return splitByView(notes.strokes(), viewport(model.camera, w, h));
+  };
 
   const set = next => {
     brush = next;
@@ -54,7 +60,7 @@ export function createPaint(app) {
       size: brush.name === "text" ? null : sizeOf(brush),
       undo: text || (beside ? past.past.length > 0 : history.canUndo),
       redo: text || (beside ? past.future.length > 0 : history.canRedo),
-      clear: notes.get(id).strokes.length > 0,
+      clear: beside ? note.strokes.length > 0 : inView().any,
     });
     bar.place(beside ? box : null, size, barEnd(app.settings));
   };
@@ -81,11 +87,12 @@ export function createPaint(app) {
     redo: id => rewind(id, false),
     clear(id) {
       if (id === SHEET) {
-        history.run(() => notes.setStrokes([]));
+        history.run(() => notes.setStrokes(inView().left));
       } else {
         notes.change(id, (note, past) => note.strokes.length && commit(note, past, []));
       }
     },
+    neat: () => set({ ...brush, neat: !brush.neat }),
     delete: id => app.commands.deleteItems([id]),
     save: id => save(notes.get(id)),
   };
@@ -163,6 +170,8 @@ export function createPaint(app) {
         paint.act("act", key === "y" || event.shiftKey ? "redo" : "undo");
       } else if (TOOL_KEYS[key]) {
         paint.act("tool", TOOL_KEYS[key]);
+      } else if (key === "s") {
+        paint.act("act", "neat");
       } else if (key === "[" || key === "]") {
         paint.act("size", nextSize(brush, key === "]" ? 1 : -1));
       } else {

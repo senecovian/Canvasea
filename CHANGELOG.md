@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.16.1
+
+### Added
+
+- **Perfect strokes** in the drawing tools: draw roughly, and lines, arrows, circles, boxes and triangles turn clean when you lift the pen. Anything else turns smooth. Press `S` or the wand button. Off by default.
+
+### Changed
+
+- **Clear** on the canvas removes only the drawings in view, not the whole board.
+
 ## 1.4.16
 
 ### Fixed

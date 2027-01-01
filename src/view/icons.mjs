@@ -22,6 +22,7 @@ const PATHS = {
   arrow: "M3 13L13 3M7 3h6v6",
   rect: "M3 4h10v8H3z",
   ellipse: "M8 3a6 5 0 1 0 .01 0z",
+  neat: "M2.5 13.5L9 7M11.5 2v5M9 4.5h5M12.5 10v3M11 11.5h3",
   undo: "M6 3L3 6l3 3M3 6h6a4 4 0 0 1 0 8H7",
   redo: "M10 3l3 3-3 3M13 6H7a4 4 0 0 0 0 8h2",
   clear: "M3 3h10v10H3zM6 6l4 4M10 6l-4 4",
