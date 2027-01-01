@@ -32,7 +32,7 @@ export const SETTINGS = [
   { key: "toolbarLayout", section: "Bars", label: "Toolbar layout", fallback: "pieces", options: [["pieces", "Pieces"], ["one", "One bar"]] },
   { key: "toolbarLabels", section: "Bars", label: "Toolbar labels", fallback: "main", options: [["main", "Main buttons"], ["all", "All"], ["icons", "Icons only"]] },
   { key: "toolbarSize", section: "Bars", label: "Toolbar size", fallback: "medium", options: [["small", "Small"], ["medium", "Medium"], ["large", "Large"]] },
-  { key: "toolbarHidden", section: "Bars", label: "Toolbar buttons", fallback: "help", parts: CHOICES },
+  { key: "toolbarHidden", section: "Bars", label: "Toolbar buttons", fallback: "", parts: CHOICES },
 ];
 
 export const valid = (key, value) => {

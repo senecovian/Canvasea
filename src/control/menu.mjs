@@ -132,7 +132,7 @@ export function createMenu(app) {
   return {
     pages: () => drop("pageList", pageList()),
     more: () =>
-      drop("more", [...hiddenButtons(app.settings.toolbarHidden).map(button), clearing(), null, ["Customize toolbar", () => stage.popup === "settings" || commands.settings()]]),
+      drop("more", [["Customize toolbar", () => stage.popup === "settings" || commands.settings()], null, ...hiddenButtons(app.settings.toolbarHidden).map(button), clearing()]),
     itemsFor(target, point) {
       const id = app.pick(target, point);
       if (id !== null) {

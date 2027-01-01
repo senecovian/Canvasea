@@ -717,7 +717,7 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       gBrowser.pinTab(kept);
       const button = app.stage.hud.el.querySelector('[data-cmd="closeTabs"]');
-      const last = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-1) === button;
+      const beside = [...app.stage.hud.el.querySelectorAll("button")].filter(b => b.checkVisibility()).at(-2) === button;
       const before = gBrowser.tabs.length;
       button.click();
       const asked = [button.textContent === `Are you sure? Close ${before - 1} tabs`, gBrowser.tabs.length === before];
@@ -731,9 +731,9 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => !app.settings.askClose, "asking off");
       button.click();
       Services.prefs.clearUserPref("canvasfox.askClose");
-      return { last, asked, quiet, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
+      return { beside, asked, quiet, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
     });
-    assert.deepEqual(r, { last: true, asked: [true, true], quiet: "Close all", pinned: true, tabs: 1, cards: 1 });
+    assert.deepEqual(r, { beside: true, asked: [true, true], quiet: "Close all", pinned: true, tabs: 1, cards: 1 });
   });
 
   it("types, paints, undoes and saves a note", async () => {
@@ -845,12 +845,12 @@ describe("canvasfox on official Firefox", () => {
       const out = { alone, first: seen(), names: named(), menu: await menu() };
       app.commands.settings();
       app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
-      await waitFor(() => app.settings.toolbarHidden === "zoom,help", "zoom hidden");
+      await waitFor(() => app.settings.toolbarHidden === "zoom", "zoom hidden");
       app.commands.settings();
       out.noZoom = seen();
       out.more = await menu();
       await set("toolbarHidden", "");
-      out.all = seen().endsWith("help,settings,more,closeTabs") && !hud.button("more").hidden;
+      out.all = seen().endsWith("help,settings,closeTabs,more") && !hud.button("more").hidden;
       await set("toolbarLabels", "icons");
       out.icons = named();
       await set("toolbarLabels", "all");
@@ -871,11 +871,11 @@ describe("canvasfox on official Firefox", () => {
     });
     assert.deepEqual(r, {
       alone: "tidy",
-      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more,closeTabs",
+      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,help,settings,closeTabs,more",
       names: "New,Note,Draw,85%",
-      menu: ["Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
-      noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more,closeTabs",
-      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
+      menu: ["Customize toolbar", "Clear notes and drawings"],
+      noZoom: "newTab,newNote,draw,overview,find,tidy,help,settings,closeTabs,more",
+      more: ["Customize toolbar", "Zoom out", "Page zoom or full size", "Zoom in", "Clear notes and drawings"],
       all: true,
       icons: "85%",
       tall: 48,

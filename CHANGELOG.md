@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.29.3
+
+### Changed
+
+- **More** is now the last toolbar button, with the bin to its left. In its menu, **Customize toolbar** is at the top and **Clear notes and drawings** at the bottom, closest to the pointer.
+- The **Keyboard shortcuts** button shows in the toolbar by default.
+
 ## 1.4.29.2
 
 ### Changed
