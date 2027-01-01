@@ -6,6 +6,10 @@
 
 - Drag a link out of a page onto the canvas to open it there as its own page, with an arrow from the page it came from.
 
+### Fixed
+
+- The prompt to restore a closed page no longer shows through under page titles.
+
 ## 1.4.30
 
 ### Changed

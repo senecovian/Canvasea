@@ -1814,7 +1814,18 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const prompt = () => app.stage.prompts.querySelector(".cv-ghost:not(.cv-poof)");
       const shown = [!!prompt(), app.stage.ghosts.childElementCount, app.stage.links.el.querySelectorAll(".cv-gapped").length];
-      prompt().querySelector(".cv-ghost-restore").click();
+      const button = prompt().querySelector(".cv-ghost-restore");
+      const spot = button.getBoundingClientRect();
+      const { head } = [...app.cards.values()][0];
+      const style = head.getAttribute("style");
+      head.hidden = false;
+      Object.assign(head.style, { translate: "none", transform: "none", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "auto", zIndex: 99999 });
+      const onTop = document.elementFromPoint(spot.x + spot.width / 2, spot.y + spot.height / 2) === button;
+      head.setAttribute("style", style);
+      if (!onTop) {
+        throw new Error("prompt is under a page title");
+      }
+      button.click();
       const back = await waitFor(() => gBrowser.tabs.find(t => t.label === "Leaf"), "restored");
       await waitFor(() => !app.stage.prompts.childElementCount, "ghost gone");
       app.render();
