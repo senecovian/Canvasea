@@ -20,6 +20,7 @@ export function createEdit(app) {
   const closePages = ids => {
     const worth = app.settings.undoBar ? app.list.filter(i => ids.includes(i.id) && !isBlankPage(i.url)).length : 0;
     const before = new Set(worth ? tabs.closedIds() : []);
+    app.stacks.stay(ids);
     app.quiet = true;
     const opened = tabs.close(ids);
     app.quiet = false;

@@ -11,6 +11,11 @@ export function createStacks(app) {
   const frontIn = stack => (stack ? [...cards].find(([, c]) => c.stack === stack)?.[0] : undefined);
   const frontOf = id => (cards.has(id) ? id : frontIn(under.get(id)?.stack));
 
+  const members = id => {
+    const stack = card(id)?.stack;
+    return stack ? [...cards, ...under].filter(([, c]) => c.stack === stack).map(([each]) => each) : [id];
+  };
+
   const save = ids => {
     for (const id of ids) {
       const own = card(id);
@@ -71,10 +76,7 @@ export function createStacks(app) {
     frontOf,
     front,
     save,
-    members: id => {
-      const stack = card(id)?.stack;
-      return stack ? [...cards, ...under].filter(([, c]) => c.stack === stack).map(([each]) => each) : [id];
-    },
+    members,
     adopt(stored, host) {
       const at = stored?.stack ? frontIn(stored.stack) : stored || app.spawnAt ? undefined : frontOf(host);
       const base = cards.get(at);
@@ -97,7 +99,22 @@ export function createStacks(app) {
       }
       front(tabs.selectedId());
     },
-    pick(value, host) {
+    stay(ids) {
+      const current = tabs.selectedId();
+      const mates = members(current);
+      const list = app.list.map(i => i.id).filter(id => mates.includes(id));
+      const at = list.indexOf(current);
+      const next = ids.includes(current) ? [...list.slice(at + 1), ...list.slice(0, at).reverse()].find(id => !ids.includes(id)) : undefined;
+      if (next !== undefined) {
+        app.select(next);
+      }
+    },
+    pick(target, host) {
+      const value = target.closest("[data-tab]").dataset.tab;
+      if (target.closest(".cv-tab-shut")) {
+        app.commands.deleteItems([Number(value)]);
+        return;
+      }
       if (value !== "new") {
         app.select(Number(value));
         return;

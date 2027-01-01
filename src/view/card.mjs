@@ -115,7 +115,13 @@ export function createCard(doc, id) {
       drawn = next;
       strip.replaceChildren(
         ...(next ? list : []).map(i =>
-          h(doc, "button", { class: "cv-tab", "data-tab": i.id, title: i.title, ...(i.current && { "aria-current": "true" }) }, h(doc, "img", { src: i.icon || FALLBACK_ICON, alt: "" }), h(doc, "span", {}, i.title))
+          h(
+            doc,
+            "span",
+            { class: "cv-tab", "data-tab": i.id, title: i.title, ...(i.current && { "aria-current": "true" }) },
+            h(doc, "button", { class: "cv-tab-go" }, h(doc, "img", { src: i.icon || FALLBACK_ICON, alt: "" }), h(doc, "span", {}, i.title)),
+            h(doc, "button", { class: "cv-tab-shut", title: "Close tab", "aria-label": `Close ${i.title}` })
+          )
         )
       );
     },
