@@ -172,7 +172,7 @@ export function attachPointer(app) {
     } else if (zoom !== undefined) {
       app.commands.pageZoom(Number(card.dataset.id), Number(zoom));
     } else if (target.closest("[data-tab]")) {
-      app.stacks.pick(target.closest("[data-tab]").dataset.tab, Number(card.dataset.id));
+      app.stacks.pick(target, Number(card.dataset.id));
     } else if (target.closest(".cv-why")) {
       app.commands.why(Number(card.dataset.id));
     } else if (target.closest(".cv-close")) {

@@ -572,14 +572,22 @@ describe("canvasfox on official Firefox", () => {
       app.cards.get(id).head.querySelector(".cv-add").click();
       await frames();
       const added = count();
-      app.commands.deleteItems([app.tabs.selectedId()]);
+      const strip = () => app.cards.get(app.tabs.selectedId()).head;
+      const shut = tab => strip().querySelector(`[data-tab="${tab}"] .cv-tab-shut`).click();
+      shut(app.tabs.selectedId());
       await frames();
-      const closed = count();
+      const closed = [...count(), [host, id].includes(app.tabs.selectedId()), JSON.stringify(app.model.camera) === camera];
+      const kept = app.tabs.selectedId();
+      shut([host, id].find(i => i !== kept));
+      await frames();
+      const last = [...count(), app.tabs.selectedId() === kept, strip().classList.contains("cv-stacked")];
+      await addPage("Again", "#fff", app.tabs.get(kept));
+      app.render();
       Services.prefs.clearUserPref("canvasfox.pageTabs");
       await waitFor(() => !app.model.under.size, "spread");
-      return { joined, switched, added, closed, apart: count() };
+      return { joined, switched, added, closed, last, apart: count() };
     });
-    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1], apart: [3, 0] });
+    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1, true, true], last: [2, 0, true, false], apart: [3, 0] });
   });
 
   it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {

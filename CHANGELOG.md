@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.28
+
+### Added
+
+- Tabs inside pages have an **×** to close them. Closing the current one shows the next tab in the same page.
+
 ## 1.4.27
 
 ### Added
