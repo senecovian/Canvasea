@@ -19,7 +19,7 @@
 </p>
 
 > [!WARNING]
-> Canvasfox is still under development.<br>It's completely usable and feature rich, but expect some issues and frequent updates.
+> Canvasfox is still under development.<br>It's usable and feature rich, but expect some issues and frequent updates.
 
 > [!NOTE]
 > Designed and directed by me, with AI assisted development.
