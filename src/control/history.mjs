@@ -27,12 +27,12 @@ export function createHistory(app) {
 
   const apply = (patch, side) => {
     for (const entry of patch.cards) {
-      const card = model.cards.get(entry[0]);
+      const card = model.cards.get(app.stacks.frontOf(entry[0]));
       if (card) {
         Object.assign(card, entry[side]);
       }
     }
-    app.save(patch.cards.map(([id]) => id));
+    app.save(patch.cards.map(([id]) => app.stacks.frontOf(id)));
     for (const entry of patch.notes) {
       const state = entry[side];
       if (state) {

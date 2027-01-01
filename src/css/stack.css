@@ -1,0 +1,83 @@
+.cv-tabs {
+  display: none;
+}
+
+.cv-head.cv-stacked {
+  .cv-icon,
+  .cv-title,
+  .cv-site {
+    display: none;
+  }
+
+  .cv-tabs {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+    overflow: clip;
+  }
+}
+
+.cv-tab {
+  appearance: none;
+  display: flex;
+  flex: 0 1 160px;
+  align-items: center;
+  gap: 6px;
+  min-width: 30px;
+  height: 24px;
+  margin: 0;
+  padding: 0 7px;
+  overflow: clip;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cv-dim);
+  font: inherit;
+
+  img {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    -moz-context-properties: fill;
+    fill: var(--cv-dim);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover,
+  &[aria-current] {
+    background: var(--cv-glass);
+    color: var(--cv-text);
+  }
+}
+
+.cv-add {
+  appearance: none;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cv-dim);
+  font-size: 18px;
+
+  &::before {
+    content: "+";
+  }
+
+  &:hover {
+    background: var(--cv-glass);
+    color: var(--cv-text);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}

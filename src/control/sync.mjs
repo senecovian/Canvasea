@@ -39,7 +39,7 @@ export function attachSync(app) {
       }
     },
     select(event) {
-      const fresh = !app.cards.has(tabs.selectedId());
+      const fresh = !app.stacks.card(tabs.selectedId());
       app.render();
       const id = tabs.selectedId();
       const closing = event.detail?.previousTab?.closing;
@@ -50,6 +50,7 @@ export function attachSync(app) {
     },
     restoring(id) {
       model.cards.delete(id);
+      model.under.delete(id);
       app.schedule();
       if (aimed === id) {
         aimed = null;
@@ -135,6 +136,7 @@ export function attachSync(app) {
       app.commands.checkUpdates();
     }
     stage.panel.update(next);
+    app.schedule();
     if (!next.ghost) {
       app.ghosts.clear();
     }

@@ -15,22 +15,27 @@ export function createRender(app) {
   let area = "";
 
   const spawn = ({ id, tab, opener }) => {
-    const parent = model.cards.get(opener);
+    const host = app.joining ?? opener;
+    const parent = app.stacks.card(host);
     const origin = parent ?? model.cards.get(app.anchor) ?? { x: 0, y: 0 };
     const saved = loadRect(tab);
-    const stored = saved?.uid && ![...model.cards.values()].some(c => c.uid === saved.uid) ? saved : null;
-    const rect = stored ?? freeSlot(app.items.obstacles(), origin, app.spawnAt ?? app.defaultSize());
+    const stored = saved?.uid && ![...model.cards.values(), ...model.under.values()].some(c => c.uid === saved.uid) ? saved : null;
+    const joined = app.stacks.adopt(stored, host);
+    const rect = joined ?? stored ?? freeSlot(app.items.obstacles(), origin, app.spawnAt ?? app.defaultSize());
     if (!stored && app.spawnAt) {
       Object.assign(rect, app.spawnAt);
     }
     app.spawnAt = null;
-    Object.assign(rect, settle(rect, [...model.cards.values()]));
+    if (!joined) {
+      rect.stack = app.settings.pageTabs ? rect.stack : undefined;
+      Object.assign(rect, settle(rect, [...model.cards.values()]));
+    }
     rect.fit ??= !stored;
     rect.uid ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     app.ghosts.drop(rect.uid);
     rect.from ??= parent?.uid ?? null;
     rect.via ??= parent ? app.sources.take(opener, Date.now()) : null;
-    model.cards.set(id, { ...rect, z: ++model.z });
+    (joined ? model.under : model.cards).set(id, { ...rect, z: ++model.z });
     saveRect(tab, rect);
   };
 
@@ -117,17 +122,32 @@ export function createRender(app) {
     frame = 0;
     app.list = tabs.list();
     const seen = new Set(app.list.map(i => i.id));
-    for (const [id, view] of app.cards) {
+    for (const id of [...model.cards.keys(), ...model.under.keys()]) {
       if (!seen.has(id)) {
-        view.remove();
-        app.cards.delete(id);
         model.cards.delete(id);
+        model.under.delete(id);
         model.selection.delete(id);
       }
     }
     for (const info of app.list) {
-      if (!model.cards.has(info.id)) {
+      if (!app.stacks.card(info.id)) {
         spawn(info);
+      }
+    }
+    app.stacks.settle();
+    for (const [id, view] of app.cards) {
+      if (!model.cards.has(id)) {
+        view.remove();
+        app.cards.delete(id);
+      }
+    }
+    const infos = new Map(app.list.map(i => [i.id, i]));
+    for (const info of app.list) {
+      if (info.current) {
+        app.anchor = info.id;
+      }
+      if (!model.cards.has(info.id)) {
+        continue;
       }
       let view = app.cards.get(info.id);
       if (!view) {
@@ -136,9 +156,8 @@ export function createRender(app) {
         view.mount(stage.frames, stage.cards);
       }
       view.setInfo({ ...info, why: model.cards.get(info.id).why, selected: model.selection.has(info.id) });
-      if (info.current) {
-        app.anchor = info.id;
-      }
+      const mates = app.stacks.members(info.id).map(id => infos.get(id)).filter(Boolean);
+      view.setStack(app.list.filter(i => mates.includes(i)), app.settings.pageTabs);
     }
     const groups = tabs.groups().filter(g => g.members.length);
     for (const group of groups) {

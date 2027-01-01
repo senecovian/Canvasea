@@ -552,6 +552,36 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, ["none", "flex"]);
   });
 
+  it("keeps tabs inside one page when that is on", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const host = app.tabs.idOf(first);
+      await app.camera.focus(host);
+      const child = await addPage("Child", "#fee", first);
+      app.render();
+      const id = app.tabs.idOf(child);
+      const count = () => [app.cards.size, app.model.under.size];
+      const joined = count();
+      const camera = JSON.stringify(app.model.camera);
+      app.cards.get(host).head.querySelector(`[data-tab="${id}"]`).click();
+      await frames();
+      const switched = [gBrowser.selectedTab === child, app.model.cards.has(id), app.model.under.has(host), JSON.stringify(app.model.camera) === camera];
+      app.cards.get(id).head.querySelector(".cv-add").click();
+      await frames();
+      const added = count();
+      app.commands.deleteItems([app.tabs.selectedId()]);
+      await frames();
+      const closed = count();
+      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      await waitFor(() => !app.model.under.size, "spread");
+      return { joined, switched, added, closed, apart: count() };
+    });
+    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1], apart: [3, 0] });
+  });
+
   it("draws a resting page at real size, without scaling it", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Flat", "#eff");
@@ -594,7 +624,7 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       return { beside, auto, navigated, full, bigger, reset: z(), others: Math.round(app.panels.zoomOf(gBrowser.tabs[0]) * 100) };
     });
-    assert.deepEqual(r, { beside: "cv-title", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
+    assert.deepEqual(r, { beside: "cv-add", auto: 118, navigated: 118, full: 100, bigger: [125, "125%"], reset: 118, others: 118 });
   });
 
   it("zooms only the page with Firefox's shortcuts and ctrl+shift+wheel", async () => {
@@ -1894,6 +1924,31 @@ describe("canvasfox on official Firefox", () => {
       return { rect: [card.x, card.y, card.w, card.h].map(Math.round), zoom: card.zoom, group: tab.group?.label, all: app.cards.size === gBrowser.tabs.length, overview };
     });
     assert.deepEqual(r, { rect: [1234, -567, 500, 333], zoom: 1.1, group: "Work", all: true, overview: true });
+  });
+
+  it("keeps tabs inside one page after a restart", { timeout: 180000 }, async () => {
+    await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const child = await addPage("Child", "#fee", first);
+      app.render();
+      app.select(app.tabs.idOf(child));
+      await frames();
+    });
+    await browser.restart();
+    const r = await browser.run(async () => {
+      await waitFor(() => app, "app ready");
+      await waitFor(() => gBrowser.tabs.some(t => t.label === "Child"), "tabs restored");
+      app.render();
+      const names = map => [...map.keys()].map(id => app.tabs.get(id).label);
+      const kept = [names(app.model.cards).includes("Child"), names(app.model.under)];
+      Services.prefs.clearUserPref("canvasfox.pageTabs");
+      await waitFor(() => !app.model.under.size, "spread");
+      return kept;
+    });
+    assert.deepEqual(r, [true, ["Host"]]);
   });
 
   it("labels an arrow with the clicked link and keeps where a clipping came from", async () => {

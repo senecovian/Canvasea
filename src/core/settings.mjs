@@ -23,6 +23,7 @@ export const SETTINGS = [
   { key: "pageButtons", section: "Pages", label: "Page buttons", fallback: "always", options: [["always", "Always"], ["hover", "On hover"], ["hide", "Hidden"]] },
   { key: "farClick", section: "Pages", label: "Click pages when zoomed out", fallback: true, options: ON },
   { key: "followTabs", section: "Pages", label: "Go to links opened in new tabs", fallback: false, options: ON },
+  { key: "pageTabs", section: "Pages", label: "Tabs inside pages", note: "new tabs from a page stay in it", fallback: false, options: ON },
   { key: "arrows", section: "Pages", label: "Link arrows", fallback: true, options: ON },
   { key: "live", section: "Pages", label: "Pages kept running", note: "more uses more memory", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "tabs", section: "Bars", label: "Tab bar", fallback: "hide", options: [["hide", "Hide"], ["auto", "Auto"], ["show", "Show"]] },

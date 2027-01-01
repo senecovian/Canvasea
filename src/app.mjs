@@ -3,7 +3,7 @@ import { CARD } from "./core/layout.mjs";
 import { browsing, restZoom } from "./core/view.mjs";
 import { createTabs } from "./bridge/tabs.mjs";
 import { createPanels } from "./bridge/panels.mjs";
-import { restored, saveRect } from "./bridge/persist.mjs";
+import { restored } from "./bridge/persist.mjs";
 import { applyTabBar } from "./bridge/tabbar.mjs";
 import { hookZoom } from "./bridge/zoom.mjs";
 import { watchSources } from "./bridge/source.mjs";
@@ -23,6 +23,7 @@ import { createNews } from "./control/news.mjs";
 import { createNotes } from "./control/notes.mjs";
 import { createPaint } from "./control/paint.mjs";
 import { createRender } from "./control/render.mjs";
+import { createStacks } from "./control/stacks.mjs";
 import { attachSync } from "./control/sync.mjs";
 import { attachPointer } from "./input/pointer.mjs";
 import { attachHold } from "./input/hold.mjs";
@@ -67,14 +68,8 @@ export function createApp(win, board) {
     return { w: Math.max(CARD.minW, Math.round(w)), h: Math.max(CARD.minH, Math.round(h)) };
   };
 
-  app.save = ids => {
-    for (const id of ids) {
-      const tab = tabs.get(id);
-      if (tab) {
-        saveRect(tab, model.cards.get(id));
-      }
-    }
-  };
+  app.stacks = createStacks(app);
+  app.save = app.stacks.save;
 
   app.setCamera = camera => {
     model.camera = camera;

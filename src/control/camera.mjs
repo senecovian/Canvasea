@@ -85,6 +85,7 @@ export function createCamera(app) {
     comfortable: id => model.cards.has(id) && comfortable(model.camera, ...measure(id)),
     at: (id, k = rest()) => clear(focusCamera(...measure(id), k), model.cards.get(id)),
     focus(id, k = atRest(model.camera.k, rest()) ?? rest()) {
+      app.stacks.front(id);
       if (!model.cards.has(id)) {
         return Promise.resolve();
       }

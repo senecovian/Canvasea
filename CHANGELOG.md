@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.26.1
+
+### Added
+
+- **Tabs inside pages**: a new setting under Pages, off by default. Links that open a new tab stay in the same page, and **+** adds a tab to it. Turning it off gives every tab its own page again.
+
 ## 1.4.26
 
 ### Fixed
