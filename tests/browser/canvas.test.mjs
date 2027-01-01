@@ -624,18 +624,23 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { steps: [118, 125, 110, 118, 125, 110, 118, 125, 110, 118], still: true, far: true });
   });
 
-  it("closes every tab on the second click", async () => {
+  it("closes every tab but pinned ones on one click of the bin", async () => {
     const r = await browser.run(async () => {
       await addPage("A", "#fdd");
-      await addPage("B", "#dfd");
+      const kept = await addPage("B", "#dfd");
       app.render();
-      const button = app.stage.hud.el.querySelector('[data-cmd="closeAll"]');
+      gBrowser.pinTab(kept);
+      const button = app.stage.hud.el.querySelector('[data-cmd="closeTabs"]');
+      const last = [...app.stage.hud.el.querySelectorAll(".cv-piece:not([hidden])")].at(-1);
+      const alone = last.contains(button) && last.childElementCount === 1;
       button.click();
-      const asked = [button.textContent, gBrowser.tabs.length];
+      const pinned = gBrowser.tabs.length === 1 && gBrowser.tabs[0] === kept;
+      gBrowser.unpinTab(kept);
+      app.render();
       button.click();
-      return { asked, tabs: gBrowser.tabs.length, cards: app.cards.size, label: button.textContent };
+      return { alone, pinned, tabs: gBrowser.tabs.length, cards: app.cards.size };
     });
-    assert.deepEqual(r, { asked: ["Close 3 tabs?", 3], tabs: 1, cards: 1, label: "Close all" });
+    assert.deepEqual(r, { alone: true, pinned: true, tabs: 1, cards: 1 });
   });
 
   it("types, paints, undoes and saves a note", async () => {
@@ -747,12 +752,12 @@ describe("canvasfox on official Firefox", () => {
       const out = { alone, first: seen(), names: named(), menu: await menu() };
       app.commands.settings();
       app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
-      await waitFor(() => app.settings.toolbarHidden === "zoom,closeAll,help", "zoom hidden");
+      await waitFor(() => app.settings.toolbarHidden === "zoom,help", "zoom hidden");
       app.commands.settings();
       out.noZoom = seen();
       out.more = await menu();
       await set("toolbarHidden", "");
-      out.all = seen().endsWith("closeAll,help,settings,more") && !hud.button("more").hidden;
+      out.all = seen().endsWith("help,settings,more,closeTabs") && !hud.button("more").hidden;
       await set("toolbarLabels", "icons");
       out.icons = named();
       await set("toolbarLabels", "all");
@@ -773,11 +778,11 @@ describe("canvasfox on official Firefox", () => {
     });
     assert.deepEqual(r, {
       alone: "tidy",
-      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more",
+      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,settings,more,closeTabs",
       names: "New,Note,Draw,85%",
-      menu: ["Close all", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
-      noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more",
-      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Close all", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
+      menu: ["Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
+      noZoom: "newTab,newNote,draw,overview,find,tidy,settings,more,closeTabs",
+      more: ["Zoom out", "Page zoom or full size", "Zoom in", "Keyboard shortcuts", "Clear notes and drawings", "Customize toolbar"],
       all: true,
       icons: "85%",
       tall: 48,
@@ -1254,9 +1259,26 @@ describe("canvasfox on official Firefox", () => {
       const box = app.model.cards.get(app.tabs.idOf(opened));
       const { x, k } = app.model.camera;
       const centred = Math.abs((box.x + box.w / 2) * k + x - app.stage.size().w / 2) < 2;
-      return { stayed, went, centred };
+      Services.prefs.setBoolPref("canvasfox.followTabs", true);
+      await waitFor(() => app.settings.followTabs, "setting on");
+      await app.camera.focus(id);
+      await frames();
+      await press(1, 0);
+      const middle = ![tab, opened].includes(gBrowser.selectedTab);
+      await app.camera.focus(id);
+      await frames();
+      const count = gBrowser.tabs.length;
+      const menu = document.getElementById("contentAreaContextMenu");
+      const [x0, y0] = at(tab.linkedBrowser);
+      window.synthesizeMouseEvent("contextmenu", x0, y0, { button: 2, clickCount: 1 }, { isDOMEventSynthesized: true });
+      await waitFor(() => menu.state === "open", "link menu");
+      menu.activateItem(document.getElementById("context-openlinkintab"));
+      await waitFor(() => gBrowser.tabs.length > count, "opened from the menu");
+      await waitFor(() => gBrowser.selectedTab !== tab, "went there from the menu");
+      Services.prefs.clearUserPref("canvasfox.followTabs");
+      return { stayed, went, centred, middle };
     });
-    assert.deepEqual(r, { stayed: true, went: true, centred: true });
+    assert.deepEqual(r, { stayed: true, went: true, centred: true, middle: true });
   });
 
   it("selects and moves pages, notes and drawings together", async () => {

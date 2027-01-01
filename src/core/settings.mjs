@@ -21,6 +21,7 @@ export const SETTINGS = [
   { key: "zoom", section: "Pages", label: "Canvas zoom when browsing", fallback: 85, options: [[70, "70%"], [80, "80%"], [85, "85%"], [90, "90%"], [100, "100%"]] },
   { key: "pageButtons", section: "Pages", label: "Page buttons", fallback: "always", options: [["always", "Always"], ["hover", "On hover"], ["hide", "Hidden"]] },
   { key: "farClick", section: "Pages", label: "Click pages when zoomed out", fallback: true, options: ON },
+  { key: "followTabs", section: "Pages", label: "Go to links opened in new tabs", fallback: false, options: ON },
   { key: "arrows", section: "Pages", label: "Link arrows", fallback: true, options: ON },
   { key: "live", section: "Pages", label: "Pages kept running", note: "more uses more memory", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "tabs", section: "Bars", label: "Tab bar", fallback: "hide", options: [["hide", "Hide"], ["auto", "Auto"], ["show", "Show"]] },
@@ -29,7 +30,7 @@ export const SETTINGS = [
   { key: "toolbarLayout", section: "Bars", label: "Toolbar layout", fallback: "pieces", options: [["pieces", "Pieces"], ["one", "One bar"]] },
   { key: "toolbarLabels", section: "Bars", label: "Toolbar labels", fallback: "main", options: [["main", "Main buttons"], ["all", "All"], ["icons", "Icons only"]] },
   { key: "toolbarSize", section: "Bars", label: "Toolbar size", fallback: "medium", options: [["small", "Small"], ["medium", "Medium"], ["large", "Large"]] },
-  { key: "toolbarHidden", section: "Bars", label: "Toolbar buttons", fallback: "closeAll,help", parts: CHOICES },
+  { key: "toolbarHidden", section: "Bars", label: "Toolbar buttons", fallback: "help", parts: CHOICES },
 ];
 
 export const valid = (key, value) => {

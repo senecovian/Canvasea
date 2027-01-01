@@ -93,7 +93,7 @@ Before a separate copy is used, setup checks the Firefox download against Mozill
 1. **Zoom out** with `Ctrl`+wheel. Your tabs are pages on a canvas.
 2. **Go to a page** by clicking it when zoomed far out, or by double-clicking its title.
 3. **Move a page** by dragging its title. Resize it from the bottom-right corner.
-4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow, and you go straight to it. Middle-click opens it in the background instead.
+4. **Follow a link** with `Ctrl`+click. It opens beside the page, joined by an arrow, and you go straight to it. Middle-click opens it in the background instead (**Go to links opened in new tabs** in Settings takes you there too).
 5. **Right-click the canvas** for notes, drawing and everything else. While **Draw** is on, right-drag moves the canvas and `Shift`+right-click opens this menu.
 
 To bring your bookmarks and passwords along, open **Settings** (the sliders icon on the toolbar) and choose **Import from another browser**.
@@ -228,6 +228,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Canvas zoom when browsing | 70%, 80%, **85%**, 90%, 100% |
 | Page buttons (back, forward, reload) | **Always**, On hover, Hidden |
 | Click pages when zoomed out | **On**, Off |
+| Go to links opened in new tabs (middle-click or the link's menu) | On, **Off** |
 | Link arrows | **On**, Off |
 | Pages kept running | 4, **10**, 20 |
 
@@ -239,7 +240,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Toolbar layout | **Pieces**, One bar |
 | Toolbar labels | **Main buttons**, All, Icons only |
 | Toolbar size | Small, **Medium**, Large |
-| Toolbar buttons | show or hide each one; hidden ones move into the `⋯` menu (**Close all** and **Shortcuts** start there) |
+| Toolbar buttons | show or hide each one; hidden ones move into the `⋯` menu (**Shortcuts** starts there) |
 
 **Pages kept running** is how many nearby pages keep running at once. The others show a still picture or an icon until you get close. Lower it if things feel slow.
 

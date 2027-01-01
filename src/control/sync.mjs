@@ -13,10 +13,11 @@ export function attachSync(app) {
   let aimed = null;
 
   const follow = (tab, id) => {
-    if (tab.openerTab !== followed?.tab || win.performance.now() > followed.until) {
+    if (tab.openerTab && tab.openerTab === followed?.tab && win.performance.now() <= followed.until) {
+      followed = null;
+    } else if (!app.settings.followTabs || !tab.openerTab?.selected) {
       return;
     }
-    followed = null;
     win.setTimeout(() => {
       app.render();
       camera.focus(id);

@@ -67,11 +67,6 @@ export function createHud(doc) {
       many = count > 1;
       apply();
     },
-    setCloseAll(count) {
-      buttons.closeAll.classList.toggle("cv-armed", !!count);
-      setText(names.closeAll, count ? `Close ${count} ${count === 1 ? "tab" : "tabs"}?` : "Close all");
-      fit();
-    },
     setDrawing(on) {
       buttons.draw.classList.toggle("cv-on", on);
       buttons.draw.setAttribute("aria-pressed", String(on));

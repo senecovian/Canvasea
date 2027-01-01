@@ -7,6 +7,9 @@
 - The picture of your Firefox theme can be the canvas background, animated ones too. Settings: **Background**, Theme.
 - **Theme picture** in Settings: Fill shows one large picture, Repeat keeps it sharp at its own size.
 
+- **Go to links opened in new tabs** in Settings: middle-click and Open Link in New Tab take you to the new page. Off by default.
+- A bin at the right end of the toolbar closes all tabs at once, without asking. Pinned tabs stay. It replaces **Close all**.
+
 ### Changed
 
 - **Settings** are in new groups, with switches for on and off and clearer names. **Reset settings** asks for a second click.

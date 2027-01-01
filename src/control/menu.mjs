@@ -105,15 +105,12 @@ export function createMenu(app) {
     return popup;
   };
 
-  const button = ({ id, name, title, keys }) => {
+  const button = ({ id, title, keys }) => {
     if (id === "pageList") {
       return [title, pageList()];
     }
     const key = keysOf(app.keymap, id)[0] ?? keys;
-    const count = commands.closable().length;
-    return id === "closeAll"
-      ? [name, [[`Close ${count} ${count === 1 ? "tab" : "tabs"}`, () => commands.closeTabs()]], !count]
-      : [title, () => commands[id](), false, key && showKey(key, win.navigator.platform.startsWith("Mac"))];
+    return [title, () => commands[id](), false, key && showKey(key, win.navigator.platform.startsWith("Mac"))];
   };
 
   return {
