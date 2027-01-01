@@ -22,7 +22,7 @@
 > Canvasfox is still under development. I'm daily driving it to find and fix bugs. It's usable, but expect some issues (mainly performance related) and frequent updates.
 
 > [!NOTE]
-> Designed & directed by [Senecovian](https://github.com/senecovian) • development assisted by AI.
+> Designed and directed by [Senecovian](https://github.com/senecovian), with AI-assisted development.
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
 > - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
 > - **Checked download.** Setup checks Firefox against Mozilla's checksum, and on Windows also its signature.
