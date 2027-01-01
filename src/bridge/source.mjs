@@ -31,6 +31,8 @@ export function watchSources(win, idOf) {
     }
     if (detail.kind === "link") {
       sources.link(idOf(tab), detail.text, Date.now());
+    } else if (detail.kind === "drag") {
+      sources.drag(idOf(tab), detail, Date.now());
     } else {
       sources.text(detail, Date.now());
     }

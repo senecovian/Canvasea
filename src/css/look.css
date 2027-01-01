@@ -65,6 +65,10 @@
   background: var(--cv-accent);
 }
 
+.cv-prompts {
+  z-index: 2147483644;
+}
+
 .cv-map {
   position: absolute;
   z-index: 2147483645;

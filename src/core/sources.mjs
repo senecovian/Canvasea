@@ -8,7 +8,20 @@ const flat = text => (text ?? "").replace(/\s+/g, " ").trim();
 export function createSources() {
   const links = new Map();
   let texts = [];
-  return {
+  let dragged = null;
+  const sources = {
+    drag(id, { href, text }, now) {
+      dragged = { id, href, text, at: now };
+    },
+    dropped(href, now) {
+      const hit = dragged;
+      dragged = null;
+      if (hit?.href !== href || now - hit.at >= TEXT_MS) {
+        return null;
+      }
+      sources.link(hit.id, hit.text, now);
+      return hit.id;
+    },
     link(id, text, now) {
       const label = flat(text).slice(0, LABEL);
       if (label) {
@@ -32,4 +45,5 @@ export function createSources() {
       return hit ? { url: hit.url, title: hit.title || hit.url } : null;
     },
   };
+  return sources;
 }

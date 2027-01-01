@@ -1296,6 +1296,33 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, [[3, 1, "Three", true], [3, 0, "Host", true], [2, 0]]);
   });
 
+  it("opens a link dragged out of a page as its own page with an arrow", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      const html = '<title>Hub</title><a href="https://example.invalid/tide">Read the <b>tide</b> table</a>';
+      const hub = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+      await waitFor(() => hub.label === "Hub", "hub");
+      gBrowser.selectedTab = hub;
+      app.render();
+      const drop = async drag => {
+        if (drag) {
+          hub.linkedBrowser.messageManager.loadFrameScript("data:,content.document.querySelector('b').dispatchEvent(new content.DragEvent('dragstart',{bubbles:true,composed:true}))", false);
+          await sleep(300);
+        }
+        const dataTransfer = new DataTransfer();
+        dataTransfer.setData("text/uri-list", "https://example.invalid/tide");
+        const old = new Set(gBrowser.tabs);
+        app.stage.under.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer, clientX: 300, clientY: 300 }));
+        const tab = await waitFor(() => gBrowser.tabs.find(t => !old.has(t)), "dropped tab");
+        app.render();
+        const card = app.model.cards.get(app.tabs.idOf(tab));
+        return [!!card && !card.stack, card?.from === app.stacks.card(app.tabs.idOf(hub)).uid, card?.via];
+      };
+      return [await drop(true), await drop(false)];
+    });
+    assert.deepEqual(r, [[true, true, "Read the tide table"], [true, false, null]]);
+  });
+
   it("offers other layouts on a right-click of Tidy", async () => {
     const r = await browser.run(async () => {
       await addPage("A", "#fee");
@@ -1787,7 +1814,18 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const prompt = () => app.stage.prompts.querySelector(".cv-ghost:not(.cv-poof)");
       const shown = [!!prompt(), app.stage.ghosts.childElementCount, app.stage.links.el.querySelectorAll(".cv-gapped").length];
-      prompt().querySelector(".cv-ghost-restore").click();
+      const button = prompt().querySelector(".cv-ghost-restore");
+      const spot = button.getBoundingClientRect();
+      const { head } = [...app.cards.values()][0];
+      const style = head.getAttribute("style");
+      head.hidden = false;
+      Object.assign(head.style, { translate: "none", transform: "none", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "auto", zIndex: 99999 });
+      const onTop = document.elementFromPoint(spot.x + spot.width / 2, spot.y + spot.height / 2) === button;
+      head.setAttribute("style", style);
+      if (!onTop) {
+        throw new Error("prompt is under a page title");
+      }
+      button.click();
       const back = await waitFor(() => gBrowser.tabs.find(t => t.label === "Leaf"), "restored");
       await waitFor(() => !app.stage.prompts.childElementCount, "ghost gone");
       app.render();

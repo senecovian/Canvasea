@@ -8,7 +8,9 @@ export class CanvasfoxSourceChild extends JSWindowActorChild {
       if (text.trim()) {
         this.sendAsyncMessage("Canvasfox:Source", { kind: "text", text: text.slice(0, TEXT_MAX) });
       }
-      return;
+      if (event.type === "copy") {
+        return;
+      }
     }
     if (event.type === "auxclick" && event.button !== 1) {
       return;
@@ -20,11 +22,15 @@ export class CanvasfoxSourceChild extends JSWindowActorChild {
     if (!link) {
       return;
     }
+    const text = (link.innerText?.trim() || link.getAttribute("aria-label") || link.title || link.querySelector("img[alt]")?.alt || "").slice(0, TEXT_MAX);
+    if (event.type === "dragstart") {
+      this.sendAsyncMessage("Canvasfox:Source", { kind: "drag", text, href: String(link.href?.baseVal ?? link.href) });
+      return;
+    }
     const target = link.getAttribute("target") || this.document.querySelector("base[target]")?.getAttribute("target") || "";
     const elsewhere = event.type === "contextmenu" || event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || !SAME.includes(target);
     if (elsewhere) {
-      const text = link.innerText?.trim() || link.getAttribute("aria-label") || link.title || link.querySelector("img[alt]")?.alt || "";
-      this.sendAsyncMessage("Canvasfox:Source", { kind: "link", text: text.slice(0, TEXT_MAX) });
+      this.sendAsyncMessage("Canvasfox:Source", { kind: "link", text });
     }
   }
 }
