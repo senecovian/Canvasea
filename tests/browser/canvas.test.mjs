@@ -1210,6 +1210,7 @@ describe("canvasfox on official Firefox", () => {
       const scroller = await waitFor(() => [doc().scrollingElement, ...doc().querySelectorAll("*")].find(e => e.scrollHeight > e.clientHeight + 50 && /auto|scroll/.test(doc().defaultView.getComputedStyle(e).overflowY)), "scrollable area");
       await frames();
       const before = { ...app.model.camera };
+      await sleep(450);
       wheel(tab.linkedBrowser, 200);
       await waitFor(() => scroller.scrollTop > 0, "settings page scrolled").catch(() => null);
       const scrolled = scroller.scrollTop > 0;
