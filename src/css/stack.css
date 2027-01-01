@@ -4,14 +4,13 @@
 
 .cv-head.cv-stacked {
   .cv-icon,
-  .cv-title,
-  .cv-site {
+  .cv-title {
     display: none;
   }
 
   .cv-tabs {
     display: flex;
-    flex: 1;
+    flex: 0 1 auto;
     gap: 4px;
     min-width: 0;
     overflow: clip;
@@ -32,6 +31,10 @@
   &[aria-current] {
     background: var(--cv-glass);
     color: var(--cv-text);
+  }
+
+  &[aria-current] {
+    font-weight: 600;
   }
 }
 
