@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.20.1
+
+### Fixed
+
+- If you read the changes before updating, they no longer pop up again after the restart.
+
 ## 1.4.20
 
 ### Added

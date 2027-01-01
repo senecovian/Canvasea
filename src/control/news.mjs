@@ -26,12 +26,16 @@ export function createNews(app) {
     stage.toast.show(message, "Try again", retry);
   };
 
-  const install = async source => {
+  const install = async (source, read) => {
     stage.toast.show("Downloading the update\u2026");
     try {
-      say(await checkUpdate(source, true));
+      const result = await checkUpdate(source, true);
+      if (read && ready(result)) {
+        markSeen(read);
+      }
+      say(result);
     } catch (error) {
-      failed(error, "Could not download the update.", () => install(source));
+      failed(error, "Could not download the update.", () => install(source, read));
     }
   };
 
@@ -59,7 +63,7 @@ export function createNews(app) {
         }
         const list = await readNotes(source).then(log => releases(log, offer.current, offer.version), () => []);
         stage.toast.close();
-        open({ title: `Canvasfox ${offer.version} is available`, list, yes: "Update", no: "Not now", run: () => install(source) });
+        open({ title: `Canvasfox ${offer.version} is available`, list, yes: "Update", no: "Not now", run: () => install(source, list.length && offer.version) });
       } catch (error) {
         if (manual) {
           failed(error, "Could not check for updates. Check your connection.", () => news.check(source, true));

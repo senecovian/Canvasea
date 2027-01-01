@@ -92,6 +92,7 @@ describe("self update", () => {
         await new Promise(r => setTimeout(r, 50));
       }
       const found = [...stage.toast.el.children].filter(e => !e.hidden).map(e => e.textContent);
+      const read = Services.prefs.getStringPref("canvasfox_version");
       Services.prefs.setStringPref("canvasfox_version", "0.9.0");
       await Canvasfox.get(window).news.whatsNew({ notes: source.notes });
       const news = [stage.popup, panel.querySelector("h2").textContent.startsWith("What's new"), panel.querySelectorAll("li").length];
@@ -102,12 +103,13 @@ describe("self update", () => {
       await IOUtils.writeUTF8(other, "9.0.1\n");
       const forged = await installUpdate("9.0.0", app, { ...source, version: PathUtils.toFileURI(other) });
       const result = await installUpdate("0.3.0", app, source);
-      return { key, offered, news, forged, same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
+      return { key, offered, read, news, forged, same, kept, back, result, failed, found, current: /^Canvasfox [\d.]+ is up to date\.$/.test(current[0]) && current.length === 1, staged: await IOUtils.exists(PathUtils.join(app, "canvasfox.new", "marker.txt")) };
     });
     assert.deepEqual(r, {
       same: null,
       kept: null,
       offered: ["news", "Canvasfox 9.0.0 is available", "New thing"],
+      read: "9.0.0",
       news: ["news", true, 1],
       forged: { version: "9.0.1", rejected: true },
       back: { version: "9.0.0" },
