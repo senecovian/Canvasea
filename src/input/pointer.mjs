@@ -162,6 +162,7 @@ export function attachPointer(app) {
     const zoom = target.closest("[data-zoom]")?.dataset.zoom;
     const card = target.closest("[data-id]");
     const nav = target.closest("[data-nav]")?.dataset.nav;
+    const away = target.closest(".cv-head") && Number(card.dataset.id) !== tabs.selectedId();
     if (event.detail && target.closest("button") && !target.closest(".cv-panel, .cv-paintbar")) {
       under.focus();
     }
@@ -183,7 +184,7 @@ export function attachPointer(app) {
     } else if (target.closest(".cv-dot")) {
       tabs.recolor(groupFrom(target));
     }
-    if (!cmd && app.browsing && !app.paint.drawing && under.ownerDocument.activeElement === under && target.closest("button:not(.cv-ghost-restore)")) {
+    if (!cmd && !away && app.browsing && !app.paint.drawing && under.ownerDocument.activeElement === under && target.closest("button:not(.cv-ghost-restore)")) {
       tabs.focusPage();
     }
   });
