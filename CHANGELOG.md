@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.29.2
+
+### Changed
+
+- **Ctrl+W** closes the tabs inside a page one by one and stays in that page. With one tab left, it closes the page.
+
 ## 1.4.29.1
 
 ### Fixed

@@ -16,6 +16,17 @@ export function createStacks(app) {
     return stack ? [...cards, ...under].filter(([, c]) => c.stack === stack).map(([each]) => each) : [id];
   };
 
+  const heir = ids => {
+    const current = tabs.selectedId();
+    if (!ids.includes(current)) {
+      return undefined;
+    }
+    const mates = members(current);
+    const list = app.list.map(i => i.id).filter(id => mates.includes(id));
+    const at = list.indexOf(current);
+    return [...list.slice(at + 1), ...list.slice(0, at).reverse()].find(id => !ids.includes(id) && tabs.get(id));
+  };
+
   const save = ids => {
     for (const id of ids) {
       const own = card(id);
@@ -71,6 +82,8 @@ export function createStacks(app) {
     save(stacked.map(([id]) => id));
   };
 
+  tabs.onLeave(id => heir([id]));
+
   return {
     card,
     frontOf,
@@ -100,11 +113,7 @@ export function createStacks(app) {
       front(tabs.selectedId());
     },
     stay(ids) {
-      const current = tabs.selectedId();
-      const mates = members(current);
-      const list = app.list.map(i => i.id).filter(id => mates.includes(id));
-      const at = list.indexOf(current);
-      const next = ids.includes(current) ? [...list.slice(at + 1), ...list.slice(0, at).reverse()].find(id => !ids.includes(id)) : undefined;
+      const next = heir(ids);
       if (next !== undefined) {
         app.select(next);
       }

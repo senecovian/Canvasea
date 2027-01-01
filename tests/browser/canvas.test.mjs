@@ -1272,6 +1272,30 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, [true, true, true, "Side"]);
   });
 
+  it("closes tabs inside a page one by one with ctrl+w, then the page", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      const other = await addPage("Other", "#fff");
+      app.render();
+      const host = await addPage("Host", "#eff");
+      app.render();
+      const mates = [host, await addPage("Two", "#fee", host), await addPage("Three", "#efe", host)];
+      app.render();
+      gBrowser.moveTabToEnd(other);
+      await app.camera.focus(app.tabs.idOf(mates[1]));
+      await frames();
+      const camera = JSON.stringify(app.model.camera);
+      const steps = [];
+      for (let i = 0; i < 3; i++) {
+        document.getElementById("cmd_close").doCommand();
+        await sleep(250);
+        steps.push([app.model.cards.size, app.model.under.size, gBrowser.selectedTab.label, JSON.stringify(app.model.camera) === camera]);
+      }
+      return steps.map((s, i) => (i < 2 ? s : s.slice(0, 2)));
+    });
+    assert.deepEqual(r, [[3, 1, "Three", true], [3, 0, "Host", true], [2, 0]]);
+  });
+
   it("offers other layouts on a right-click of Tidy", async () => {
     const r = await browser.run(async () => {
       await addPage("A", "#fee");
