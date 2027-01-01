@@ -17,8 +17,10 @@ export function createSettingsPanel(doc) {
   const named = ({ key, label, note }, ...kids) =>
     h(doc, "div", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "div", { class: "cv-count" }, ...(note ? [note] : []), ...kids));
   const link = ([id, text]) => h(doc, "button", { class: "cv-wide", "data-link": id }, text);
-  const toggle = ({ key, label }) =>
-    h(doc, "label", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "button", { class: "cv-switch", role: "switch", "data-toggle": key, "aria-label": label }));
+  const toggle = ({ key, label, note }) => {
+    const button = h(doc, "button", { class: "cv-switch", role: "switch", "data-toggle": key, "aria-label": label });
+    return h(doc, "label", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), note ? h(doc, "div", { class: "cv-count" }, note, button) : button);
+  };
   const field = setting => {
     const { key, label, count: { max, unit } } = setting;
     const input = h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label });

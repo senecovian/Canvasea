@@ -66,6 +66,16 @@ export function attachPopups(app) {
     }
   });
 
+  stage.news.el.addEventListener("click", event => {
+    const button = event.target.closest("[data-answer]");
+    if (button) {
+      close();
+      if (button.dataset.answer === "yes") {
+        app.news.accept();
+      }
+    }
+  });
+
   help.el.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (button?.dataset.reset) {

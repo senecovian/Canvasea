@@ -3,10 +3,10 @@ import { digest, KEY, signedFiles } from "../core/release.mjs";
 import { loadSettings } from "./settings.mjs";
 
 const { FileUtils } = ChromeUtils.importESModule("resource://gre/modules/FileUtils.sys.mjs");
-let checked = false;
 let looking = null;
 let ready = null;
 const UNSIGNED = "Canvasfox update: bad signature";
+const SEEN = "canvasfox_version";
 
 const get = async url => {
   const response = await fetch(url, { cache: "no-store" });
@@ -15,6 +15,13 @@ const get = async url => {
   }
   return response;
 };
+
+const text = async url => (await (await get(url)).text()).trim();
+export const installedVersion = () => text("chrome://canvasfox/content/version.txt");
+export const readNotes = source => text((source ?? channelSource(loadSettings().channel)).notes);
+export const seenVersion = () => Services.prefs.getStringPref(SEEN, "");
+export const markSeen = version => Services.prefs.setStringPref(SEEN, version);
+export const offline = () => Services.prefs.getBoolPref("canvasfox.offline", false);
 
 async function unlock(path) {
   if (!(await IOUtils.exists(path))) {
@@ -139,7 +146,7 @@ export async function installUpdate(current, app, source = channelSource("stable
 export const restart = () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit | Ci.nsIAppStartup.eRestart);
 
 async function look(channel, source, manual) {
-  const current = (await (await get("chrome://canvasfox/content/version.txt")).text()).trim();
+  const current = await installedVersion();
   const app = Services.dirsvc.get("GreD", Ci.nsIFile).path;
   const reinstall = !!ready;
   if (reinstall) {
@@ -164,23 +171,12 @@ export async function checkUpdate(source, manual) {
   return looking.done;
 }
 
-export const updateText = ({ current, version, blocked, rejected }) =>
-  !version
-    ? `Canvasfox ${current} is up to date.`
-    : rejected
-      ? `Canvasfox ${version} failed its signature check and was not installed.`
-      : blocked
-      ? `Canvasfox ${version} is out. Run the installer again to get it.`
-      : `Canvasfox ${version} is ready. Restart to use it.`;
-
-export async function update(win) {
-  if (checked) {
-    return;
+export async function peekUpdate(source, manual) {
+  if (ready) {
+    return { ...(await checkUpdate(source, manual)), ready: true };
   }
-  checked = true;
-  const result = await checkUpdate();
-  if (result.version) {
-    const button = { label: "Restart now", accessKey: "R", callback: restart };
-    win.gNotificationBox?.appendNotification("canvasfox-update", { label: updateText(result), priority: win.gNotificationBox.PRIORITY_INFO_MEDIUM }, result.blocked || result.rejected ? [] : [button]);
-  }
+  const { channel } = loadSettings();
+  const current = await installedVersion();
+  const version = await text((source ?? channelSource(channel)).version);
+  return { current, channel, version: wanted(version, current, manual && channel === "stable") ? version : null };
 }
