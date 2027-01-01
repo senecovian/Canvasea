@@ -22,6 +22,7 @@
 > Canvasfox is still under development.<br>It's usable and feature rich, but expect some issues and frequent updates.
 
 > [!NOTE]
+> Designed and directed by me, with AI assisted development.
 > - **Not a fork or a new browser.** It is a layer on official Firefox, and Firefox's own program files are not changed.
 > - **Firefox does the sensitive work.** Web pages, sandboxing and passwords are handled by Firefox, and its security updates come from Mozilla.
 > - **Checked download.** Setup checks Firefox against Mozilla's checksum, and on Windows also its signature.
