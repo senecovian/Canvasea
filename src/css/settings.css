@@ -48,10 +48,6 @@
     font-weight: 500;
   }
 
-  section > .cv-wide {
-    justify-self: start;
-  }
-
   @media (max-width: 940px) {
     grid-template-columns: auto;
   }
@@ -125,13 +121,13 @@
   grid-column: 1 / -1;
 }
 
-.cv-links-row [data-link="reset"] {
+.cv-links-row [data-link="import"] {
   margin-inline-start: auto;
+}
 
-  &.cv-asking {
-    background: #d6334a;
-    color: #fff;
-  }
+.cv-links-row .cv-asking {
+  background: #d6334a;
+  color: #fff;
 }
 
 .cv-wide {

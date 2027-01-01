@@ -1,10 +1,9 @@
 import { SETTINGS } from "../core/settings.mjs";
 import { h } from "./dom.mjs";
 
-const COLUMNS = [["Look", "Moving around", "Closing tabs", "Updates"], ["Pages", "Bars"]];
+const COLUMNS = [["Look", "Pages", "Closing tabs", "Updates"], ["Moving around", "Bars"]];
 const RESET = ["Reset settings", "Click again to reset"];
-const LINKS = [["help", "Keyboard shortcuts"], ["import", "Import from another browser"], ["reset", RESET[0]]];
-const EXTRA = { Updates: ["update", "Check for updates"] };
+const LINKS = [["update", "Check for updates"], ["help", "Keyboard shortcuts"], ["import", "Import from another browser"], ["reset", RESET[0]]];
 
 export function createSettingsPanel(doc) {
   const choice = (key, swatch, value, text) => {
@@ -44,7 +43,7 @@ export function createSettingsPanel(doc) {
     );
   };
   const column = names => h(doc, "div", { class: "cv-column" }, ...names.map(section));
-  const section = name => h(doc, "section", {}, h(doc, "h2", {}, name), ...SETTINGS.filter(s => s.section === name).map(row), ...(EXTRA[name] ? [link(EXTRA[name])] : []));
+  const section = name => h(doc, "section", {}, h(doc, "h2", {}, name), ...SETTINGS.filter(s => s.section === name).map(row));
   const links = h(doc, "div", { class: "cv-links-row" }, ...LINKS.map(link));
   const el = h(doc, "div", { class: "cv-panel cv-settings", role: "dialog", "aria-label": "Canvas settings", hidden: "" }, ...COLUMNS.map(column), links);
 
