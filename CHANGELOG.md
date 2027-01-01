@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.4.13.1
+## 1.4.14
 
 ### Added
 
-- Hold the mouse wheel down and scroll to zoom the canvas, like `Ctrl`+wheel. Off by default. Settings: **Hold wheel and scroll to zoom**.
+- Hold the mouse wheel down and scroll to zoom the canvas, like `Ctrl`+wheel. A middle-click on a link opens it when you let go, and Firefox's middle-button autoscroll is off. Settings: **Hold wheel and scroll to zoom**.
 
 ### Fixed
 

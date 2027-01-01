@@ -1921,7 +1921,7 @@ describe("canvasfox on official Firefox", () => {
     assert.equal(r, "file");
   });
 
-  it("zooms with the wheel held down only when the setting is on, and keeps middle-click", async () => {
+  it("zooms with the wheel held down unless the setting is off, and keeps middle-click", async () => {
     const r = await browser.run(async () => {
       const html = '<title>Hold</title><body style="height:3000px"><a href="about:blank" style="position:fixed;inset:0">go</a><script>onmousedown=()=>document.title="pressed"</script>';
       const tab = gBrowser.addTab(`data:text/html,${encodeURIComponent(html)}`, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
@@ -1980,7 +1980,7 @@ describe("canvasfox on official Firefox", () => {
       Services.prefs.clearUserPref("canvasfox.holdZoom");
       return { standard, quiet, released, pan, off };
     });
-    assert.deepEqual(r, { standard: false, quiet: true, released: true, pan: [true, 20], off: true });
+    assert.deepEqual(r, { standard: true, quiet: true, released: true, pan: [true, 20], off: true });
   });
 
   it("keeps panning when a page slides under the pointer", async () => {

@@ -13,7 +13,7 @@ export const SETTINGS = [
   { key: "edgePan", section: "Canvas", label: "Pan at edges when dragging", fallback: true, options: ON },
   { key: "farClick", section: "Canvas", label: "Click pages when zoomed out", fallback: true, options: ON },
   { key: "wheel", section: "Canvas", label: "Scroll on empty canvas", fallback: "pan", options: [["pan", "Pan"], ["zoom", "Zoom"]] },
-  { key: "holdZoom", section: "Canvas", label: "Hold wheel and scroll to zoom", fallback: false, options: ON },
+  { key: "holdZoom", section: "Canvas", label: "Hold wheel and scroll to zoom", fallback: true, options: ON },
   { key: "snap", section: "Canvas", label: "Snap to line up", fallback: true, options: ON },
   { key: "minimap", section: "Canvas", label: "Map when zoomed out", fallback: true, options: ON },
   { key: "arrows", section: "Canvas", label: "Link arrows", fallback: true, options: ON },
