@@ -19,7 +19,7 @@
 </p>
 
 > [!WARNING]
-> Canvasfox is still under development. I'm daily driving it to find and fix bugs. It's usable, but expect some issues (mainly performance related) and frequent updates.
+> Canvasfox is still under development. It's completely usable and feature rich, but expect some issues and frequent updates.
 
 > [!NOTE]
 > Designed and directed by [Senecovian](https://github.com/senecovian), with AI-assisted development.
