@@ -21,6 +21,8 @@ const CHANGE_EVENTS = [
 
 const { SessionStore } = ChromeUtils.importESModule("moz-src:///browser/components/sessionstore/SessionStore.sys.mjs");
 
+const LOAD_GAP_MS = 150;
+
 export function createTabs(win) {
   const ids = new WeakMap();
   const byId = new Map();
@@ -72,6 +74,15 @@ export function createTabs(win) {
       if (tab) {
         win.gBrowser.selectedTab = tab;
       }
+    },
+    unloaded: () => all().filter(t => t.hasAttribute("pending")),
+    loadAll() {
+      this.unloaded().forEach((tab, i) => win.setTimeout(() => {
+        if (live(tab) && tab.hasAttribute("pending")) {
+          win.gBrowser.insertBrowser(tab);
+          win.gBrowser.reloadTab(tab);
+        }
+      }, i * LOAD_GAP_MS));
     },
     open() {
       win.BrowserCommands.openTab();

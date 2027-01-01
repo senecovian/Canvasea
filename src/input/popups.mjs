@@ -1,4 +1,5 @@
 import { openImport } from "../bridge/import.mjs";
+import { installedVersion } from "../bridge/update.mjs";
 import { loadKeys, resetSettings, saveKeys, saveSetting } from "../bridge/settings.mjs";
 import { bindable, combo } from "../core/keys.mjs";
 import { valid } from "../core/settings.mjs";
@@ -73,6 +74,22 @@ export function attachPopups(app) {
       if (button.dataset.answer === "yes") {
         app.news.accept();
       }
+    }
+  });
+
+  app.about = async () => {
+    stage.about.fill(await installedVersion());
+    if (stage.popup !== "about") {
+      stage.show("about");
+    }
+    app.layout();
+  };
+
+  stage.about.el.addEventListener("click", event => {
+    const url = event.target.closest("[data-url]")?.dataset.url;
+    if (url) {
+      close();
+      app.tabs.openUrl(url);
     }
   });
 

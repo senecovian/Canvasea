@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.34
+
+### Added
+
+- **About Canvasfox** in the **⋯** menu.
+- **Load all pages** in the **⋯** menu loads every page not loaded yet, such as after a restart. A new setting under Pages, **Load all pages at startup**, does it every time. It is off by default.
+
+### Fixed
+
+- Right-clicking **Tidy** no longer tidies. It only opens the list of layouts.
+- Right-clicking or middle-clicking other canvas buttons no longer presses them.
+
 ## 1.4.33
 
 ### Added

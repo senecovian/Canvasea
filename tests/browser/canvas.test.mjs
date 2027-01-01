@@ -874,9 +874,9 @@ describe("canvasfox on official Firefox", () => {
       beside: "overview",
       first: "newTab,newNote,draw,overview,tidy,zoomOut,actual,zoomIn,find,help,settings,closeTabs,more",
       names: "New,Note,Draw,85%",
-      menu: ["Customize toolbar", "Clear notes and drawings"],
+      menu: ["About Canvasfox", "Customize toolbar", "Load all pages", "Clear notes and drawings"],
       noZoom: "newTab,newNote,draw,overview,tidy,find,help,settings,closeTabs,more",
-      more: ["Customize toolbar", "Zoom out", "Page zoom or full size", "Zoom in", "Clear notes and drawings"],
+      more: ["About Canvasfox", "Customize toolbar", "Zoom out", "Page zoom or full size", "Zoom in", "Load all pages", "Clear notes and drawings"],
       all: true,
       icons: "85%",
       tall: 48,
@@ -1366,6 +1366,42 @@ describe("canvasfox on official Firefox", () => {
       return out;
     });
     assert.deepEqual(r, { opened: [true, true, 1], lit: [true, false], tab: [2, true, false], plus: 3, page: [3, false, false] });
+  });
+
+  it("opens About from the more menu and ignores right clicks on buttons", async () => {
+    const r = await browser.run(async () => {
+      await addPage("A", "#eff");
+      await addPage("B", "#fee");
+      app.render();
+      await app.camera.overview();
+      const ids = [...app.model.cards.keys()];
+      Object.assign(app.model.cards.get(ids.at(-1)), { x: 9000, y: 7000 });
+      app.render();
+      const places = () => JSON.stringify([...app.model.cards.values()].map(c => [c.x, c.y]));
+      const before = places();
+      const rightClick = async el => {
+        const [x, y] = at(el);
+        for (const [type, buttons] of [["mousedown", 2], ["contextmenu", 2], ["mouseup", 0]]) {
+          window.synthesizeMouseEvent(type, x, y, { button: 2, buttons, clickCount: 1 }, { isDOMEventSynthesized: true });
+        }
+        await sleep(200);
+      };
+      await rightClick(app.stage.hud.button("tidy"));
+      const menu = await waitFor(() => document.getElementById("canvasfox-menu"), "ways");
+      const out = { still: places() === before, ways: menu.children.length > 3 };
+      menu.hidePopup();
+      const tabs = gBrowser.tabs.length;
+      await rightClick(app.stage.hud.button("closeTabs"));
+      await rightClick(app.stage.hud.button("newTab"));
+      out.tabs = gBrowser.tabs.length === tabs;
+      await app.about();
+      const panel = app.stage.about.el;
+      out.about = [app.stage.popup, /^Version \d/.test(panel.querySelector(".cv-about-version").textContent), panel.querySelectorAll("[data-url]").length];
+      panel.querySelector("[data-url]").click();
+      out.opened = [gBrowser.tabs.length - tabs, app.stage.popup];
+      return out;
+    });
+    assert.deepEqual(r, { still: true, ways: true, tabs: true, about: ["about", true, 3], opened: [1, null] });
   });
 
   it("drags a tab out of a page and a page into another as a tab, and undoes both", async () => {
@@ -2150,11 +2186,14 @@ describe("canvasfox on official Firefox", () => {
       app.save([ids[0]]);
       app.tabs.rename(app.tabs.group(ids), "Work");
       app.render();
+      Services.prefs.setBoolPref("canvasfox.loadAll", true);
     });
     await browser.restart();
     const r = await browser.run(async () => {
       await waitFor(() => app, "app ready");
       const tab = await waitFor(() => gBrowser.tabs.find(t => t.label === "Alpha"), "tab restored");
+      await waitFor(() => !app.tabs.unloaded().length, "loaded at startup");
+      Services.prefs.clearUserPref("canvasfox.loadAll");
       app.render();
       const card = app.model.cards.get(app.tabs.idOf(tab));
       const { w, h } = app.stage.size();
@@ -2183,11 +2222,19 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       const names = map => [...map.keys()].map(id => app.tabs.get(id).label);
       const kept = [names(app.model.cards).includes("Child"), names(app.model.under)];
+      const waiting = app.tabs.unloaded().length;
+      const rects = () => JSON.stringify([...app.model.cards, ...app.model.under].map(([id, c]) => [app.tabs.get(id).label, Math.round(c.x), Math.round(c.y)]).sort());
+      const placed = rects();
+      app.tabs.loadAll();
+      await waitFor(() => !app.tabs.unloaded().length, "all loaded");
+      await sleep(500);
+      app.render();
+      kept.push(rects() === placed, waiting > 0);
       Services.prefs.setBoolPref("canvasfox.pageTabs", false);
       await waitFor(() => !app.model.under.size, "spread");
       return kept;
     });
-    assert.deepEqual(r, [true, ["Host"]]);
+    assert.deepEqual(r, [true, ["Host"], true, true]);
   });
 
   it("labels an arrow with the clicked link and keeps where a clipping came from", async () => {

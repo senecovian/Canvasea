@@ -69,6 +69,7 @@ Canvas is always on. Layers inside `#tabbrowser-tabbox`: `#canvasfox` (z0: grid,
 | `view/group.mjs` `view/links.mjs` `css/links.css` | group frame and rename; parent-child arrows: a click on the line or label flies to the other end (back to the parent when on the child), hover names it; label only while the target's title is out of sight |
 | `core/toolbar.mjs` | toolbar buttons, pieces, hidden list, bar height and the room it needs at the top |
 | `view/hud.mjs` `view/settings.mjs` `view/hints.mjs` | toolbar, settings panel (centered), hint box |
+| `view/about.mjs` `css/about.css` | About popup (⋯ menu): version, author, links, licence |
 | `view/help.mjs` `view/minimap.mjs` `view/toast.mjs` | shortcut list with rebinding, map, message with Undo |
 | `bridge/styles.mjs` `view/look.mjs` | stylesheet loaded synchronously per window; theme, backdrop, grid and accent on `#tabbrowser-tabbox` |
 | `view/dom.mjs` | `h`, `place`, `setText` |
@@ -114,7 +115,9 @@ Linux and macOS: never run.
 - A separate copy must add nothing that looks like Firefox: `canvasfox.js` presets the once-only prefs for the private browsing shortcut, per-user `Firefox.lnk` and launch on login. Firefox still writes `Firefox.lnk` while `private_browsing.exe` exists, so setup (and the test copy) delete it; `Remove-Strays` removes ones already made.
 - Page zoom: per tab (`browser.zoom.siteSpecific` false). Default `1 / app.rest` (resting camera zoom: 85% -> 118%; `core/view.restZoom`: 100% after resting at full size, back to the setting once the canvas is below it), so text reads at normal size. Head buttons, Firefox's zoom shortcuts and Ctrl+Shift+wheel (page under the pointer, else the current one) set `card.zoom` (persisted); the % and Ctrl+0 reset. PDF viewer left alone.
 - HUD bin (`closeTabs`, left of ⋯, which is the rightmost button) closes every unpinned tab. With setting `askClose` (on) and two or more of them it asks for a second click within 4 s; hidden into the ⋯ menu it asks through a submenu.
-- ⋯ menu: Customize toolbar on top, hidden buttons, Clear at the bottom, nearest the pointer (director: it opens upwards).
+- Tabs Firefox has not loaded yet (`pending`): ⋯ menu Load all pages (`tabs.loadAll`, one every 150 ms); setting `loadAll` (off) does it after a restore.
+- Buttons react to the primary button only: chrome documents also fire `click` for right and middle (`view/stage.mjs` stops those).
+- ⋯ menu: About and Customize toolbar on top, hidden buttons, Load all pages, Clear at the bottom, nearest the pointer (director: it opens upwards).
 - Toolbar: `BUTTONS` in `core/toolbar.mjs` is the only list (pieces create, pages, view, selection, more; pages has the switcher, only with two or more pages, in tab order, its middle button opens the list, then Overview and Tidy). Setting `toolbarHidden` (comma list, zoom and pages count as one each) moves buttons to the ⋯ menu (`menu.more`); Settings and ⋯ stay. ⋯ and the canvas menu also have Clear notes and drawings (`edit.clearNotes`): only what crosses the view, or everything; one undo step. `hud.fit` drops labels, then wraps, when the bar is wider than the canvas. At the top (`toolbarPlace`, host `cv-bar`), `camera.clear` shifts focus and overview down by `headroom` so page titles stay visible.
 - Settings live in `app.settings`; pref change applies to every window. Toolbar tucks (`.cv-tuck`) per `toolbar`.
 - Default focus `FOCUS_K` 0.85 = `zoom` setting fallback; the % button toggles 1 (fit card = normal browser viewport). HUD tucks into a grip (`.cv-grip`) at k=1.

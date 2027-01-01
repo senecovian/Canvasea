@@ -1,6 +1,7 @@
 import { barHeight } from "../core/toolbar.mjs";
 import { INTERACT_K, project } from "../core/view.mjs";
 import { h, place } from "./dom.mjs";
+import { createAbout } from "./about.mjs";
 import { createFinder } from "./find.mjs";
 import { createHelp } from "./help.mjs";
 import { createHud } from "./hud.mjs";
@@ -35,11 +36,13 @@ export function createStage(doc, host) {
   const map = createMinimap(doc);
   const toast = createToast(doc);
   const news = createNewsPanel(doc);
-  const popups = { settings: panel, help, find: finder, news };
-  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, links.tip, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, news.el, hud.el);
+  const about = createAbout(doc);
+  const popups = { settings: panel, help, find: finder, news, about };
+  const over = h(doc, "div", { id: "canvasfox-top" }, cards, links.tags, links.tip, notes, guides, map.el, prompts, toast.el, panel.el, help.el, finder.el, news.el, about.el, hud.el);
   doc.documentElement.setAttribute("canvasfox", "");
   host.prepend(under);
   host.append(over);
+  host.addEventListener("click", event => event.button > 0 && (under.contains(event.target) || over.contains(event.target)) && event.stopImmediatePropagation(), true);
   let popup = null;
   let look = null;
   system(doc.defaultView).addEventListener("change", () => dress(host, look));
@@ -63,6 +66,7 @@ export function createStage(doc, host) {
     map,
     toast,
     news,
+    about,
     get popup() {
       return popup;
     },

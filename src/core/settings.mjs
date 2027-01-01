@@ -27,6 +27,7 @@ export const SETTINGS = [
   { key: "linkTabs", section: "Pages", label: "Links opened in a new tab", when: ({ pageTabs }) => pageTabs, fallback: "page", options: [["page", "Own page"], ["tab", "Tab in the page"]] },
   { key: "dropLinks", section: "Pages", label: "Links dropped on a page's title", when: ({ pageTabs }) => pageTabs, fallback: "tab", options: [["tab", "Tab in the page"], ["page", "Own page"]] },
   { key: "arrows", section: "Pages", label: "Link arrows", fallback: true, options: ON },
+  { key: "loadAll", section: "Pages", label: "Load all pages at startup", note: "uses more memory", fallback: false, options: ON },
   { key: "live", section: "Pages", label: "Pages kept running", note: "more uses more memory", fallback: 10, options: [[4, "4"], [10, "10"], [20, "20"]] },
   { key: "tabs", section: "Bars", label: "Tab bar", fallback: "hide", options: [["hide", "Hide"], ["auto", "Auto"], ["show", "Show"]] },
   { key: "toolbar", section: "Bars", label: "Toolbar", fallback: "auto", options: [["auto", "Auto-hide"], ["show", "Always"], ["hide", "Hidden"]] },

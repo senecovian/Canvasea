@@ -61,6 +61,11 @@ export function createMenu(app) {
     return ["Clear notes and drawings", [[`Only in view (${seen})`, () => commands.clearNotes(true), !seen], [`Everywhere (${every})`, () => commands.clearNotes(false)]], !every];
   };
 
+  const loading = () => {
+    const count = tabs.unloaded().length;
+    return [count ? `Load all pages (${count})` : "Load all pages", () => tabs.loadAll(), !count];
+  };
+
   const ways = () => WAYS.map(([way, label]) => [label, () => commands.arrange(way)]);
 
   const canvas = point => [
@@ -132,7 +137,7 @@ export function createMenu(app) {
   return {
     pages: () => drop("pageList", pageList()),
     more: () =>
-      drop("more", [["Customize toolbar", () => stage.popup === "settings" || commands.settings()], null, ...hiddenButtons(app.settings.toolbarHidden).map(button), clearing()]),
+      drop("more", [["About Canvasfox", () => app.about()], ["Customize toolbar", () => stage.popup === "settings" || commands.settings()], null, ...hiddenButtons(app.settings.toolbarHidden).map(button), loading(), clearing()]),
     itemsFor(target, point) {
       const id = app.pick(target, point);
       if (id !== null) {

@@ -169,6 +169,9 @@ export function createApp(win, board) {
   app.hint = createHints(app);
   app.camera.home();
   restored().then(() => {
+    if (app.settings.loadAll) {
+      tabs.loadAll();
+    }
     if (app.camera.atHome()) {
       app.render();
       app.camera.home();
