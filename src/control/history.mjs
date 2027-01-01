@@ -10,7 +10,8 @@ export function createHistory(app) {
   let future = [];
 
   const take = () => ({
-    cards: new Map([...model.cards].map(([id, card]) => [id, copy(card)])),
+    cards: new Map([...model.cards.keys(), ...model.under.keys()].map(id => [id, copy(model.cards.get(app.stacks.frontOf(id)) ?? model.under.get(id))])),
+    stacks: app.stacks.shape(),
     notes: new Map(notes.all().map(note => [note.id, { note, ...copy(note) }])),
     ink: notes.strokes(),
   });
@@ -22,10 +23,16 @@ export function createHistory(app) {
       .map(id => [id, a.notes.get(id) ?? null, b.notes.get(id) ?? null])
       .filter(([, from, to]) => !from || !to || !same(from, to));
     const ink = a.ink === b.ink ? null : [a.ink, b.ink];
-    return cards.length || changed.length || ink ? { cards, notes: changed, ink } : null;
+    const shared = (list, other) => list.filter(([id]) => other.cards.has(id));
+    const now = new Map(b.stacks);
+    const stacks = shared(a.stacks, b).some(([id, stack]) => now.get(id) !== stack) ? [shared(a.stacks, b), shared(b.stacks, a)] : null;
+    return cards.length || changed.length || ink || stacks ? { cards, notes: changed, ink, stacks } : null;
   };
 
   const apply = (patch, side) => {
+    if (patch.stacks) {
+      app.stacks.reshape(patch.stacks[side - 1].filter(([id]) => app.stacks.card(id)));
+    }
     for (const entry of patch.cards) {
       const card = model.cards.get(app.stacks.frontOf(entry[0]));
       if (card) {

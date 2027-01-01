@@ -70,6 +70,7 @@ export function createPanels(win) {
       panel.classList.remove("split-view-panel-active", "cv-page");
       win.gBrowser.canvasBrowsers.delete(tab.linkedBrowser);
       if (!tab.selected) {
+        tab.linkedBrowser.preserveLayers(false);
         tab.linkedBrowser.docShellIsActive = false;
       }
       return true;

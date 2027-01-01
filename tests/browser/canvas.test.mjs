@@ -841,8 +841,8 @@ describe("canvasfox on official Firefox", () => {
       };
       app.model.selection.clear();
       app.render();
-      const alone = [...hud.button("tidy").parentNode.children].map(b => b.dataset.cmd).join();
-      const out = { alone, first: seen(), names: named(), menu: await menu() };
+      const beside = hud.button("tidy").previousElementSibling.dataset.cmd;
+      const out = { beside, first: seen(), names: named(), menu: await menu() };
       app.commands.settings();
       app.stage.panel.el.querySelector('[data-part="toolbarHidden"][data-value="zoom"]').click();
       await waitFor(() => app.settings.toolbarHidden === "zoom", "zoom hidden");
@@ -870,11 +870,11 @@ describe("canvasfox on official Firefox", () => {
       return out;
     });
     assert.deepEqual(r, {
-      alone: "tidy",
-      first: "newTab,newNote,draw,overview,zoomOut,actual,zoomIn,find,tidy,help,settings,closeTabs,more",
+      beside: "overview",
+      first: "newTab,newNote,draw,overview,tidy,zoomOut,actual,zoomIn,find,help,settings,closeTabs,more",
       names: "New,Note,Draw,85%",
       menu: ["Customize toolbar", "Clear notes and drawings"],
-      noZoom: "newTab,newNote,draw,overview,find,tidy,help,settings,closeTabs,more",
+      noZoom: "newTab,newNote,draw,overview,tidy,find,help,settings,closeTabs,more",
       more: ["Customize toolbar", "Zoom out", "Page zoom or full size", "Zoom in", "Clear notes and drawings"],
       all: true,
       icons: "85%",
@@ -1321,6 +1321,76 @@ describe("canvasfox on official Firefox", () => {
       return [await drop(true), await drop(false)];
     });
     assert.deepEqual(r, [[true, true, "Read the tide table"], [true, false, null]]);
+  });
+
+  it("drags a tab out of a page and a page into another as a tab, and undoes both", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      const host = await addPage("Host", "#eff");
+      app.render();
+      const child = await addPage("Child", "#fee", host);
+      app.render();
+      const [a, b] = [app.tabs.idOf(host), app.tabs.idOf(child)];
+      await app.camera.focus(a, 0.85);
+      await frames();
+      const shape = () => [app.model.cards.has(a), app.model.cards.has(b), app.stacks.members(a).length];
+      const drag = async (el, x, y, type = "mouseup") => {
+        const [fx, fy] = at(el);
+        const send = (kind, px, py, buttons) => window.synthesizeMouseEvent(kind, px, py, { button: 0, buttons, clickCount: 1 }, { isDOMEventSynthesized: true });
+        send("mousedown", fx, fy, 1);
+        for (let i = 1; i <= 8; i++) {
+          send("mousemove", fx + ((x - fx) * i) / 8, fy + ((y - fy) * i) / 8, 1);
+          await frames();
+        }
+        const marks = [!!document.querySelector(".cv-chip"), !!document.querySelector(".cv-target")];
+        if (type === "deactivate") {
+          window.dispatchEvent(new Event("deactivate"));
+        }
+        send("mouseup", x, y, 0);
+        await sleep(100);
+        return marks;
+      };
+      const tab = id => app.cards.get(app.stacks.frontOf(id)).head.querySelector(`[data-tab="${id}"] .cv-tab-go`);
+      const out = {};
+      const box = app.stage.host.getBoundingClientRect();
+      await drag(tab(b), box.x + 700, box.y + 400, "deactivate");
+      out.cancelled = shape();
+      out.chip = await drag(tab(b), box.x + 700, box.y + 400);
+      await sleep(900);
+      const card = app.model.cards.get(b);
+      out.torn = [...shape(), card.from === app.model.cards.get(a).uid, gBrowser.selectedTab === child, !document.querySelector(".cv-chip")];
+      app.commands.undo();
+      out.undone = app.stacks.members(a).length;
+      app.commands.redo();
+      out.redone = shape();
+      const one = app.stacks.card(a);
+      const two = app.stacks.card(b);
+      out.apart = one.x + one.w <= two.x || two.x + two.w <= one.x || one.y + one.h <= two.y || two.y + two.h <= one.y;
+      app.camera.set({ ...app.model.camera, k: 0.4 });
+      app.camera.home();
+      app.camera.zoom(1);
+      app.render();
+      await sleep(400);
+      const title = app.cards.get(b).head;
+      const goal = app.cards.get(a).head.getBoundingClientRect();
+      const grip = title.querySelector(".cv-title");
+      out.target = await drag(grip.checkVisibility() && grip.getBoundingClientRect().width ? grip : title, goal.x + goal.width * 0.7, goal.y + goal.height / 2);
+      out.joined = [app.model.cards.size, app.stacks.members(a).length, gBrowser.selectedTab === child, app.model.cards.has(b), !document.querySelector(".cv-target")];
+      app.commands.undo();
+      out.split = shape();
+      return out;
+    });
+    assert.deepEqual(r, {
+      cancelled: [true, false, 2],
+      chip: [true, false],
+      torn: [true, true, 1, true, true, true],
+      undone: 2,
+      redone: [true, true, 1],
+      apart: true,
+      target: [false, true],
+      joined: [2, 2, true, true, true],
+      split: [true, true, 1],
+    });
   });
 
   it("offers other layouts on a right-click of Tidy", async () => {
@@ -1981,7 +2051,8 @@ describe("canvasfox on official Firefox", () => {
       const before = active();
       window.minimize();
       await waitFor(() => document.hidden, "minimized");
-      const paused = !active();
+      await sleep(300);
+      const paused = !active() && tabs[0].linkedBrowser.hasLayers;
       window.restore();
       await waitFor(() => !document.hidden && active(), "running again");
       return { held, kept, before, paused };

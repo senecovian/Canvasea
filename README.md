@@ -107,6 +107,7 @@ To bring your bookmarks and passwords along, open **Settings** (the sliders icon
 - **Its own name and logo.** The separate copy calls itself Canvasfox inside the browser.
 - **Room around the page.** Pages open at 85%, so the neighbours stay in sight. Text is enlarged to match, so it reads at normal size.
 - **A trail of links.** Arrows show which page led to which. Click one to fly to the page at the other end, and again to come back. When that page's title is out of sight, the arrow shows the link you clicked.
+- **Tabs in and out.** Drag a tab out of a page to give it its own place on the canvas. Drop a page by its title on another page's title to make it a tab there.
 - **Note on a page.** Press `W` or **Note…** above a page to write why it is there.
 - **Closed by mistake?** A dashed outline stays behind for 1 second with a **Restore** button, then goes poof. Change or turn it off in Settings.
 - **No pile-ups.** Drop or grow a page onto another and they slide apart.
