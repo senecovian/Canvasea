@@ -14,16 +14,16 @@ export function createSettingsPanel(doc) {
     return button;
   };
   const nudge = (key, by, text) => h(doc, "button", { "data-num": key, "data-by": by, title: text, "aria-label": text });
-  const named = ({ key, label, note }, kid) =>
-    h(doc, "div", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label, ...(note ? [h(doc, "small", {}, note)] : [])), kid);
+  const named = ({ key, label, note }, ...kids) =>
+    h(doc, "div", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "div", { class: "cv-count" }, ...(note ? [note] : []), ...kids));
   const link = ([id, text]) => h(doc, "button", { class: "cv-wide", "data-link": id }, text);
   const toggle = ({ key, label }) =>
     h(doc, "label", { class: "cv-row", "data-row": key }, h(doc, "span", {}, label), h(doc, "button", { class: "cv-switch", role: "switch", "data-toggle": key, "aria-label": label }));
   const field = setting => {
-    const { key, label, count: { max } } = setting;
+    const { key, label, count: { max, unit } } = setting;
     const input = h(doc, "input", { type: "number", min: "0", max: String(max), step: "1", "data-num": key, "aria-label": label });
     const stepper = h(doc, "div", { class: "cv-seg cv-stepper" }, nudge(key, -1, "Less"), input, nudge(key, 1, "More"));
-    return named(setting, stepper);
+    return named(setting, stepper, unit);
   };
   const parts = ({ key, label, parts: list }) =>
     h(
@@ -43,7 +43,7 @@ export function createSettingsPanel(doc) {
     );
   };
   const column = names => h(doc, "div", { class: "cv-column" }, ...names.map(section));
-  const section = name => h(doc, "section", {}, h(doc, "h2", {}, name), ...SETTINGS.filter(s => s.section === name).map(row));
+  const section = name => h(doc, "section", { "data-section": name }, h(doc, "h2", {}, name), ...SETTINGS.filter(s => s.section === name).map(row));
   const links = h(doc, "div", { class: "cv-links-row" }, ...LINKS.map(link));
   const el = h(doc, "div", { class: "cv-panel cv-settings", role: "dialog", "aria-label": "Canvas settings", hidden: "" }, ...COLUMNS.map(column), links);
 
