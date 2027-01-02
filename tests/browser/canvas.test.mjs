@@ -161,9 +161,16 @@ describe("canvasfox on official Firefox", () => {
       await app.commands.toggle();
       const back = seen() === entered;
       await app.commands.toggle();
-      return { offered, back, again: app.model.camera.k };
+      const again = app.model.camera.k;
+      app.camera.set({ k: 0.6, x: w / 2 - (card.x + card.w / 2) * 0.6, y: h / 2 - (card.y + card.h / 2) * 0.6 });
+      await frames();
+      const button = app.cards.get(id).head.querySelector(".cv-out");
+      const shown = button.getBoundingClientRect().width > 0 && getComputedStyle(button).backgroundImage.includes("fullscreen.svg");
+      button.click();
+      await waitFor(() => app.model.camera.k === 0.85, "expanded");
+      return { offered, back, again, shown };
     });
-    assert.deepEqual(r, { offered: true, back: true, again: 0.85 });
+    assert.deepEqual(r, { offered: true, back: true, again: 0.85, shown: true });
   });
 
   it("always steps clearly out of a page, however it was zoomed", async () => {
