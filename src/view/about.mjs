@@ -20,7 +20,7 @@ export function createAbout(doc) {
     version,
     line("Your Firefox tabs on an infinite canvas, with notes and drawings beside them."),
     h(doc, "div", { class: "cv-about-links" }, ...LINKS.map(([label, url]) => h(doc, "button", { class: "cv-wide", "data-url": url }, label))),
-    line("Copyright \u00a9 2026\u20132027 Senecovian. Open source under the Mozilla Public License 2.0.", "cv-about-legal"),
+    line("Copyright \u00a9 2026\u20132027 Senecovian. Open source under the GNU General Public License v3.0.", "cv-about-legal"),
     line("An independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.", "cv-about-legal")
   );
 

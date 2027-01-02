@@ -297,6 +297,6 @@ To install from a checkout instead of GitHub, set `CANVASFOX_SOURCE` to its fold
 
 ## License
 
-Copyright © 2026–2027 Senecovian. Released under the [Mozilla Public License 2.0](LICENSE), the same as Firefox.
+Copyright © 2026–2027 Senecovian. Released under the [GNU General Public License v3.0](LICENSE): if you distribute Canvasfox or a work based on it, you must publish its source under the same license.
 
 Canvasfox is an independent project, not affiliated with or endorsed by Mozilla. Firefox is a trademark of the Mozilla Foundation.
