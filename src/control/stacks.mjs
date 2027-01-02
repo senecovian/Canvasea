@@ -191,6 +191,10 @@ export function createStacks(app) {
         app.commands.deleteItems([Number(value)]);
         return;
       }
+      if (value === "all") {
+        app.menu.tabs(members(host), target.closest("[data-tab]"));
+        return;
+      }
       if (value !== "new") {
         app.select(Number(value));
         return;

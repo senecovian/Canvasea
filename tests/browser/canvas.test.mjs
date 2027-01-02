@@ -554,6 +554,42 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, ["none", "flex"]);
   });
 
+  it("scrolls and lists many tabs of one page, and its close button closes them all", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const host = app.tabs.idOf(first);
+      await app.camera.focus(host);
+      for (let i = 0; i < 14; i++) {
+        await addPage(`Child ${i}`, "#fee", first);
+        app.render();
+      }
+      await frames();
+      const head = app.cards.get(app.tabs.selectedId()).head;
+      const strip = head.querySelector(".cv-tabs");
+      const all = head.querySelector(".cv-all");
+      await waitFor(() => !all.hidden, "overflow");
+      const count = app.list.length;
+      const camera = JSON.stringify(app.model.camera);
+      strip.scrollLeft = 0;
+      wheel(strip, 200);
+      await frames();
+      const scrolled = [strip.scrollLeft > 0, JSON.stringify(app.model.camera) === camera];
+      click(all);
+      await waitFor(() => document.getElementById("canvasfox-menu"), "menu");
+      const listed = document.querySelectorAll("#canvasfox-menu menuitem").length;
+      document.getElementById("canvasfox-menu").hidePopup();
+      click(head.querySelector(".cv-close"));
+      await frames();
+      const closed = [app.list.length, app.model.under.size];
+      await waitFor(() => document.querySelector(".cv-toast button"), "toast");
+      return { count, listed, scrolled, closed };
+    });
+    assert.deepEqual(r, { count: 16, listed: 15, scrolled: [true, true], closed: [1, 0] });
+  });
+
   it("keeps tabs inside one page when that is on", async () => {
     const r = await browser.run(async () => {
       Services.prefs.setBoolPref("canvasfox.pageTabs", true);

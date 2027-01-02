@@ -177,7 +177,7 @@ export function attachPointer(app) {
       app.commands.why(Number(card.dataset.id));
     } else if (target.closest(".cv-close")) {
       under.focus();
-      app.commands.deleteItems([Number(card.dataset.id)]);
+      app.commands.deleteItems(app.stacks.members(Number(card.dataset.id)));
     } else if (target.closest(".cv-note-source")) {
       app.commands.openSource(target.closest(".cv-note").dataset.note);
     } else if (target.closest(".cv-note-delete")) {

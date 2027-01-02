@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.36.1
+
+### Changed
+
+- The **×** at the right of a page with several tabs closes all of them. **Undo** brings them back.
+
+### Added
+
+- When a page has more tabs than fit, scroll over them with the wheel, or open the list button beside them.
+
 ## 1.4.36
 
 ### Fixed

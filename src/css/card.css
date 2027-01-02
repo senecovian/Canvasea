@@ -174,7 +174,7 @@
   animation: cv-pulse 0.9s ease-in-out infinite alternate;
 }
 
-.cv-head.cv-small :is(.cv-zoom, .cv-add) {
+.cv-head.cv-small :is(.cv-zoom, .cv-add, .cv-all) {
   display: none;
 }
 
