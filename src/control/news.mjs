@@ -73,7 +73,7 @@ export function createNews(app) {
     async whatsNew(source) {
       const current = await installedVersion();
       const seen = seenVersion();
-      if (seen && newer(current, seen)) {
+      if (app.settings.showNews && seen && newer(current, seen)) {
         const list = releases(await readNotes(source), seen, current);
         if (list.length) {
           open({ title: `What's new in Canvasfox ${current}`, list, yes: "OK" });
