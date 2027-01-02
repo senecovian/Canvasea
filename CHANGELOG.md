@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.41
+
+### Added
+
+- Setting **Show what's new after updates** (Settings > Updates). Turn it off to skip the list of changes after an update.
+
 ## 1.4.40
 
 ### Changed

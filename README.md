@@ -223,6 +223,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 | Updates | |
 |---|---|
 | Auto update | **Ask**, On, Off |
+| Show what's new after updates | **On**, Off |
 | Update channel | **Stable**, Nightly |
 
 | Pages | |
@@ -253,7 +254,7 @@ Open **Settings** (the sliders icon) on the toolbar. At full size the toolbar tu
 ## Updates
 
 - **Firefox** gets its updates from Mozilla, as usual.
-- **Canvasfox** looks for a new version in this repository when it starts. By default it shows what changed and asks before updating. With **Auto update** on it downloads the new version, asks you to restart and then shows what is new. With it off it does not look. **Check for updates** in Settings shows the changes and asks, in every case.
+- **Canvasfox** looks for a new version in this repository when it starts. By default it shows what changed and asks before updating. With **Auto update** on it downloads the new version, asks you to restart and then shows what is new, unless **Show what's new after updates** is off. With it off it does not look. **Check for updates** in Settings shows the changes and asks, in every case.
 - **Update channel** picks **Stable** or **Nightly**. Nightly gets changes earlier and may break. Switching back to Stable downloads the stable version again.
 - **New versions are not signed** for now. They run with full browser access, so you are trusting this GitHub account. Leave **Auto update** on **Ask** to decide each time.
 
