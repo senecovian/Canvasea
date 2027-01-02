@@ -77,7 +77,10 @@
     background-color: var(--cv-line);
   }
 
-  :root[cv-away] &,
+  :root[cv-away] & {
+    background-image: url("chrome://browser/skin/fullscreen.svg");
+  }
+
   .cv-head.cv-small & {
     display: none;
   }

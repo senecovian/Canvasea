@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.39
+
+### Added
+
+- A page you have zoomed out from has an expand button that flies back into it, where the shrink button sits.
+
 ## 1.4.38
 
 ### Changed

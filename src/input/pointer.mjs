@@ -166,7 +166,7 @@ export function attachPointer(app) {
       under.focus();
     }
     if (cmd) {
-      app.commands[cmd]();
+      app.commands[cmd](cmd === "frame" ? Number(card.dataset.id) : undefined);
     } else if (nav) {
       tabs.nav(Number(card.dataset.id), nav);
     } else if (zoom !== undefined) {

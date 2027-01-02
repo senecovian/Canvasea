@@ -80,6 +80,7 @@ export function createCommands(app) {
       app.camera.focus(tabs.selectedId());
     },
     leave: () => app.camera.leave(),
+    frame: id => (app.browsing ? app.camera.leave() : app.camera.focus(id)),
     pageZoom(id, step) {
       const card = model.cards.get(id);
       const tab = tabs.get(id);

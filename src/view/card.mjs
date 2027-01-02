@@ -41,7 +41,13 @@ export function createCard(doc, id) {
   const forward = go("forward", "Forward");
   const reload = go("reload", "Reload");
   const nav = h(doc, "span", { class: "cv-nav" }, back, forward, reload);
-  const out = h(doc, "button", { class: "cv-out", "data-cmd": "leave", title: "Back to the canvas", "aria-label": "Back to the canvas" });
+  const out = h(doc, "button", { class: "cv-out", "data-cmd": "frame" });
+  const nameOut = () => {
+    out.title = doc.documentElement.hasAttribute("cv-away") ? "Expand this page" : "Back to the canvas";
+    out.setAttribute("aria-label", out.title);
+  };
+  nameOut();
+  out.addEventListener("pointerenter", nameOut);
   const why = h(doc, "button", { class: "cv-why", title: "Add a note to this page (W)" });
   const editor = h(doc, "span", { class: "cv-why-edit", contenteditable: "plaintext-only", "aria-label": "Note on this page", hidden: "" });
   const shot = h(doc, "canvas", { class: "cv-shot" });
