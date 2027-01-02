@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.40
+
+### Changed
+
+- Canvasfox is now released under the GNU General Public License v3.0.
+
 ## 1.4.39
 
 ### Added
