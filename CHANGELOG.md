@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.38
+
+### Changed
+
+- The button for a new tab in a page is now a tab icon, set apart from the zoom buttons by a line.
+
 ## 1.4.37
 
 ### Fixed

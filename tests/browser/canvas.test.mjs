@@ -573,6 +573,7 @@ describe("canvasfox on official Firefox", () => {
       await waitFor(() => !all.hidden, "overflow");
       const count = app.list.length;
       const camera = JSON.stringify(app.model.camera);
+      const icon = getComputedStyle(head.querySelector(".cv-add")).backgroundImage.includes("newtab.svg");
       strip.scrollLeft = 0;
       wheel(strip, 200);
       await frames();
@@ -585,9 +586,9 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const closed = [app.list.length, app.model.under.size];
       await waitFor(() => document.querySelector(".cv-toast button"), "toast");
-      return { count, listed, scrolled, closed };
+      return { count, listed, scrolled, closed, icon };
     });
-    assert.deepEqual(r, { count: 16, listed: 15, scrolled: [true, true], closed: [1, 0] });
+    assert.deepEqual(r, { count: 16, listed: 15, scrolled: [true, true], closed: [1, 0], icon: true });
   });
 
   it("keeps tabs inside one page when that is on", async () => {
