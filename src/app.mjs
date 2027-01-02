@@ -78,6 +78,16 @@ export function createApp(win, board) {
   let shifted = -STILL_MS;
   let still = 0;
   let steps = 0;
+  let down = false;
+  ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(type => win.addEventListener(type, e => (down = e.buttons > 0), true));
+  win.addEventListener("deactivate", () => (down = false));
+  const rested = () => {
+    if (down) {
+      still = win.setTimeout(rested, STILL_MS);
+    } else {
+      app.land();
+    }
+  };
   const setMoving = on => {
     app.moving = on;
     stage.host.classList.toggle("cv-moving", on);
@@ -100,7 +110,7 @@ export function createApp(win, board) {
     if (steps >= MOVING_STEPS) {
       setMoving(true);
       win.clearTimeout(still);
-      still = win.setTimeout(app.land, STILL_MS);
+      still = win.setTimeout(rested, STILL_MS);
     }
     shifted = now;
   };

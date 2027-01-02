@@ -2,6 +2,10 @@
 
 ## 1.4.36.1
 
+### Fixed
+
+- Pausing in the middle of a drag no longer redraws shadows and pages; they return when you let go.
+
 ### Changed
 
 - The **×** at the right of a page with several tabs closes all of them. **Undo** brings them back.

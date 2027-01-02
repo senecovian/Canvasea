@@ -632,6 +632,25 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], smallAdd: "none", closed: [2, 1, true, true, true], last: [2, 0, true, false], apart: [3, 0] });
   });
 
+  it("stays light until a drag is released, even while the pointer rests", async () => {
+    const r = await browser.run(async () => {
+      app.camera.zoom(0.3 / app.model.camera.k);
+      await sleep(400);
+      const { under } = app.stage;
+      mouse(under, "mousedown", 40, 120);
+      for (let i = 1; i <= 8; i++) {
+        mouse(under, "mousemove", 40 + i * 12, 120);
+        await frames();
+      }
+      await sleep(600);
+      const held = app.moving;
+      mouse(under, "mouseup", 136, 120);
+      await waitFor(() => !app.moving, "released");
+      return held;
+    });
+    assert.equal(r, true);
+  });
+
   it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {
     const r = await browser.run(async () => {
       const tab = await addPage("Far", "#eff");
