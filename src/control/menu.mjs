@@ -91,6 +91,14 @@ export function createMenu(app) {
 
   const pageList = () => app.list.map(i => [i.title, () => app.camera.focus(i.id), false, null, { icon: i.icon, now: i.id === tabs.selectedId() }]);
 
+  const stackList = (ids, el) =>
+    openMenu(
+      win,
+      app.list.filter(i => ids.includes(i.id)).map(i => [i.title, () => app.select(i.id), false, null, { icon: i.icon, now: i.id === tabs.selectedId() }]),
+      null,
+      { el, position: "after_start" }
+    );
+
   let dropped = null;
   let again = false;
   const live = () => dropped.popup.state !== "closed" || win.performance.now() - dropped.hid < 100;
@@ -135,6 +143,7 @@ export function createMenu(app) {
   };
 
   return {
+    tabs: stackList,
     pages: () => drop("pageList", pageList()),
     more: () =>
       drop("more", [["About Canvasfox", () => app.about()], ["Customize toolbar", () => stage.popup === "settings" || commands.settings()], null, ...hiddenButtons(app.settings.toolbarHidden).map(button), loading(), clearing()]),

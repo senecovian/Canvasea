@@ -18,7 +18,20 @@ export function createCard(doc, id) {
   const site = h(doc, "span", { class: "cv-site" });
   const strip = h(doc, "span", { class: "cv-tabs" });
   const add = h(doc, "button", { class: "cv-add", "data-tab": "new", title: "New tab in this page", "aria-label": "New tab in this page", hidden: "" });
+  const all = h(doc, "button", { class: "cv-all", "data-tab": "all", title: "List the tabs in this page", "aria-label": "List the tabs in this page", hidden: "" });
   let drawn = "";
+  let shown = "";
+  const fit = () => {
+    all.hidden = strip.scrollWidth <= strip.clientWidth + 1;
+  };
+  const showTab = () => {
+    fit();
+    const now = strip.querySelector("[aria-current]");
+    if (now) {
+      strip.scrollLeft = now.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2;
+    }
+  };
+  new doc.defaultView.ResizeObserver(showTab).observe(strip);
   const close = h(doc, "button", { class: "cv-close", title: "Close tab", "aria-label": "Close tab" });
   const step = (value, text, hint) => h(doc, "button", { "data-zoom": value, title: hint, "aria-label": hint }, ...text);
   const level = step(0, ["100%"], "Reset page zoom");
@@ -34,14 +47,14 @@ export function createCard(doc, id) {
   const shot = h(doc, "canvas", { class: "cv-shot" });
   const bigIcon = h(doc, "img", { class: "cv-ph-icon", alt: "" });
   const frame = part("cv-frame", bigIcon, shot);
-  const head = part("cv-head", nav, icon, title, strip, add, zoom, why, editor, site, out, close);
+  const head = part("cv-head", nav, icon, title, strip, all, add, zoom, why, editor, site, out, close);
   const shield = part("cv-shield");
   const size = part("cv-size");
   const labelIcon = h(doc, "img", { class: "cv-label-icon", alt: "" });
   const labelTitle = h(doc, "span", { class: "cv-label-title" });
   const labelWhy = h(doc, "span", { class: "cv-label-why" });
   const label = part("cv-label", labelIcon, labelTitle, labelWhy);
-  const all = [frame, label, head, shield, size];
+  const parts = [frame, label, head, shield, size];
   let editing = false;
 
   const editWhy = (text, done) => {
@@ -96,7 +109,7 @@ export function createCard(doc, id) {
       const top = headBox(box);
       place(head, { x: Math.round(top.x), y: Math.round(top.y), w: Math.round(top.w), h: top.h });
       place(size, { x: box.x + box.w - 12, y: box.y + box.h - 12, w: 24, h: 24 });
-      for (const el of all) {
+      for (const el of parts) {
         el.style.zIndex = z;
       }
       head.hidden = box.w < 150;
@@ -108,12 +121,18 @@ export function createCard(doc, id) {
     setStack(list, on) {
       add.hidden = !on;
       head.classList.toggle("cv-stacked", list.length > 1);
-      const next = list.length > 1 ? JSON.stringify(list.map(i => [i.id, i.title, i.icon, i.current])) : "";
+      const many = list.length > 1;
+      const next = many ? JSON.stringify(list.map(i => [i.id, i.title, i.icon, i.current])) : "";
+      close.title = many ? `Close all ${list.length} tabs` : "Close tab";
+      close.setAttribute("aria-label", close.title);
+      setText(all, String(list.length));
       if (next === drawn) {
         return;
       }
       drawn = next;
-      doc.defaultView.requestAnimationFrame(this.showTab);
+      const key = `${list.length} ${list.find(i => i.current)?.id}`;
+      doc.defaultView.requestAnimationFrame(key === shown ? fit : showTab);
+      shown = key;
       strip.replaceChildren(
         ...(next ? list : []).map(i =>
           h(
@@ -126,12 +145,7 @@ export function createCard(doc, id) {
         )
       );
     },
-    showTab() {
-      const now = strip.querySelector("[aria-current]");
-      if (now) {
-        strip.scrollLeft = now.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2;
-      }
-    },
+    showTab,
     setZoom: value => setText(level, `${Math.round(value * 100)}%`),
     setInfo({ icon: src = null, title: text, url, busy, current, selected, canBack, canForward, why: reason = "" }) {
       back.disabled = !canBack;
@@ -151,7 +165,7 @@ export function createCard(doc, id) {
       why.classList.toggle("cv-has-why", !!reason);
       setText(labelWhy, reason);
       setText(site, host(url));
-      for (const el of all) {
+      for (const el of parts) {
         el.classList.toggle("cv-busy", busy);
         el.classList.toggle("cv-current", current);
         el.classList.toggle("cv-selected", selected);
@@ -162,7 +176,7 @@ export function createCard(doc, id) {
       over.append(label, shield, head, size);
     },
     remove() {
-      all.forEach(el => el.remove());
+      parts.forEach(el => el.remove());
     },
   };
 }

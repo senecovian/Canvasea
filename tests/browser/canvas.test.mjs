@@ -554,6 +554,42 @@ describe("canvasfox on official Firefox", () => {
     assert.deepEqual(r, ["none", "flex"]);
   });
 
+  it("scrolls and lists many tabs of one page, and its close button closes them all", async () => {
+    const r = await browser.run(async () => {
+      Services.prefs.setBoolPref("canvasfox.pageTabs", true);
+      await waitFor(() => app.settings.pageTabs, "setting");
+      const first = await addPage("Host", "#eff");
+      app.render();
+      const host = app.tabs.idOf(first);
+      await app.camera.focus(host);
+      for (let i = 0; i < 14; i++) {
+        await addPage(`Child ${i}`, "#fee", first);
+        app.render();
+      }
+      await frames();
+      const head = app.cards.get(app.tabs.selectedId()).head;
+      const strip = head.querySelector(".cv-tabs");
+      const all = head.querySelector(".cv-all");
+      await waitFor(() => !all.hidden, "overflow");
+      const count = app.list.length;
+      const camera = JSON.stringify(app.model.camera);
+      strip.scrollLeft = 0;
+      wheel(strip, 200);
+      await frames();
+      const scrolled = [strip.scrollLeft > 0, JSON.stringify(app.model.camera) === camera];
+      click(all);
+      await waitFor(() => document.getElementById("canvasfox-menu"), "menu");
+      const listed = document.querySelectorAll("#canvasfox-menu menuitem").length;
+      document.getElementById("canvasfox-menu").hidePopup();
+      click(head.querySelector(".cv-close"));
+      await frames();
+      const closed = [app.list.length, app.model.under.size];
+      await waitFor(() => document.querySelector(".cv-toast button"), "toast");
+      return { count, listed, scrolled, closed };
+    });
+    assert.deepEqual(r, { count: 16, listed: 15, scrolled: [true, true], closed: [1, 0] });
+  });
+
   it("keeps tabs inside one page when that is on", async () => {
     const r = await browser.run(async () => {
       Services.prefs.setBoolPref("canvasfox.pageTabs", true);
@@ -594,6 +630,25 @@ describe("canvasfox on official Firefox", () => {
       return { joined, switched, added, smallAdd, closed, last, apart: count() };
     });
     assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], smallAdd: "none", closed: [2, 1, true, true, true], last: [2, 0, true, false], apart: [3, 0] });
+  });
+
+  it("stays light until a drag is released, even while the pointer rests", async () => {
+    const r = await browser.run(async () => {
+      app.camera.zoom(0.3 / app.model.camera.k);
+      await sleep(400);
+      const { under } = app.stage;
+      mouse(under, "mousedown", 40, 120);
+      for (let i = 1; i <= 8; i++) {
+        mouse(under, "mousemove", 40 + i * 12, 120);
+        await frames();
+      }
+      await sleep(600);
+      const held = app.moving;
+      mouse(under, "mouseup", 136, 120);
+      await waitFor(() => !app.moving, "released");
+      return held;
+    });
+    assert.equal(r, true);
   });
 
   it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {

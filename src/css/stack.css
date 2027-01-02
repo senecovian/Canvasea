@@ -23,7 +23,7 @@
   flex: 0 1 auto;
   width: 180px;
   align-items: center;
-  min-width: 52px;
+  min-width: 110px;
   height: 24px;
   overflow: clip;
   border-radius: 8px;
@@ -107,6 +107,30 @@
   border-radius: 8px;
   background: var(--cv-surface);
   outline: 2px solid var(--cv-accent);
+}
+
+.cv-all {
+  appearance: none;
+  flex: none;
+  height: 24px;
+  margin: 0;
+  padding: 0 20px 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent right 5px center / 12px no-repeat url("chrome://global/skin/icons/arrow-down.svg");
+  -moz-context-properties: fill;
+  fill: currentColor;
+  color: var(--cv-dim);
+  font: inherit;
+
+  &:hover {
+    background-color: var(--cv-glass);
+    color: var(--cv-text);
+  }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .cv-add {
