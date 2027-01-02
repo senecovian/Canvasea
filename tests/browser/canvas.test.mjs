@@ -575,6 +575,9 @@ describe("canvasfox on official Firefox", () => {
       await frames();
       const added = count();
       const strip = () => app.cards.get(app.tabs.selectedId()).head;
+      strip().classList.add("cv-small");
+      const smallAdd = getComputedStyle(strip().querySelector(".cv-add")).display;
+      strip().classList.remove("cv-small");
       const shut = tab => strip().querySelector(`[data-tab="${tab}"] .cv-tab-shut`).click();
       shut(app.tabs.selectedId());
       await frames();
@@ -588,9 +591,9 @@ describe("canvasfox on official Firefox", () => {
       app.render();
       Services.prefs.setBoolPref("canvasfox.pageTabs", false);
       await waitFor(() => !app.model.under.size, "spread");
-      return { joined, switched, added, closed, last, apart: count() };
+      return { joined, switched, added, smallAdd, closed, last, apart: count() };
     });
-    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], closed: [2, 1, true, true, true], last: [2, 0, true, false], apart: [3, 0] });
+    assert.deepEqual(r, { joined: [2, 1], switched: [true, true, true, true], added: [2, 2], smallAdd: "none", closed: [2, 1, true, true, true], last: [2, 0, true, false], apart: [3, 0] });
   });
 
   it("keeps pages as they are while the camera moves, and lays out once per frame", async () => {

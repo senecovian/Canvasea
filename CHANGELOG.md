@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.36
+
+### Fixed
+
+- The **+** button is hidden on pages that are zoomed far out.
+
 ## 1.4.35
 
 ### Changed
